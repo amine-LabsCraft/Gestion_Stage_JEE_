@@ -556,6 +556,5 @@ L’énoncé officiel du projet (PDF de l’école) n’est pas publié dans ce 
 Projet réalisé en binôme à l’**ENSA Khouribga** dans le cadre du module JEE :
 
 - **Amine Ait Ali**
-- **Yahya Abid**
 
-Remise le 4 janvier 2027, soutenance le 7 janvier 2027.
+
