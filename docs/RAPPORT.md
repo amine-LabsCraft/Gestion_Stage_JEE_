@@ -1,0 +1,201 @@
+# StageENSA — Rapport technique
+
+Équipe : Amine Ait Ali et Yahya Abid · ENSA Khouribga · Module JEE · Année 2026-2027 · Remise le 4 janvier 2027
+
+> Version établie le 10 décembre 2026 à partir du code livré dans ce dossier. Les chiffres et captures proviennent d’exécutions réelles consignées dans le [journal des preuves](../TASKS.md#journal-des-preuves). Les captures montrent la base de démonstration fictive (`docs/rapport/captures/`), jamais les maquettes.
+
+## 1. Introduction et objectifs
+
+L’ENSA Khouribga gère aujourd’hui les stages d’initiation, les stages d’été et les projets de fin d’études (PFE) par courriels et tableurs. StageENSA centralise ce cycle, de la publication d’une offre jusqu’au procès-verbal de soutenance, pour quatre profils : étudiant, entreprise (responsable et tuteurs), enseignant et coordinateur de filière.
+
+Objectifs retenus, dans l’ordre de priorité de l’énoncé :
+
+1. rendre chaque changement d’état explicite et contrôlé (offre, candidature, convention, soutenance) ;
+2. garantir les invariants simultanés : une place n’est jamais attribuée deux fois, un étudiant ne confirme qu’un stage par type et par an, une salle ou un juré n’est jamais réservé deux fois ;
+3. isoler les données par filière, entreprise et affectation (RG6) ;
+4. tracer décisions et motifs, notifier les personnes concernées dans l’application et par courriel ;
+5. donner au coordinateur un pilotage chiffré, des exports et une archive en lecture seule.
+
+L’énoncé ne demande aucune intégration d’IA générative ; le projet n’en contient pas.
+
+## 2. Analyse des besoins
+
+| Acteur | Besoins principaux (références de l’énoncé) |
+| --- | --- |
+| Étudiant | S’inscrire (F1.1), gérer son profil et son CV (F1.5), chercher et filtrer les offres (F2.4), candidater (F3.1), suivre et retirer ses candidatures (F3.2, F3.5), confirmer un stage (F3.6), déposer convention signée, rapports et rapport final (F4.5, F5.2, F6.1), voir son tableau de bord (F7.2) |
+| Entreprise | S’inscrire et attendre la validation (F1.2), publier des offres (F2.1, F2.2), traiter les candidatures et planifier des entretiens (F3.3, F3.4), compléter la convention (F4.2), commenter et évaluer via ses tuteurs (F5.3, F5.4) |
+| Enseignant | Encadrer, commenter les rapports (F5.3), siéger en jury et noter (F6.5), déclarer ses indisponibilités |
+| Coordinateur | Valider comptes, offres et conventions (F1.6, F2.3, F4.3), affecter les encadrants (F5.1), constituer les jurys et planifier (F6.2, F6.3), valider le PV, piloter, exporter et consulter l’historique (F7.3–F7.5), gérer paramètres et années |
+| Système | Clore les offres échues (RG13), expirer les acceptations (RG22), alerter avant le début sans signature (RG28), relancer les rapports (RG33), envoyer les courriels en file (F7.1) |
+
+Les 36 fonctionnalités F1.1–F7.5 et les 48 règles RG1–RG48 sont suivies ligne à ligne dans la [matrice de traçabilité](TRACABILITE.md), avec pour chacune la tâche, le diagramme, le scénario de recette et la preuve d’exécution. À la date de ce rapport, **aucune ligne ne reste « à vérifier »**. Les parcours réellement livrés sont résumés au chapitre 6.
+
+## 3. Conception
+
+Les diagrammes sont rédigés en PlantUML (`docs/uml/*.puml`) et rendus en SVG ; leur [index](uml/README.md) donne les sources.
+
+### 3.1 Cas d’utilisation (D1)
+
+![D1 – Cas d’utilisation](uml/rendered/D1-cas-utilisation.svg)
+
+Les cinq acteurs (dont le système, pour les tâches planifiées) partagent trois chaînes : validation (compte, offre, convention), candidature puis confirmation, suivi puis soutenance. Chaque chaîne commence par une validation du coordinateur, ce qui justifie que la publication d’une offre soit bloquée tant que l’entreprise n’est pas validée (vérifié par l’écran au moment 1 de la démonstration).
+
+### 3.2 Classes (D2) et modèle relationnel (D6)
+
+![D2 – Classes](uml/rendered/D2-classes.svg)
+
+Un `Account` porte l’authentification ; les profils `Student`, `CompanyMember`, `Teacher` et le rattachement `coordinator_program` le complètent par composition, ce qui évite une hiérarchie d’héritage artificielle. Les états sont des énumérations (`OfferStatus`, `ApplicationStatus`, `AgreementStatus`, statut de soutenance). L’historique vit dans `audit_event` (append-only) et dans les versions de documents (PV versionné, avenants autonomes).
+
+![D6 – Modèle relationnel](uml/rendered/D6-modele-relationnel.svg)
+
+Le schéma livré compte **38 tables** (migration Flyway `V1__schema.sql`, 648 lignes avec les données de référence `V2`). Les invariants qui doivent tenir sous concurrence sont portés par la base : unicités (`uq_room_booking_defense`, `uq_teacher_booking`, numéro de convention unique, une notification par événement et destinataire), contrôles (`ck_room_booking CHECK (ends_at > starts_at)`, statuts du courriel sortant) et clés étrangères.
+
+### 3.3 Séquences (D3)
+
+| Séquence | Point clé |
+| --- | --- |
+| ![D3 S1](uml/rendered/D3-S1-confirmation.svg) | Confirmation : verrou de l’étudiant puis des offres concernées dans un ordre fixe, annulation des autres acceptations et création d’une seule convention brouillon dans la même transaction. |
+| ![D3 S2](uml/rendered/D3-S2-convention.svg) | Convention : à la validation, numéro `CONV-AAAA-nnnn` et PDF générés depuis l’instantané validé. |
+| ![D3 S3](uml/rendered/D3-S3-planification.svg) | Planification : verrous des salles et jurés triés, détection des chevauchements en intervalles demi-ouverts, rollback complet en cas de conflit. |
+
+### 3.4 Activité PFE (D4) et états (D5)
+
+![D4 – Parcours PFE](uml/rendered/D4-activite-PFE.svg)
+
+| Offre | Candidature | Convention |
+| --- | --- | --- |
+| ![D5 offre](uml/rendered/D5-offre.svg) | ![D5 candidature](uml/rendered/D5-candidature.svg) | ![D5 convention](uml/rendered/D5-convention.svg) |
+
+Les transitions des diagrammes D5 sont exactement celles du code : par exemple `ApplicationStatus.canMoveTo` n’autorise le refus qu’après un entretien (`ENTRETIEN → REFUSEE`), ce que le seed de démonstration a d’ailleurs rappelé en échouant au premier essai.
+
+### 3.5 Hypothèses et interprétations
+
+Les interprétations des règles ambiguës (validation multi-filière RG7/RG9, délai d’acceptation RG22, tours de soumission RG26, chevauchements RG40, calcul de la note RG41, paramètres versionnés RG46, archive RG48, président du jury distinct de l’encadrant, définition du taux de placement) sont consignées dans [l’architecture](../ARCHITECTURE.md#interprétations-à-confirmer-dans-la-revue-de-conception). **Elles restent à confirmer par l’encadrant** ; une correction devra mettre à jour conception, code et tests associés.
+
+## 4. Architecture et technologies
+
+![D7 – Composants](uml/rendered/D7-composants.svg)
+
+| Couche | Choix | Raison principale |
+| --- | --- | --- |
+| Backend | Java 21, Spring Boot 3.5.16 (web, security, data JPA, validation, mail, actuator), Maven Wrapper | Socle demandé ; monolithe modulaire, une transaction par cas d’usage |
+| Base | MySQL 8.4.13 LTS (Docker Compose, port 3307), Flyway, isolation READ COMMITTED, stockage UTC | Contraintes et agrégations SQL, verrous `SELECT … FOR UPDATE` |
+| Authentification | Session serveur + CSRF (cookie `XSRF-TOKEN`, en-tête `X-XSRF-TOKEN`) | Un seul client navigateur sur la même origine ; révocation immédiate d’un compte désactivé |
+| Documents | OpenPDF | Convention et PV générés côté serveur, stockés avec contrôle d’accès |
+| Courriels | File `mail_outbox` + Spring Mail, Mailpit en développement | Envoi hors transaction, reprise avec tentatives |
+| Interface | React 19, TypeScript 6, Vite 8, React Router 7 | Écrans par fonctionnalité, client API commun, composants accessibles |
+| Tests | JUnit 5 sur MySQL réel, Vitest + Testing Library, Playwright (Edge) + axe-core | Concurrence et agrégations vérifiées sur le vrai moteur |
+
+Organisation du code (91 classes Java, 9 709 lignes ; 42 fichiers TypeScript, 3 813 lignes) : un package par fonctionnalité (`accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared`, et `demo` pour le jeu fictif). Les contrôleurs convertissent les DTO et délèguent ; les services portent transitions, autorisations contextualisées et verrous ; les requêtes de lecture (`*Queries`) appliquent le périmètre RG6 en SQL. Le temps passe par une `Clock` injectée (`SchoolTime`), ce qui rend les tests et le seed de démonstration déterministes.
+
+## 5. Réalisation
+
+### 5.1 Parcours étudiant
+
+| | |
+| --- | --- |
+| ![Dossier](rapport/captures/02-etudiant-dossier.png) | **Tableau de bord** (F7.2) : une seule étape courante dans la frise ; quota RG17 (« 1 candidature active sur 5 ») distinct des propositions à confirmer, listées avec leur échéance réelle et l’action « Comparer mes propositions » ; délai de confirmation lu dans les paramètres. |
+| ![Catalogue](rapport/captures/03-etudiant-catalogue.png) | **Catalogue** (F2.4) : seules les offres publiées de la filière dont la date limite n’est pas dépassée ; filtres conservés dans l’URL (recherche, pagination, retour arrière, lien direct), focus conservé après Entrée, nombre de résultats annoncé une fois, critères retirables ; sur mobile, filtres regroupés sous « Filtres » avec leur nombre. |
+| ![Confirmation](rapport/captures/05-etudiant-confirmation.png) | **Confirmation** (F3.6, RG22–RG23) : la boîte de dialogue annonce les acceptations qui seront annulées. |
+| ![Mobile](rapport/captures/06-mobile-etudiant-dossier.png) | **Mobile 375 px** : navigation repliable, aucune barre de défilement horizontale (vérifié sur 22 écrans). |
+
+**Confirmation atomique** — `applications/ApplicationService.confirm` :
+
+```java
+years.lockForMutation(target.getYearId());   // année non archivée, verrouillée
+lockStudent(actor.id());                      // SELECT … FROM student … FOR UPDATE
+em.refresh(target);
+if (target.getStatus() == ApplicationStatus.CONFIRMEE) { /* retour idempotent */ }
+// verrouille ensuite les offres concernées dans l'ordre croissant des identifiants (TreeSet)
+```
+
+Deux confirmations simultanées du même étudiant sont sérialisées par le verrou de la ligne `student` ; l’ordre fixe des verrous d’offres évite les interblocages. `ConcurrencyIT` le vérifie avec deux transactions MySQL réelles.
+
+### 5.2 Parcours entreprise
+
+![Convention à compléter](rapport/captures/08-entreprise-convention.png)
+
+La convention brouillon est créée à la confirmation (F4.1). L’entreprise désigne le tuteur, le sujet, les missions et la gratification (F4.2) ; un montant manquant est refusé avec un récapitulatif d’erreurs relié aux champs (RG25). La soumission envoie la convention à la coordination de la filière.
+
+À la validation, le PDF est composé à partir de l’instantané validé (`AgreementService.renderAgreement`, `PdfService.convention`) : en-tête de l’établissement et cartouche du numéro `CONV-AAAA-nnnn`, parties « entre les soussignés », sept articles (objet, période et lieu, missions renumérotées, encadrement, gratification au format « 4 000,00 MAD », statut du stagiaire, avenant), mention « Fait à Khouribga, le … » et cadres de signature nommés ; chaque page porte « Page x / y ». Le procès-verbal de soutenance et les pièces partagent le même en-tête et le même pied de page ; le PV présente les notes du jury en tableau et le résultat (note finale, mention, décision) dans un encadré. Exemples générés sur données fictives : [convention](rapport/exemples/convention-exemple.pdf), [procès-verbal](rapport/exemples/pv-exemple.pdf), [pièce](rapport/exemples/piece-exemple.pdf).
+
+### 5.3 Coordination : validations, soutenances et PV
+
+| | |
+| --- | --- |
+| ![Pilotage](rapport/captures/10-coordination-pilotage.png) | **Pilotage** (F7.3) : dossiers à traiter en tête avec une action vers la liste concernée ; offres publiées et répartitions par secteur et par ville sur le même périmètre (statut PUBLIEE, année et filière choisies) ; taux de placement par filière (conventions signées / inscrits), charge des encadrants, exports CSV du même périmètre ; année archivée signalée en lecture seule. |
+| ![Validations](rapport/captures/11-coordination-validations.png) | **Validations** (F1.6, F2.3, F4.3) : décisions motivées, notifiées et journalisées. |
+| ![Soutenances](rapport/captures/12-coordination-soutenances.png) | **Soutenances** (F6.2, F6.3) : état de préparation calculé par le serveur (`DefenseReadiness`, même règle que la planification) : prêtes à planifier, prérequis manquants (encadrant, jury, rapport final) et planifiées, avec filtres et action adaptée à chaque ligne ; année courante par défaut, années archivées en consultation. |
+| ![PV](rapport/captures/13-coordination-pv.png) | **PV** (F6.5, RG41–RG43) : notes du jury, moyenne (60 %), note du tuteur (40 %), note finale et mention, PDF ; demande de rectification motivée en attente de décision. |
+
+**Rejet d’un conflit de planning** — `defenses/DefenseService.requireFree` :
+
+```java
+SELECT CONCAT('SALLE#', b.room_id) FROM room_booking b
+WHERE b.room_id = ? AND b.starts_at < ? AND b.ends_at > ? AND b.defense_id <> ?
+```
+
+Les salles et les jurés sont d’abord verrouillés par identifiants triés (`lockRooms`, `lockTeachers`), puis les chevauchements sont recherchés en intervalles demi-ouverts : deux créneaux adjacents sont permis, tout recouvrement est refusé. L’API renvoie `DEFENSE_BOOKING_CONFLICT` avec la liste des ressources (`SALLE#…`, `JURE#…`, `INDISPONIBILITE#…`) et l’écran l’explique : « Salle A101 de 09 h à 09 h 45 ; Pr. Rachid El Fassi siège dans un autre jury ».
+
+**Calcul de la note** — `defenses/GradeCalculator.pfe` :
+
+```java
+BigDecimal jury = mean(juryGrades);
+BigDecimal exact = jury.multiply(BigDecimal.valueOf(juryWeight), MC)
+        .add(tutorGrade.multiply(BigDecimal.valueOf(tutorWeight), MC), MC)
+        .divide(HUNDRED, MC);   // pondérations paramétrées par année (RG46)
+```
+
+Le calcul se fait en `BigDecimal` exact ; l’arrondi à deux décimales ne sert qu’à l’affichage et la mention est décidée sur la valeur calculée. Exemple rejoué dans l’interface : notes 14, 16 et 18, tuteur 15 → 0,6 × 16 + 0,4 × 15 = **15,60, mention Bien**.
+
+**Isolement par filière (RG6)** — `defenses/DefenseQueries.list` ajoute `AND g.program_id IN (…filières du coordinateur…)`, un enseignant ne voit que ses jurys et un étudiant que son dossier ; le même principe s’applique aux fichiers, exports et tableaux de bord. Une entreprise qui ouvre `/coordination` obtient « Page introuvable » et l’API répond 403 (test e2e).
+
+### 5.4 Jeu de démonstration
+
+Le profil `demo` (`demo/DemoSeeder`) recrée la base `stageensa_demo` et rejoue un historique fictif **par les services métier** : 42 étudiants, 12 entreprises, 28 offres, 71 candidatures, 18 conventions, 10 soutenances et une année 2025-2026 archivée. Une horloge de démonstration fixe les instants simulés pendant le seed sans jamais dépasser l’heure réelle, puis revient à l’heure système : les dates de la machine ne sont pas modifiées. Le détail et les comptes figurent dans [la démonstration](DEMONSTRATION.md).
+
+## 6. Tests et résultats
+
+Environnement : Windows 11 Pro, JDK 21.0.13.1 (Microsoft Build of OpenJDK), Maven Wrapper, Docker Compose (MySQL 8.4.13, Mailpit), Node 22.18, Microsoft Edge pour Playwright.
+
+| Suite | Commande | Résultat (10 décembre 2026) |
+| --- | --- | --- |
+| Backend | `cd backend && ./mvnw -B -ntp clean verify`, relancé le 2026-12-10 après les corrections | **BUILD SUCCESS, 48 tests, 0 échec** : ApiSecurityIT 5, BusinessRulesIT 6, CatalogAccountsAgreementIT 4, ConcurrencyIT 5, DossierPilotageIT 2, GradeCalculatorTest 15, EndpointSmokeIT 1, NotificationMailIT 3, ParcoursPfeIT 1, CsvTest 3, PdfServiceTest 2, YearArchiveIT 1 |
+| Frontend | `npm ci && npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont jsx-a11y), TypeScript strict OK, **Vitest 13 tests** (dont le focus du catalogue et le dossier étudiant), build 406 kB JS (116 kB gzip) |
+| Bout en bout, lecture | `npx playwright test` | **13 verts** (2026-12-10) : catalogue (focus après Entrée, retour arrière, filtres repliés à 390 px), dossier d’Amine (quota et propositions), filtres d’état de préparation des soutenances ; 4 profils × 22 écrans à 1440 et 375 px sans erreur 5xx ni débordement ; **axe WCAG 2.1 AA : 0 violation** ; clavier (lien d’évitement, focus) ; filtres ; conflit ; refus d’accès |
+| Bout en bout, écriture | `STAGEENSA_E2E_WRITE=1 npx playwright test ecritures` | **6 verts**, effets contrôlés en SQL : moment 1 complet, offre créée puis refusée avec motif, comptes, CV et candidature, entretien passé refusé (RG21), convention signée, rapport commenté |
+| Démarrage | Deux démarrages sur la base de développement | « Schema up to date. No migration necessary. » |
+| Démonstration | Seed relancé plus de dix fois | Volumes identiques à chaque exécution (14 à 18 s) |
+
+Scénarios critiques vérifiés : deux confirmations concurrentes et deux acceptations concurrentes sur la dernière place (une seule réussit), numéro de convention concurrent unique, réservations concurrentes d’une salle et d’un juré, exécution répétée des tâches planifiées sans doublon de notification, échec puis reprise d’un envoi de courriel, écriture refusée sur une année archivée (409 `YEAR_ARCHIVED`), dénominateur nul du taux de placement (« Non calculable »).
+
+Performance (scénario REC-02) : la base de démonstration est enrichie à 542 étudiants et 2 071 candidatures fictifs (`docs/validation/rec02-volume.sql`), puis chaque liste principale reçoit 20 requêtes de préchauffage et 200 requêtes mesurées (`docs/validation/rec02-mesure.sh`, i7-13620H, 16 Go). Le p95 va de 16 à 28 ms sur les 12 listes (tableau de bord 28 ms, comptes 24 ms, candidatures de l’entreprise 23 ms, catalogue 24 ms, export CSV 26 ms) pour une cible de 500 ms. Les réponses restent filtrées par filière : 229 étudiants visibles pour la coordinatrice IID/GI.
+
+Audit des dépendances frontend : `npm audit` sur le registre officiel, 0 vulnérabilité.
+
+Défauts trouvés par la recette et corrigés avant ce rapport : erreurs SQL de concaténation de blocs de texte et de collation, suppression RG5 bloquée par l’audit d’inscription, listes mêlant les années, filtres du catalogue non reflétés après chargement, lien d’évitement court-circuité, libellés d’en-tête, échéance non minimale. Les défauts backend sont couverts par CatalogAccountsAgreementIT ; le défaut des filtres du catalogue a un test Vitest dont l’échec sans le correctif a été constaté ; les autres sont couverts par la suite Playwright.
+
+Fuseau horaire : le JDK 21.0.8 (tzdata 2025b) plaçait Casablanca à UTC+01 en décembre 2026, alors que Windows et Edge appliquent UTC+00 ; un créneau calculé à 10 h s’affichait à 9 h. Le passage au JDK 21.0.13.1 (tzdata 2026f) a aligné les deux ; les suites ci-dessus ont été rejouées sur ce JDK.
+
+**Limites constatées, non résolues :**
+
+- MySQL 9.4 natif du poste n’a pas été testé : aucun compte dédié n’a été fourni ; seule l’instance Compose 8.4 LTS est vérifiée.
+- Les interprétations du § 3.5 attendent la validation de l’encadrant.
+
+## 7. Conclusion et perspectives
+
+Les six objectifs de l’introduction sont atteints et prouvés par exécution. Les 36 fonctionnalités et les 48 règles ont une preuve dans la matrice, issue des tests backend sur MySQL, des parcours e2e dans le navigateur ou de contrôles SQL. Les invariants concurrents sont tenus par la transaction et la base. Les quatre profils disposent d’écrans accessibles (0 violation axe) et utilisables sur mobile. Le jeu de démonstration est fictif et relançable.
+
+Prolongements proposés :
+
+- authentification unique de l’établissement ;
+- signature électronique de la convention à la place du dépôt d’un PDF signé ;
+- export Excel natif en plus du CSV ;
+- tableau de bord enseignant consolidé ;
+- déploiement conteneurisé avec sauvegardes chiffrées et supervision.
+
+Avant la remise du 4 janvier 2027 :
+
+- faire relire le rapport par le binôme ;
+- obtenir la validation des interprétations ;
+- répéter la démonstration à partir d’un seed du jour.

@@ -1,0 +1,27 @@
+@startuml
+title D7 — Composants de StageENSA (complément)
+left to right direction
+actor "Utilisateur" as U
+component "React / TypeScript" as UI
+node "Spring Boot / Java 21" {
+  component "Sécurité et contrôleurs REST" as API
+  component "Services transactionnels\nComptes · Offres · Candidatures\nConventions · Suivi · Soutenances" as S
+  component "Projections SQL et exports" as R
+  component "Génération PDF" as P
+  component "Spring Scheduler" as J
+  component "Spring Mail" as M
+}
+database "MySQL\nFlyway · Documents · Audit\nNotifications · File SMTP" as DB
+cloud "SMTP\nMailpit en développement" as SMTP
+U --> UI
+UI --> API : JSON et fichiers, session + CSRF
+API --> S
+API --> R
+S --> DB : JPA et transactions
+S --> P : instantané
+R --> DB : agrégats
+J --> S : échéances
+J --> DB : relire la file SMTP
+J --> M
+M --> SMTP
+@enduml

@@ -1,0 +1,3 @@
+# Scripts shell : fins de ligne LF pour Linux et macOS
+backend/mvnw text eol=lf
+*.sh text eol=lf

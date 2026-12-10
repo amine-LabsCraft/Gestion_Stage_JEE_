@@ -1,0 +1,95 @@
+@startuml
+title D4 — Parcours complet d’un PFE
+|Entreprise|
+start
+:Créer le brouillon d’offre;
+repeat
+  :Soumettre l’offre;
+  |Coordinateur|
+  :Examiner l’offre pour la filière;
+  if (Offre refusée ?) then (oui)
+    :Renseigner le motif;
+    |Entreprise|
+    if (Corriger et soumettre à nouveau ?) then (oui)
+      :Corriger le brouillon;
+    else (non)
+      stop
+    endif
+  endif
+repeat while (Offre encore refusée ou à corriger ?) is (oui) not (non)
+|Coordinateur|
+:Publier après toutes les validations;
+|Étudiant|
+:Rechercher et candidater;
+|Entreprise|
+:Examiner et organiser l’entretien;
+if (Candidature acceptée ?) then (oui)
+  :Réserver une place;
+else (non)
+  :Refuser et notifier le motif;
+  stop
+endif
+|Étudiant|
+if (Confirmation avant l’échéance ?) then (oui)
+  :Confirmer l’offre choisie;
+else (non)
+  |Système|
+  :Expirer la proposition et libérer la place;
+  stop
+endif
+|Système|
+:Annuler les autres acceptations de l’année;
+:Créer la convention brouillon;
+|Entreprise|
+repeat
+  :Compléter ou corriger la convention;
+  :Soumettre la convention;
+  |Coordinateur|
+  :Décider et tracer;
+repeat while (Refus avec nouvelle soumission ?) is (oui) not (non)
+if (Convention validée ?) then (oui)
+  :Valider la convention;
+else (non)
+  stop
+endif
+|Système|
+:Générer le PDF de la version validée;
+|Coordinateur|
+:Affecter un encadrant;
+|Étudiant|
+if (Version signée déposée ?) then (oui)
+  :Commencer après signature;
+else (non)
+  |Système|
+  :Rappeler la signature au coordinateur;
+  :Stage bloqué;
+  stop
+endif
+|Étudiant|
+:Déposer les rapports d’avancement;
+|Enseignant|
+:Commenter les rapports;
+|Entreprise|
+:Commenter et évaluer le stage terminé;
+|Étudiant|
+:Déposer le rapport final PDF;
+|Coordinateur|
+:Constituer le jury;
+repeat
+  :Proposer un créneau et une salle;
+  |Système|
+  :Contrôler les disponibilités;
+repeat while (Conflit d’horaire ?) is (oui) not (non)
+:Notifier le jury et l’étudiant;
+|Enseignant|
+:Saisir les trois notes du jury;
+|Système|
+:Calculer la note finale et la mention;
+|Coordinateur|
+:Valider et verrouiller le procès-verbal;
+|Système|
+:Générer le PDF du PV;
+|Étudiant|
+:Consulter le résultat;
+stop
+@enduml

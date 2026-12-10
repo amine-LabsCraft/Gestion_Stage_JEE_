@@ -1,0 +1,20 @@
+@startuml
+title D5 — États de la candidature (RG15 à RG24)
+[*] --> SOUMISE : postuler [offre, unicité, filière, année, plafond]
+SOUMISE --> EN_EXAMEN : examiner [entreprise propriétaire]
+EN_EXAMEN --> ENTRETIEN : planifier [date future] / notifier
+ENTRETIEN --> ENTRETIEN : replanifier [date future] / notifier
+ENTRETIEN --> ACCEPTEE : accepter [place disponible] / réserver et fixer le délai
+ENTRETIEN --> REFUSEE : refuser [motif] / auditer et notifier
+SOUMISE --> RETIREE : retirer par étudiant
+EN_EXAMEN --> RETIREE : retirer par étudiant
+ENTRETIEN --> RETIREE : retirer par étudiant
+ACCEPTEE --> CONFIRMEE : confirmer [non expirée, unicité type/année]\n/ créer convention et annuler les autres acceptations
+ACCEPTEE --> ANNULEE : autre confirmation dans l’année / libérer la place
+ACCEPTEE --> EXPIREE : délai atteint / libérer la place
+CONFIRMEE --> [*]
+REFUSEE --> [*]
+RETIREE --> [*]
+ANNULEE --> [*]
+EXPIREE --> [*]
+@enduml

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Maquettes du dossier étudiant, du catalogue et des espaces de suivi StageENSA.">
+  <meta name="theme-color" content="#eef2ef">
+  <title>StageENSA — Maquettes de suivi de stage</title>
+  <link rel="icon" href="logo/kit/web/stageensa-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header>
+  <div class="top"><img class="brand" src="logo/kit/stageensa-horizontal.svg" alt="StageENSA" width="182" height="44"><p class="prototype-note">Maquettes</p></div>
+  <nav class="tabs" role="tablist" aria-label="Écrans du prototype">
+    <button id="tab-etudiant" role="tab" aria-controls="etudiant" aria-selected="true">Étudiant</button>
+    <button id="tab-catalogue" role="tab" aria-controls="catalogue" aria-selected="false" tabindex="-1">Catalogue</button>
+    <button id="tab-entreprise" role="tab" aria-controls="entreprise" aria-selected="false" tabindex="-1">Entreprise</button>
+    <button id="tab-enseignant" role="tab" aria-controls="enseignant" aria-selected="false" tabindex="-1">Enseignant</button>
+    <button id="tab-coordination" role="tab" aria-controls="coordination" aria-selected="false" tabindex="-1">Coordination</button>
+    <button id="tab-planning" role="tab" aria-controls="planning" aria-selected="false" tabindex="-1">Planification</button>
+  </nav>
+</header>
+<main class="wrap" id="contenu" tabindex="-1">
+  <section id="etudiant" role="tabpanel" aria-labelledby="tab-etudiant">
+    <div class="intro"><div><h1>Mon dossier de stage</h1><p class="scope">Espace étudiant · Année 2026–2027</p><p>Amine Ait Ali · Ingénierie informatique et données · 5e année</p><button class="action secondary catalog-link" data-goto="catalogue">Consulter les offres</button></div></div>
+    <div class="split">
+      <article class="panel"><h2>Parcours PFE</h2><ol class="timeline">
+        <li class="done"><strong>Candidature envoyée</strong><p>Observatoire des mobilités · Rabat</p></li>
+        <li class="done"><strong>Entretien réalisé</strong><p>8 décembre 2026 avec l’équipe données</p></li>
+        <li class="current" aria-current="step"><strong>Proposition acceptée par l’entreprise</strong><p>Confirmez votre choix avant le 16 décembre.</p></li>
+        <li><strong>Convention</strong><p>L’entreprise renseigne la convention après votre confirmation.</p></li>
+        <li><strong>Suivi et soutenance</strong><p>Les échéances s’affichent après signature.</p></li>
+      </ol></article>
+      <div class="dossier-aside"><article class="panel focus"><h2>Confirmer mon PFE</h2><p class="deadline">Échéance le 16 décembre</p><p>Analyse des déplacements urbains</p><p class="date">Du 15 février au 15 juillet 2027 · Rabat</p><details class="decision-details"><summary>Examiner la proposition</summary><p>En confirmant ce PFE, vous réservez votre place et lancez la création de la convention. Vos autres propositions acceptées pour cette année sont annulées.</p></details></article>
+      <article class="panel well"><h2>Candidatures en cours</h2><div class="item"><h3>Atlas Systèmes</h3><p>Pipeline de données industrielles</p><span class="badge inactive">En examen</span></div><div class="item"><h3>Cèdre Conseil</h3><p>Suivi des consommations énergétiques</p><span class="badge wait">Entretien le 12 décembre</span></div></article></div>
+    </div>
+  </section>
+  <section id="catalogue" role="tabpanel" aria-labelledby="tab-catalogue" hidden>
+    <div class="intro"><div><h1>Offres de stage</h1><p class="scope">Espace étudiant · Année 2026–2027</p></div></div>
+    <form id="offer-filters" role="search" aria-label="Rechercher des offres">
+      <div class="filter">
+        <label class="field">Recherche<input type="search" name="query" placeholder="Ex. données"></label>
+        <label class="field">Type<select name="type"><option value="">Tous les types</option><option>PFE</option><option value="été">Stage d’été</option></select></label>
+        <label class="field">Ville<select name="city"><option value="">Toutes les villes</option><option>Casablanca</option><option>Khouribga</option><option>Rabat</option></select></label>
+        <label class="field">Entreprise<select name="company"><option value="">Toutes</option><option>Atlas Systèmes</option><option>Cèdre Conseil</option><option>Observatoire des mobilités</option></select></label>
+        <label class="field">Compétence<select name="skill"><option value="">Toutes</option><option>Java</option><option>Python</option><option>SQL</option></select></label>
+      </div>
+      <div class="catalog-tools"><button class="action" type="submit">Rechercher</button><button class="action secondary" type="reset">Effacer les filtres</button></div>
+    </form>
+    <article class="panel">
+      <h2 id="offer-count" role="status">3 offres</h2>
+      <div class="offer" data-type="PFE" data-city="Rabat" data-company="Observatoire des mobilités" data-skill="SQL"><div><h3>Analyse des déplacements urbains</h3><p>Observatoire des mobilités · Rabat · 5 mois</p><p class="muted">SQL, analyse statistique · Candidater avant le 18 décembre</p></div><span class="badge">PFE</span></div>
+      <div class="offer" data-type="PFE" data-city="Khouribga" data-company="Atlas Systèmes" data-skill="Java"><div><h3>Pipeline de données industrielles</h3><p>Atlas Systèmes · Khouribga · 5 mois</p><p class="muted">Java, MySQL · Candidater avant le 20 décembre</p></div><span class="badge">PFE</span></div>
+      <div class="offer" data-type="été" data-city="Casablanca" data-company="Cèdre Conseil" data-skill="Python"><div><h3>Suivi des consommations énergétiques</h3><p>Cèdre Conseil · Casablanca · 3 mois</p><p class="muted">Python, visualisation · Candidater avant le 22 décembre</p></div><span class="badge inactive">Stage d’été</span></div>
+      <p class="empty" hidden id="offer-empty">Aucune offre ne correspond. Modifiez une recherche ou effacez les filtres.</p>
+      <nav class="pagination" aria-label="Pages du catalogue" id="offer-pagination"><span id="offer-page"></span><div class="pagination-actions"><button class="action secondary" type="button" id="offer-prev">Précédente</button><button class="action secondary" type="button" id="offer-next">Suivante</button></div></nav>
+    </article>
+  </section>
+  <section id="entreprise" role="tabpanel" aria-labelledby="tab-entreprise" hidden>
+    <div class="intro"><div><h1>Offres et candidatures</h1><p class="scope">Espace entreprise · Observatoire des mobilités</p><p>Traitez les candidatures et suivez les places disponibles.</p></div><span class="action" aria-disabled="true">Créer une offre</span></div>
+    <div class="split"><article class="panel"><h2>Analyse des déplacements urbains</h2><p class="muted">Offre publiée · 1 place réservée sur 2</p>
+    <table class="table"><thead><tr><th scope="col">Candidature</th><th scope="col">Statut</th><th scope="col">Prochaine étape</th></tr></thead><tbody>
+      <tr><td><strong>Amine Ait Ali</strong><small>Ingénierie informatique et données</small></td><td><span class="badge">Acceptée</span></td><td data-label="Suite">Confirmation avant le 16 déc.</td></tr>
+      <tr><td><strong>Youssef Benali</strong><small>Ingénierie informatique et données</small></td><td><span class="badge wait">Entretien</span></td><td data-label="Suite">12 déc., 14 h 30</td></tr>
+      <tr><td><strong>Inès Rami</strong><small>Ingénierie informatique et données</small></td><td><span class="badge inactive">En examen</span></td><td data-label="Suite">Examiner le dossier</td></tr>
+    </tbody></table></article><article class="panel focus"><h2>Renseigner le tuteur</h2><p class="deadline">Convention à compléter</p><p>Stage de Lina Karim · Analyse des flux de transport</p><span class="action" aria-disabled="true">Compléter la convention</span></article></div>
+  </section>
+  <section id="enseignant" role="tabpanel" aria-labelledby="tab-enseignant" hidden>
+    <div class="intro"><div><h1>Mes encadrements</h1><p class="scope">Espace enseignant · Année 2026–2027</p><p>Consultez les rapports et retrouvez vos jurys.</p></div></div>
+    <div class="split"><article class="panel"><h2>Rapports d’avancement</h2><div class="item"><h3>Lina Karim</h3><p>Analyse des flux de transport · Rapport du 8 décembre</p><span class="badge wait">À commenter</span></div><div class="item"><h3>Hicham Mansouri</h3><p>Optimisation de la logistique · Rapport du 5 décembre</p><span class="badge">Commenté</span></div><div class="item"><h3>Aya Idrissi</h3><p>Fiabilisation des données · Échéance le 7 décembre</p><span class="badge danger">En retard</span></div></article><article class="panel"><h2>Mes jurys</h2><dl class="data"><div><dt>15 décembre, 10 h</dt><dd>Salle B12</dd></div><div><dt>17 décembre, 11 h</dt><dd>Salle A03</dd></div></dl><p class="muted">Vos notes restent modifiables jusqu’à la validation du procès-verbal.</p></article></div>
+  </section>
+  <section id="coordination" role="tabpanel" aria-labelledby="tab-coordination" hidden>
+    <div class="intro"><div><h1>Pilotage des stages</h1><p class="scope">Espace coordinateur · Année 2026–2027</p><p>Ingénierie informatique et données</p></div><label class="field">Année universitaire<select><option>2026–2027</option><option>2025–2026 · archivée</option></select></label></div>
+    <dl class="metrics"><div><dt>Offres publiées</dt><dd>25</dd></div><div><dt>Étudiants placés</dt><dd>73 %</dd></div><div><dt>Conventions à valider</dt><dd>4</dd></div></dl>
+    <div class="split"><article class="panel"><h2>Dossiers à traiter</h2><table class="table"><thead><tr><th scope="col">Dossier</th><th scope="col">État</th><th scope="col">Date</th></tr></thead><tbody><tr><td><strong>Convention · Lina Karim</strong><small>Observatoire des mobilités</small></td><td><span class="badge wait">À valider</span></td><td data-label="Reçu le">8 déc.</td></tr><tr><td><strong>Offre · Analyse des données de trafic</strong><small>Atlas Systèmes</small></td><td><span class="badge wait">À valider</span></td><td data-label="Reçu le">7 déc.</td></tr><tr><td><strong>PFE · Hicham Mansouri</strong><small>Rapport final déposé</small></td><td><span class="badge inactive">À planifier</span></td><td><button class="action secondary" data-goto="planning">Planifier</button></td></tr></tbody></table></article><article class="panel"><h2>Charge des encadrants</h2><p class="muted">Étudiants par enseignant</p><ul class="bars"><li><span>Amrani</span><span class="track" aria-hidden="true"><i style="width:87.5%"></i></span><strong>7 / 8</strong></li><li><span>Rami</span><span class="track" aria-hidden="true"><i style="width:62.5%"></i></span><strong>5 / 8</strong></li><li><span>Idrissi</span><span class="track" aria-hidden="true"><i style="width:37.5%"></i></span><strong>3 / 8</strong></li></ul></article></div>
+  </section>
+  <section id="planning" role="tabpanel" aria-labelledby="tab-planning" hidden>
+    <div class="intro"><div><h1>Planifier une soutenance</h1><p class="scope">Espace coordinateur · Soutenances</p><p>Hicham Mansouri · Optimisation de la logistique</p></div></div>
+    <div class="split"><article class="panel"><h2>Créneau et salle</h2><p class="error" id="erreur-salle"><strong>Salle B12 indisponible.</strong> Une soutenance y est prévue le 15 décembre de 10 h à 10 h 45. Choisissez une autre salle ou un autre créneau.</p><div class="fields"><label class="field">Date<input type="date" value="2026-12-15"></label><label class="field">Heure de début<input type="time" value="10:00"></label><label class="field">Salle<select aria-describedby="erreur-salle" aria-invalid="true"><option>B12</option><option>A03</option></select></label><label class="field">Durée<input value="45 minutes" readonly></label></div><span class="action" aria-disabled="true">Vérifier le créneau</span></article><article class="panel"><h2>Jury</h2><dl class="data"><div><dt>Encadrante</dt><dd>Pr. Amrani</dd></div><div><dt>Président</dt><dd>Pr. Rami</dd></div><div><dt>Membre</dt><dd>Pr. Idrissi</dd></div></dl><div class="item"><span class="badge">Rapport final déposé</span></div></article></div>
+  </section>
+  <p class="legend">Le catalogue utilise trois offres fictives. Les autres actions métiers sont présentées en aperçu.</p>
+</main>
+<script src="maquettes.js"></script>
+</body>
+</html>

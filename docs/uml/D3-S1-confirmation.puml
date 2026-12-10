@@ -1,0 +1,46 @@
+@startuml
+title D3 S1 — Candidater, accepter et confirmer
+actor Étudiant as E
+actor Entreprise as C
+boundary "REST" as API
+control "Service Candidatures" as Service
+database MySQL as DB
+E -> API : POST offre/candidatures (CV, lettre, message)
+API -> Service : postuler(compte, offre, pièces)
+group Transaction — création
+  Service -> DB : contrôler l’année et verrouiller l’inscription
+  Service -> DB : vérifier filière, niveau, plafond, délai et unicité
+  alt Offre admissible et place ouverte à la candidature
+    Service -> DB : dossier SOUMISE et pièces
+  else Contrôle en échec
+    Service --> API : erreur métier, aucune écriture
+  end
+end
+C -> API : Examiner, programmer l’entretien puis accepter
+API -> Service : appliquer chaque transition
+group Transaction par action
+  Service -> DB : vérifier entreprise et verrouiller étudiant puis offre
+  Service -> DB : vérifier état et place, fixer expiration
+  Service -> DB : écrire notification interne et file SMTP
+end
+E -> API : POST candidatures/{id}/confirm
+API -> Service : confirmer(compte, id)
+group Transaction — choix définitif
+  Service -> DB : verrouiller année, inscription et offres par ID
+  Service -> DB : revérifier expiration et unicité année/type
+  alt Déjà confirmée par le même étudiant
+    DB --> Service : convention existante
+    Service --> API : convention retrouvée
+  else Acceptation valide
+    Service -> DB : CONFIRMEE, annuler autres acceptations de l’année
+    Service -> DB : libérer places et clôturer l’offre pleine
+    Service -> DB : créer l’unique convention BROUILLON
+    Service -> DB : historique et notifications
+    DB --> Service : commit
+    Service --> API : convention créée
+  else Délai passé / stage déjà confirmé / hors périmètre
+    Service --> API : problème 409 ou 404
+  end
+end
+API --> E : convention ou détail du problème
+@enduml

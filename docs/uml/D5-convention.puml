@@ -1,0 +1,21 @@
+@startuml
+title D5 — États de la convention (RG24 à RG31)
+[*] --> BROUILLON : création automatique après confirmation
+BROUILLON --> BROUILLON : compléter [entreprise du dossier]
+BROUILLON --> A_VALIDER : soumettre [tuteur, missions, sujet, période, gratification valide]
+A_VALIDER --> VALIDEE : valider par coordinateur [avant début]\n/ numéro, PDF, audit, notifications
+A_VALIDER --> REFUSEE : refuser [motif] / audit et notifications
+REFUSEE --> BROUILLON : reprendre le dossier / audit
+VALIDEE --> SIGNEE : enregistrer PDF signé [tuteur et encadrant]
+BROUILLON --> ANNULEE : annuler [décision tracée]
+A_VALIDER --> ANNULEE : annuler [décision tracée]
+REFUSEE --> ANNULEE : annuler [décision tracée]
+VALIDEE --> ANNULEE : annuler [décision tracée]
+VALIDEE --> VALIDEE : rappel J−7 si non signée
+SIGNEE --> SIGNEE : avenant approuvé / version autonome et audit
+ANNULEE --> [*]
+note right of SIGNEE
+  Original et PDF validé immuables.
+  Signature et affectation autorisent le suivi.
+end note
+@enduml

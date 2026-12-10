@@ -1,0 +1,49 @@
+@startuml
+title D1 — Cas d’utilisation de StageENSA
+left to right direction
+actor Étudiant as E
+actor Entreprise as C
+actor Enseignant as T
+actor Coordinateur as P
+actor Système as S
+rectangle StageENSA {
+  usecase "S’inscrire, se connecter et\ngérer son profil" as Account
+  usecase "Publier et gérer une offre" as Offer
+  usecase "Chercher une offre et candidater" as Apply
+  usecase "Traiter une candidature et\nplanifier l’entretien" as Review
+  usecase "Confirmer ou retirer\nune candidature" as Confirm
+  usecase "Compléter, valider, générer\net signer la convention" as Agreement
+  usecase "Affecter l’encadrant" as Assign
+  usecase "Déposer et commenter\nles rapports" as Follow
+  usecase "Évaluer le stagiaire" as Evaluate
+  usecase "Planifier la soutenance,\nsaisir les notes et valider le PV" as Defense
+  usecase "Consulter le tableau de bord" as Dash
+  usecase "Valider comptes et offres,\ngérer l’accès" as Moderate
+  usecase "Consulter l’historique, exporter,\nparamétrer et archiver" as Manage
+  usecase "Notifier, clôturer,\nexpirer et rappeler" as Jobs
+}
+E -- Account
+C -- Account
+T -- Account
+P -- Account
+C -- Offer
+P -- Moderate
+E -- Apply
+C -- Review
+E -- Confirm
+C -- Agreement
+P -- Agreement
+E -- Agreement
+P -- Assign
+E -- Follow
+T -- Follow
+C -- Follow
+C -- Evaluate
+P -- Defense
+T -- Defense
+E -- Defense : consulter
+E -- Dash
+P -- Dash
+P -- Manage
+S -- Jobs
+@enduml

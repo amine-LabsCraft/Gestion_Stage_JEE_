@@ -1,0 +1,25 @@
+@startuml
+title D3 S3 — Planifier une soutenance sans collision
+actor Coordinateur as C
+boundary REST
+control "Service Soutenances" as S
+database MySQL as DB
+C -> REST : POST soutenances/{id}/schedule (date, salle, jury)
+REST -> S : planifier(compte, commande)
+group Transaction
+  S -> DB : années ouvertes, filière et convention PFE signée
+  S -> DB : vérifier la fin du stage et le rapport final
+  S -> DB : vérifier les trois jurés distincts incluant l’encadrant
+  S -> DB : verrouiller la soutenance, puis les salles et les jurés concernés
+  S -> DB : rechercher les chevauchements après acquisition des verrous
+  alt Prérequis absent ou conflit détecté
+    S --> REST : code métier, ressource et créneau concernés
+  else Contrôles satisfaits
+    S -> DB : remplacer les réservations et enregistrer [début, fin)
+    S -> DB : événement et notifications étudiant + trois jurés
+    DB --> S : commit
+    S --> REST : soutenance planifiée
+  end
+end
+REST --> C : résultat ou formulaire à corriger
+@enduml

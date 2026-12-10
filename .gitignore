@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+*.local.md
+*.log
+/backend/target/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/coverage/
+/frontend/playwright-report/
+/frontend/test-results/
+.idea/
+.vscode/
+*.iml
+
+# Énoncé de l'école (non publié) et captures personnelles
+/Projet_JEE_StageENSA.pdf
+/Capture d'écran*.png

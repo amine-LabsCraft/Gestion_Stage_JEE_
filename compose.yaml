@@ -1,0 +1,42 @@
+# Environnement local StageENSA : MySQL 8.4 LTS (port hôte 3307) et capture SMTP Mailpit.
+# Les valeurs proviennent du fichier .env local (voir .env.example). Aucun port n'est exposé hors loopback.
+name: stageensa
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${STAGEENSA_DB_NAME:-stageensa}
+      MYSQL_USER: ${STAGEENSA_DB_USER:-stageensa}
+      MYSQL_PASSWORD: ${STAGEENSA_DB_PASSWORD:?Renseigner STAGEENSA_DB_PASSWORD dans .env}
+      MYSQL_ROOT_PASSWORD: ${STAGEENSA_MYSQL_ROOT_PASSWORD:?Renseigner STAGEENSA_MYSQL_ROOT_PASSWORD dans .env}
+      STAGEENSA_TEST_DB_NAME: ${STAGEENSA_TEST_DB_NAME:-stageensa_test}
+      STAGEENSA_DEMO_DB_NAME: ${STAGEENSA_DEMO_DB_NAME:-stageensa_demo}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --transaction-isolation=READ-COMMITTED
+      - --default-time-zone=+00:00
+      - --max-allowed-packet=64M
+    ports:
+      - "127.0.0.1:${STAGEENSA_MYSQL_PUBLISHED_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${STAGEENSA_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${STAGEENSA_MAILPIT_UI_PORT:-8025}:8025"
+
+volumes:
+  mysql-data:

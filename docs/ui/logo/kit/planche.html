@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StageENSA — Passage</title>
+  <style>
+    :root { color-scheme: light; --encre: #172e32; --sarcelle: #0b6059; --papier: #fffefa; --fond: #eef2ef; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.55 system-ui, sans-serif; }
+    main { width: min(100% - 2rem, 76rem); margin: 3rem auto; }
+    h1, h2, p, figure { margin: 0; }
+    h1 { font-size: 2.85rem; letter-spacing: -.04em; line-height: 1.12; }
+    header p { margin-top: .5rem; }
+    .signature { display: block; max-width: min(100%, 32rem); }
+    .master { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; margin-block: 2rem; background: var(--papier); padding: 2rem; }
+    .palette { display: flex; flex-wrap: wrap; gap: .8rem; }
+    .swatch { display: grid; place-items: end start; min-width: 7rem; min-height: 4.3rem; padding: .6rem; background: var(--color); color: white; font-size: .9rem; }
+    .applications { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+    figure { background: var(--papier); padding: 1rem; border: 1px solid #cbd6d0; }
+    figcaption { margin-top: .75rem; font-size: .9rem; font-weight: 650; }
+    .simulation { display: grid; min-height: 11rem; align-content: center; justify-items: center; padding: .9rem; background: var(--fond); }
+    .paper { width: min(90%, 15rem); padding: 1rem; background: white; }
+    .paper img { width: 8rem; display: block; margin-inline-start: -.35rem; }
+    .paper p { padding-top: .6rem; margin-top: .45rem; border-top: 1px solid var(--encre); font: 600 .8rem/1.45 system-ui; }
+    .browser { background: #dce7e1; }
+    .tab { display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1.05rem; background: var(--papier); border: 1px solid #b9c9c3; border-radius: .5rem .5rem 0 0; }
+    .reverse { background: var(--encre); }
+    .simulation .horizontal { width: min(100%, 14rem); }
+    .simulation .stacked { width: min(100%, 10rem); }
+    .scale { display: flex; align-items: end; gap: 1.1rem; text-align: center; font-size: .75rem; }
+    .scale img { display: block; margin: 0 auto .35rem; }
+    .pwa { width: 4.5rem; height: 4.5rem; }
+    @media (max-width: 480px) { main { margin-block: 1.5rem; } .master { padding: 1rem; } }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>Passage</h1><p>Identité de StageENSA, plateforme de stages et de PFE.</p></header>
+  <section class="master" aria-label="Signature et palette">
+    <img class="signature" src="stageensa-horizontal.svg" alt="Signature StageENSA, S sarcelle et mot-symbole encre">
+    <div class="palette">
+      <span class="swatch" style="--color:#0b6059">#0B6059</span>
+      <span class="swatch" style="--color:#172e32">#172E32</span>
+    </div>
+  </section>
+  <section class="applications" aria-label="Applications du logo">
+    <figure><div class="simulation"><img class="horizontal" src="stageensa-horizontal.svg" alt="StageENSA"></div><figcaption>En-tête de l’application</figcaption></figure>
+    <figure><div class="simulation"><div class="paper"><img src="stageensa-horizontal-black.svg" alt="StageENSA"><p>Convention de stage<br>CONV-2027-0042</p></div></div><figcaption>Convention imprimée</figcaption></figure>
+    <figure><div class="simulation browser"><div class="tab"><img src="web/favicon-16.png" width="16" height="16" alt=""><span>StageENSA</span></div></div><figcaption>Onglet du navigateur</figcaption></figure>
+    <figure><div class="simulation reverse"><img class="horizontal" src="stageensa-horizontal-white.svg" alt="StageENSA"></div><figcaption>Signature blanche sur encre</figcaption></figure>
+    <figure><div class="simulation"><img class="stacked" src="stageensa-stacked.svg" alt="StageENSA, signature empilée"></div><figcaption>Couverture du rapport</figcaption></figure>
+    <figure><div class="simulation"><div class="scale"><span><img src="web/favicon-16.png" width="16" height="16" alt="">16 px</span><span><img src="web/favicon-32.png" width="32" height="32" alt="">32 px</span><span><img class="pwa" src="web/icon-192.png" width="72" height="72" alt="">Icône web</span></div></div><figcaption>Lecture aux tailles d’usage</figcaption></figure>
+  </section>
+</main>
+</body>
+</html>

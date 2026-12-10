@@ -1,0 +1,318 @@
+@startuml
+title D2 — Modèle de domaine StageENSA
+top to bottom direction
+skinparam linetype ortho
+hide empty members
+package "Comptes et année" {
+  class Compte {
+    id : Long
+    email : Email
+    motDePasseHache : String
+    role : Role
+    actif : boolean
+    desactiver()
+  }
+  enum Role {
+    ETUDIANT
+    ENTREPRISE
+    ENSEIGNANT
+    COORDINATEUR
+  }
+  class Etudiant {
+    matricule : String
+    competences : Set<String>
+    liens : List<URI>
+  }
+  class Enseignant { 
+    nom : String
+  }
+  class Coordinateur {
+    nom : String
+  }
+  class Entreprise {
+    raisonSociale : String
+    secteur : String
+    ville : String
+    etatValidation : ValidationEntreprise
+  }
+  enum ValidationEntreprise {
+    EN_ATTENTE
+    VALIDEE
+    REFUSEE
+  }
+  class CompteEntreprise {
+    responsable : boolean
+  }
+  class InscriptionAnnuelle {
+    niveau : int
+    derniereAnnee() : boolean
+  }
+  class Filiere {
+    code : String
+    libelle : String
+    nombreAnnees : int
+  }
+  class Annee {
+    libelle : String
+    archiveeLe : Instant
+    archiver()
+  }
+  class Salle {
+    code : String
+    active : boolean
+  }
+}
+package "Offres et candidatures" {
+  class Offre {
+    titre : String
+    description : String
+    type : TypeStage
+    debut : LocalDate
+    fin : LocalDate
+    dureeMois : int
+    limite : LocalDate
+    lieu : String
+    places : int
+    statut : EtatOffre
+    soumettre()
+    valider()
+    cloturer()
+  }
+  enum TypeStage {
+    STAGE_INITIATION
+    STAGE_ETE
+    PFE
+  }
+  enum EtatOffre {
+    BROUILLON
+    EN_ATTENTE
+    PUBLIEE
+    REFUSEE
+    CLOTUREE
+  }
+  class Competence {
+    nom : String
+  }
+  class DecisionOffre {
+    tour : int
+    date : Instant
+    validee : boolean
+    motif : String
+  }
+  class Candidature {
+    message : String
+    statut : EtatCandidature
+    accepteeLe : Instant
+    expiration : Instant
+    accepter()
+    confirmer()
+    retirer()
+  }
+  enum EtatCandidature {
+    SOUMISE
+    EN_EXAMEN
+    ENTRETIEN
+    ACCEPTEE
+    REFUSEE
+    RETIREE
+    CONFIRMEE
+    ANNULEE
+    EXPIREE
+  }
+  class Entretien {
+    date : Instant
+    lieu : String
+    lienVisio : URI
+    planifier()
+  }
+}
+package "Convention et suivi" {
+  class Convention {
+    numero : String
+    debut : LocalDate
+    fin : LocalDate
+    sujet : String
+    missions : String
+    gratificationMensuelle : BigDecimal
+    statut : EtatConvention
+    soumettre()
+    valider()
+    signer()
+  }
+  enum EtatConvention {
+    BROUILLON
+    A_VALIDER
+    VALIDEE
+    SIGNEE
+    REFUSEE
+    ANNULEE
+  }
+  class Avenant {
+    version : int
+    motif : String
+    modifieLe : Instant
+    valideLe : Instant
+  }
+  class Affectation {
+    debut : Instant
+    fin : Instant
+  }
+  class Rapport {
+    titre : String
+    deposeLe : Instant
+    type : TypeRapport
+  }
+  enum TypeRapport {
+    AVANCEMENT
+    FINAL
+  }
+  class Commentaire {
+    texte : String
+    deposeLe : Instant
+  }
+  class Evaluation {
+    date : Instant
+    moyenne() : BigDecimal
+  }
+  class Critere {
+    code : String
+    libelle : String
+    versionGrille : int
+  }
+  class NoteCritere {
+    valeur : BigDecimal
+  }
+}
+package "Soutenances et résultats" {
+  class Soutenance {
+    debut : Instant
+    fin : Instant
+    dureeMinutes : int
+    planifier()
+    calculerNote() : BigDecimal
+  }
+  class MembreJury {
+    role : RoleJury
+  }
+  enum RoleJury {
+    PRESIDENT
+    MEMBRE
+  }
+  class NoteJury {
+    valeur : BigDecimal
+    saisieLe : Instant
+  }
+  class ProcesVerbal {
+    version : int
+    noteFinale : BigDecimal
+    mention : Mention
+    valideLe : Instant
+  }
+  class DemandeRectification {
+    motif : String
+    creeeLe : Instant
+    decideeLe : Instant
+  }
+  enum Mention {
+    AJOURNE
+    PASSABLE
+    ASSEZ_BIEN
+    BIEN
+    TRES_BIEN
+  }
+}
+package Transversal {
+  class Document {
+    type : TypeDocument
+    taille : long
+    sha256 : String
+    creeLe : Instant
+  }
+  enum TypeDocument {
+    CV
+    LETTRE
+    RAPPORT
+    CONVENTION
+    CONVENTION_SIGNEE
+    AVENANT
+    PROCES_VERBAL
+  }
+  class Notification {
+    cle : String
+    message : String
+    lueLe : Instant
+  }
+  class EnvoiCourriel {
+    tentatives : int
+    prochaineTentative : Instant
+    envoyeLe : Instant
+  }
+  class Parametre {
+    cle : String
+    version : int
+    valeur : String
+    effetLe : Instant
+  }
+  class EvenementAudit {
+    action : String
+    typeDossier : String
+    dossierId : Long
+    motif : String
+    survenuLe : Instant
+  }
+}
+Compte "1" *-- "0..1" Etudiant
+Compte "1" *-- "0..1" Enseignant
+Compte "1" *-- "0..1" Coordinateur
+Compte "1" *-- "0..1" CompteEntreprise
+note right of Compte
+  Un profil selon le rôle.
+  Le hachage BCrypt est privé.
+end note
+Entreprise "1" -- "1..*" CompteEntreprise
+Etudiant "1" -- "1..*" InscriptionAnnuelle
+InscriptionAnnuelle "*" -- "1" Filiere
+InscriptionAnnuelle "*" -- "1" Annee
+Coordinateur "*" -- "1..*" Filiere
+Etudiant "1" --> "0..1" Document : CV de profil
+Entreprise "1" -- "*" Offre
+Annee "1" -- "*" Offre
+Offre "*" -- "1..*" Filiere : cible à la soumission
+Offre "*" -- "*" Competence
+Offre "1" *-- "*" DecisionOffre
+DecisionOffre "*" --> "1" Coordinateur
+DecisionOffre "*" --> "1" Filiere
+InscriptionAnnuelle "1" -- "*" Candidature
+Offre "1" -- "*" Candidature
+Candidature "1" *-- "0..1" Entretien
+Candidature "1" --> "2" Document : CV et lettre
+Candidature "1" -- "0..1" Convention
+Convention "*" --> "0..1" CompteEntreprise : tuteur, obligatoire à validation
+Convention "1" *-- "*" Avenant
+Convention "1" --> "0..2" Document : version validée et version signée
+Convention "1" *-- "*" Affectation : une active à la signature
+Affectation "*" --> "1" Enseignant
+Convention "1" *-- "*" Rapport
+Rapport "1" --> "1" Document
+Rapport "1" *-- "*" Commentaire
+Commentaire "*" --> "1" Compte
+Convention "1" *-- "0..1" Evaluation
+Evaluation "1" *-- "1..*" NoteCritere
+NoteCritere "*" --> "1" Critere
+Evaluation "*" --> "1" CompteEntreprise : tuteur affecté
+Convention "1" -- "0..1" Soutenance : PFE seulement
+Soutenance "*" --> "0..1" Salle : créneau planifié
+Soutenance "1" *-- "0..3" MembreJury : trois à la planification
+MembreJury "*" --> "1" Enseignant
+MembreJury "1" *-- "0..1" NoteJury
+Soutenance "1" *-- "*" ProcesVerbal
+ProcesVerbal "1" --> "1" Document
+Soutenance "1" *-- "*" DemandeRectification
+Compte "1" -- "*" Notification
+Notification "1" *-- "1" EnvoiCourriel
+EvenementAudit "*" --> "0..1" Compte : acteur ou système
+EvenementAudit "*" --> "0..1" Annee
+EvenementAudit "*" --> "0..1" Filiere
+Parametre "*" --> "1" Annee
+Parametre "*" --> "0..1" Filiere
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+title D3 S2 — Valider une convention et générer le PDF
+actor Coordinateur as C
+boundary REST
+control "Service Conventions" as S
+database MySQL as DB
+participant "Générateur PDF" as P
+C -> REST : POST conventions/{id}/decision
+REST -> S : décider(convention, choix, motif)
+group Transaction — verrou et autorisation
+  S -> DB : vérifier année / filière et verrouiller la convention
+  alt Refus avec motif, dossier A_VALIDER
+    S -> DB : REFUSEE, audit, notification et file SMTP
+  else Validation avant début, dossier complet et A_VALIDER
+    S -> DB : réserver CONV-ANNEE-NNNN, figer les champs
+    S -> P : formater instantané
+    alt PDF correctement généré
+      P --> S : octets
+      S -> DB : PDF privé, VALIDEE, audit, notification et file SMTP
+    else Échec PDF
+      P --> S : exception contrôlée
+      S -> DB : rollback intégral
+    end
+  else Action invalide ou hors périmètre
+    S --> REST : problème HTTP
+  end
+end
+C -> REST : GET conventions/{id}/pdf
+REST -> S : vérifier accès et lire le PDF stocké
+S --> REST : PDF de la version validée
+REST --> C : fichier PDF
+@enduml

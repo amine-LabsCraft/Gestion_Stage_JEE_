@@ -1,0 +1,18 @@
+@startuml
+title D5 — États de l’offre (RG7 à RG14)
+[*] --> BROUILLON : création par l’entreprise
+BROUILLON --> BROUILLON : modifier
+BROUILLON --> EN_ATTENTE : soumettre [entreprise validée et dossier complet]
+EN_ATTENTE --> PUBLIEE : dernière validation de filière\n[délai futur] / auditer et notifier
+EN_ATTENTE --> EN_ATTENTE : validation partielle / auditer
+EN_ATTENTE --> REFUSEE : refuser [coordinateur de la filière et motif] / auditer et notifier
+REFUSEE --> BROUILLON : corriger / nouveau tour de validation
+PUBLIEE --> PUBLIEE : changer description complémentaire ou délai [RG10]
+PUBLIEE --> CLOTUREE : job [date dépassée] ou [places confirmées atteintes]
+PUBLIEE --> CLOTUREE : fermer au lieu de supprimer [candidature existante]
+note right of PUBLIEE
+  Catalogue visible jusqu’à la date limite incluse.
+  Type, durée, dates de stage et filières figés.
+end note
+CLOTUREE --> [*]
+@enduml

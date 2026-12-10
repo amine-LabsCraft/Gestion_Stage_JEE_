@@ -1,0 +1,92 @@
+@startuml
+title D6 — Relations MySQL principales (complément)
+hide circle
+skinparam linetype ortho
+entity account {
+  * id : bigint <<PK>>
+  --
+  * email_normalized : varchar <<UQ>>
+  * role : varchar
+}
+entity enrollment {
+  * student_id : bigint <<FK>>
+  * year_id : bigint <<FK>>
+  --
+  * program_id : bigint <<FK>>
+}
+entity offer {
+  * id : bigint <<PK>>
+  --
+  * company_id : bigint <<FK>>
+  * year_id : bigint <<FK>>
+  * status : varchar
+}
+entity offer_program {
+  * offer_id : bigint <<FK>>
+  * program_id : bigint <<FK>>
+}
+entity application {
+  * id : bigint <<PK>>
+  --
+  * student_id : bigint <<FK>>
+  * offer_id : bigint <<FK>>
+  * year_id : bigint
+  * offer_type : varchar
+  * status : varchar
+  confirmed_guard : tinyint <<generated>>
+  expires_at : datetime(6)
+}
+entity agreement {
+  * id : bigint <<PK>>
+  --
+  * application_id : bigint <<FK/UQ>>
+  reference : varchar <<UQ>>
+}
+entity supervision {
+  * id : bigint <<PK>>
+  --
+  * agreement_id : bigint <<FK>>
+  * teacher_id : bigint <<FK>>
+}
+entity defense {
+  * id : bigint <<PK>>
+  --
+  * agreement_id : bigint <<FK/UQ>>
+}
+entity room_booking {
+  * defense_id : bigint <<FK>>
+  * room_id : bigint <<FK>>
+  * starts_at : datetime(6)
+  * ends_at : datetime(6)
+}
+entity teacher_booking {
+  * defense_id : bigint <<FK>>
+  * teacher_id : bigint <<FK>>
+  * starts_at : datetime(6)
+  * ends_at : datetime(6)
+}
+entity jury_member {
+  * defense_id : bigint <<FK>>
+  * teacher_id : bigint <<FK>>
+}
+account ||--o{ enrollment : profil étudiant
+enrollment ||--o{ application
+offer ||--o{ application
+offer ||--o{ offer_program
+application ||--o| agreement
+agreement ||--o{ supervision
+agreement ||--o| defense
+defense ||--o| room_booking
+defense ||--o{ teacher_booking
+defense ||--o{ jury_member
+note right of application
+  UNIQUE (student_id, offer_id)
+  UNIQUE (student_id, year_id, offer_type, confirmed_guard)
+  confirmed_guard vaut 1 si CONFIRMEE et NULL sinon.
+end note
+note right of room_booking
+  CHECK (ends_at > starts_at)
+  Verrou de la salle puis contrôle de chevauchement.
+  Même protocole pour les enseignants.
+end note
+@enduml
