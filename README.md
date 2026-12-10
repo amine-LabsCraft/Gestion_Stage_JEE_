@@ -94,10 +94,10 @@ Exemples de documents produits par l’application : [convention](docs/rapport/e
 
 ```mermaid
 flowchart LR
-    E(["🎓 Étudiant"])
-    S(["🏢 Entreprise<br/>responsable ou tuteur"])
-    T(["👩‍🏫 Enseignant<br/>encadrant et juré"])
-    C(["🗂️ Coordinateur<br/>de filière"])
+    E(["Étudiant"])
+    S(["Entreprise<br/>responsable ou tuteur"])
+    T(["Enseignant<br/>encadrant et juré"])
+    C(["Coordinateur<br/>de filière"])
 
     E -- "consulte les offres,<br/>candidate, confirme" --> P[("StageENSA")]
     S -- "publie des offres,<br/>traite les candidatures,<br/>complète la convention" --> P
@@ -119,23 +119,23 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    A["🏢 L’entreprise crée une offre<br/>(brouillon)"] --> B{"🗂️ Validation<br/>par filière"}
+    A["L’entreprise crée une offre<br/>(brouillon)"] --> B{"Validation<br/>par filière"}
     B -- refusée avec motif --> A
-    B -- publiée --> C["🎓 L’étudiant candidate<br/>CV + lettre de motivation"]
-    C --> D["🏢 Examen puis entretien"]
+    B -- publiée --> C["L’étudiant candidate<br/>CV + lettre de motivation"]
+    C --> D["Examen puis entretien"]
     D -- refus motivé --> X(["Fin de la candidature"])
-    D -- acceptation --> F["🎓 Proposition à confirmer<br/>sous 7 jours"]
+    D -- acceptation --> F["Proposition à confirmer<br/>sous 7 jours"]
     F -- délai dépassé --> Y(["Proposition expirée"])
     F -- confirmation --> G["Convention créée automatiquement<br/>les autres acceptations sont annulées"]
-    G --> H["🏢 Convention complétée<br/>tuteur, sujet, missions, gratification"]
-    H --> I{"🗂️ Validation<br/>de la convention"}
+    G --> H["Convention complétée<br/>tuteur, sujet, missions, gratification"]
+    H --> I{"Validation<br/>de la convention"}
     I -- à corriger --> H
     I -- validée --> J["PDF généré puis<br/>convention signée déposée"]
-    J --> K["🗂️ Encadrant affecté<br/>👩‍🏫 rapports commentés"]
-    K --> L["🎓 Rapport final<br/>🏢 évaluation du tuteur"]
-    L --> M["🗂️ Jury de 3 enseignants<br/>créneau sans conflit"]
-    M --> N["👩‍🏫 Notes du jury<br/>→ note finale et mention"]
-    N --> O(["📄 Procès-verbal validé (PDF)"])
+    J --> K["Encadrant affecté<br/>rapports commentés"]
+    K --> L["Rapport final<br/>évaluation du tuteur"]
+    L --> M["Jury de 3 enseignants<br/>créneau sans conflit"]
+    M --> N["Notes du jury<br/>→ note finale et mention"]
+    N --> O(["Procès-verbal validé (PDF)"])
 ```
 
 À chaque étape, une **notification interne** et un **courriel** (capturé par Mailpit en développement) préviennent la personne qui doit agir, et l’action est inscrite dans l’**historique d’audit**.
@@ -178,8 +178,8 @@ Toute transition non listée est refusée par le serveur avec un message explici
 ```mermaid
 stateDiagram-v2
     [*] --> BROUILLON
-    BROUILLON --> EN_ATTENTE : soumise par l’entreprise
-    EN_ATTENTE --> PUBLIEE : validée (par filière)
+    BROUILLON --> EN_ATTENTE : soumise à validation
+    EN_ATTENTE --> PUBLIEE : validée pour la filière
     EN_ATTENTE --> REFUSEE : refusée avec motif
     REFUSEE --> BROUILLON : corrigée
     PUBLIEE --> CLOTUREE : date limite passée ou places pourvues
@@ -194,10 +194,10 @@ stateDiagram-v2
     EN_EXAMEN --> ENTRETIEN
     ENTRETIEN --> ACCEPTEE
     ENTRETIEN --> REFUSEE : motif obligatoire
-    SOUMISE --> RETIREE : par l’étudiant
+    SOUMISE --> RETIREE : retirée par le candidat
     EN_EXAMEN --> RETIREE
     ENTRETIEN --> RETIREE
-    ACCEPTEE --> CONFIRMEE : choix de l’étudiant
+    ACCEPTEE --> CONFIRMEE : choix du candidat
     ACCEPTEE --> ANNULEE : autre proposition confirmée
     ACCEPTEE --> EXPIREE : délai de confirmation dépassé
 ```
@@ -206,21 +206,22 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    [*] --> BROUILLON : à la confirmation
-    BROUILLON --> A_VALIDER : complétée et soumise par l’entreprise
-    A_VALIDER --> VALIDEE : coordination (PDF généré)
+    [*] --> BROUILLON : créée à la confirmation
+    BROUILLON --> A_VALIDER : complétée et soumise
+    A_VALIDER --> VALIDEE : validée, PDF généré
     A_VALIDER --> REFUSEE : à corriger, motif obligatoire
-    REFUSEE --> BROUILLON : corrigée par l’entreprise
+    REFUSEE --> BROUILLON : reprise pour correction
     VALIDEE --> SIGNEE : PDF signé déposé
     SIGNEE --> [*]
-    note right of A_VALIDER : annulation possible à tout moment avant la signature (état ANNULEE)
 ```
+
+Une convention peut être annulée à tout moment avant sa signature (état `ANNULEE`).
 
 **Soutenance**
 
 ```mermaid
 stateDiagram-v2
-    [*] --> JURY_CONSTITUE : 3 enseignants dont l’encadrant, président distinct
+    [*] --> JURY_CONSTITUE : 3 enseignants, encadrant inclus
     JURY_CONSTITUE --> PLANIFIEE : salle et créneau libres, rapport final déposé
     PLANIFIEE --> PV_VALIDE : notes saisies, PV validé
 ```
