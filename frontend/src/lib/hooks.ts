@@ -20,6 +20,7 @@ export function useLoad<T>(loader: () => Promise<T>, deps: unknown[]): Loadable<
   useEffect(() => {
     let alive = true;
     setLoading(true);
+    setError(null);
     loaderRef.current()
       .then((d) => {
         if (alive) {
@@ -28,7 +29,10 @@ export function useLoad<T>(loader: () => Promise<T>, deps: unknown[]): Loadable<
         }
       })
       .catch((e: unknown) => {
-        if (alive) setError(e instanceof ApiError ? e : new ApiError(0, { detail: String(e) }));
+        if (!alive) return;
+        // Un filtre ou une année a pu changer. Ne pas afficher les résultats précédents en cas d'échec.
+        setData(undefined);
+        setError(e instanceof ApiError ? e : new ApiError(0, { detail: String(e) }));
       })
       .finally(() => alive && setLoading(false));
     return () => {

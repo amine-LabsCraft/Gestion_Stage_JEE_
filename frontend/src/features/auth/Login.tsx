@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ErrorSummary, Field, PageIntro } from '../../components/ui';
 import { useSubmit } from '../../lib/hooks';
 import { homeOf, useSession } from '../../session/session';
+import { Building2, GraduationCap } from 'lucide-react';
+import { Access, PasswordInput } from './Access';
 
 export function LoginPage() {
   const { login, expired } = useSession();
@@ -15,30 +17,28 @@ export function LoginPage() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    void submit.run(() => login(email, password), (me) => navigate(from && from !== '/connexion' ? from : homeOf(me.role), { replace: true }));
+    void submit.run(() => login(email, password), (me) => navigate(from && from !== '/connexion' ? from : homeOf(me), { replace: true }));
   };
 
   return (
-    <div className="auth">
-      <img className="brand" src="/stageensa-horizontal.svg" alt="StageENSA" width="182" height="44" />
-      <div style={{ marginTop: '1.5rem' }}>
-        <PageIntro title="Connexion" text="Gestion des stages et PFE de l’ENSA Khouribga." />
-      </div>
+    <Access scene="campus">
+      <PageIntro title="Connexion" text="Portail des stages et projets de fin d’études de l’ENSA Khouribga." />
       {expired && <p className="warning" role="status">Votre session a expiré ou votre compte a été désactivé. Reconnectez-vous.</p>}
-      <form className="panel" onSubmit={onSubmit} noValidate>
+      <form className="login-form" onSubmit={onSubmit} noValidate>
         <ErrorSummary error={submit.error} form="login" labels={{ email: 'Adresse e-mail', password: 'Mot de passe' }} />
         <Field form="login" name="email" label="Adresse e-mail" error={submit.error}>
           {(p) => <input {...p} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />}
         </Field>
-        <div style={{ height: '.8rem' }} />
         <Field form="login" name="password" label="Mot de passe" error={submit.error}>
-          {(p) => <input {...p} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}
+          {(p) => <PasswordInput {...p} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}
         </Field>
-        <div className="actions">
-          <button className="action" type="submit" disabled={submit.pending}>{submit.pending ? 'Connexion…' : 'Se connecter'}</button>
-        </div>
+        <button className="action" type="submit" disabled={submit.pending}>{submit.pending ? 'Connexion…' : 'Se connecter'}</button>
       </form>
-      <p className="legend">Pas encore de compte ? <Link to="/inscription/etudiant">Inscription étudiant</Link> · <Link to="/inscription/entreprise">Inscription entreprise</Link></p>
-    </div>
+      <nav className="login-register" aria-label="Inscription">
+        <p>Pas encore de compte ?</p>
+        <Link to="/inscription/etudiant"><GraduationCap size={19} aria-hidden />Inscription étudiant</Link>
+        <Link to="/inscription/entreprise"><Building2 size={18} aria-hidden />Inscription entreprise</Link>
+      </nav>
+    </Access>
   );
 }

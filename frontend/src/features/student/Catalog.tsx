@@ -1,4 +1,5 @@
 import { type FormEvent, useRef, useState } from 'react';
+import { CalendarDays, Clock3, MapPin, Search, SlidersHorizontal } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, query } from '../../api/client';
 import type { CatalogPage } from '../../api/types';
@@ -26,7 +27,9 @@ export function CatalogPageView() {
   const me = useMe();
   const [params, setParams] = useSearchParams();
   const key = params.toString();
-  const page = Math.max(0, Number(params.get('page') ?? 0) || 0);
+  const pageParam = Number(params.get('page'));
+  const page = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 0;
+  const resultsRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState<Values>(() => fromParams(params));
   const [syncedKey, setSyncedKey] = useState(key);
@@ -70,6 +73,8 @@ export function CatalogPageView() {
     const next = new URLSearchParams(params);
     next.set('page', String(p));
     setParams(next);
+    resultsRef.current?.focus({ preventScroll: true });
+    resultsRef.current?.scrollIntoView({ block: 'start' });
   };
   const applied = KEYS.filter((k) => params.get(k));
   const activeFilters = FILTERS.filter((k) => params.get(k)).length;
@@ -82,16 +87,18 @@ export function CatalogPageView() {
 
   return (
     <>
-      <PageIntro title="Offres de stage" scope={`Espace étudiant · Année ${me.currentYear?.label ?? ''}`}
-        text={`Offres publiées pour la filière ${me.student?.programCode ?? ''}, dont la date limite n’est pas dépassée.`} />
-      <form role="search" aria-label="Rechercher des offres" onSubmit={onSubmit} className="catalog-form">
+      <PageIntro title="Offres de stage"
+        text={`Offres ouvertes aux candidatures pour la filière ${me.student?.programCode ?? ''}.`} />
+      <form role="search" aria-label="Rechercher des offres" onSubmit={onSubmit} className="panel catalog-form">
         <div className="filter catalog-filter">
-          <label className="field catalog-q">Recherche
-            <input ref={searchRef} type="search" name="q" placeholder="Ex. données" value={values.q} onChange={(e) => set('q', e.target.value)} />
+          <label className="field catalog-q"><span className="visually-hidden">Recherche</span>
+            <Search size={20} aria-hidden />
+            <input ref={searchRef} type="search" name="q" placeholder="Intitulé, entreprise ou mot-clé" value={values.q} onChange={(e) => set('q', e.target.value)} />
           </label>
+          <button className="action catalog-search" type="submit">Rechercher</button>
           <button type="button" className="action secondary filters-toggle" aria-expanded={open} aria-controls="catalog-filters"
             onClick={() => setOpen((o) => !o)}>
-            Filtres{activeFilters > 0 && <span className="count-pill">{activeFilters}<span className="visually-hidden"> {activeFilters > 1 ? 'actifs' : 'actif'}</span></span>}
+            <SlidersHorizontal size={17} aria-hidden />Filtres{activeFilters > 0 && <span className="count-pill">{activeFilters}<span className="visually-hidden"> {activeFilters > 1 ? 'actifs' : 'actif'}</span></span>}
           </button>
           <div id="catalog-filters" className={`filters-panel${open ? ' open' : ''}`}>
             <label className="field">Type
@@ -124,31 +131,30 @@ export function CatalogPageView() {
             </label>
           </div>
         </div>
-        <div className="catalog-tools">
-          <button className="action" type="submit">Rechercher</button>
-          {applied.length > 0 && <button className="action secondary" type="button" onClick={reset}>Réinitialiser la recherche</button>}
-        </div>
         {applied.length > 0 && (
-          <ul className="chips" aria-label="Critères appliqués">
-            {applied.map((k) => (
-              <li key={k}>
-                <button type="button" className="chip" onClick={() => remove(k)} aria-label={`Retirer ${LABELS[k].toLowerCase()} : ${valueLabel(k, params.get(k) ?? '')}`}>
-                  {LABELS[k]} : {valueLabel(k, params.get(k) ?? '')}<span aria-hidden="true">×</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="catalog-criteria">
+            <ul className="chips" aria-label="Critères appliqués">
+              {applied.map((k) => (
+                <li key={k}>
+                  <button type="button" className="chip" onClick={() => remove(k)} aria-label={`Retirer ${LABELS[k].toLowerCase()} : ${valueLabel(k, params.get(k) ?? '')}`}>
+                    {LABELS[k]} : {valueLabel(k, params.get(k) ?? '')}<span aria-hidden="true">×</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button className="reset-search" type="button" onClick={reset}>Réinitialiser la recherche</button>
+          </div>
         )}
       </form>
       <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>
-      <article className="panel" aria-busy={state.loading}>
+      <article className="panel catalog-results" ref={resultsRef} tabIndex={-1} aria-busy={state.loading}>
         <DataState state={state}>
           {(d) => {
             const pages = Math.max(1, Math.ceil(d.total / SIZE));
             return (
               <>
                 <h2>{plural(d.total, 'offre', 'offres')}{applied.length ? ' pour cette recherche' : ''}</h2>
-                {!d.finalYear && <p className="muted">Les PFE sont réservés aux étudiants de dernière année (RG16).</p>}
+                {!d.finalYear && <p className="muted">Les PFE sont réservés aux étudiants de dernière année.</p>}
                 {d.items.length === 0 ? (
                   <Empty action={applied.length ? <button className="action secondary" type="button" onClick={reset}>Effacer les filtres</button> : undefined}>
                     {applied.length ? 'Aucune offre ne correspond. Modifiez la recherche ou effacez les filtres.' : 'Aucune offre publiée pour votre filière actuellement.'}
@@ -156,13 +162,20 @@ export function CatalogPageView() {
                 ) : d.items.map((o) => (
                   <div className="offer" key={o.id}>
                     <div>
-                      <h3><Link to={`/offres/${o.id}`}>{o.title}</Link></h3>
-                      <p>{o.companyName} · {o.city} · {plural(o.durationMonths, 'mois', 'mois')} · dès le {civil(o.startDate)}</p>
-                      <p className="muted">{o.skills.join(', ') || o.sector} · Candidater avant le {civil(o.deadline)} · {plural(o.available, 'place disponible', 'places disponibles')}</p>
+                      <h3><Link to={`/offres/${o.id}${key ? `?${key}` : ''}`}>{o.title}</Link></h3>
+                      <p className="company-name">{o.companyName}</p>
+                      <p className="offer-meta">
+                        <span><MapPin size={16} aria-hidden />{o.city}</span>
+                        <span><Clock3 size={16} aria-hidden />{o.durationMonths} mois</span>
+                        <span><CalendarDays size={16} aria-hidden />Dès le {civil(o.startDate)}</span>
+                      </p>
+                      <p className="muted">{o.skills.join(', ') || o.sector}</p>
                     </div>
                     <div className="tags">
                       <Tag tone={o.type === 'PFE' ? 'ok' : 'inactive'}>{OFFER_TYPES[o.type]}</Tag>
                       {o.myApplicationStatus && <Badge kind="APP" value={o.myApplicationStatus} />}
+                      <span>{plural(o.available, 'place disponible', 'places disponibles')}</span>
+                      <span>Avant le {civil(o.deadline)}</span>
                     </div>
                   </div>
                 ))}

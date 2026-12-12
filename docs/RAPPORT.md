@@ -2,7 +2,7 @@
 
 Équipe : Amine Ait Ali et Yahya Abid · ENSA Khouribga · Module JEE · Année 2026-2027 · Remise le 4 janvier 2027
 
-> Version établie le 10 décembre 2026 à partir du code livré dans ce dossier. Les chiffres et captures proviennent d’exécutions réelles consignées dans le [journal des preuves](../TASKS.md#journal-des-preuves). Les captures montrent la base de démonstration fictive (`docs/rapport/captures/`), jamais les maquettes.
+> Version établie le 10 décembre 2026. Les captures et le complément de recette du 12 décembre 2026 correspondent à l’interface Passage. Les chiffres et captures proviennent d’exécutions réelles consignées dans le [journal des preuves](../TASKS.md#journal-des-preuves). Les captures montrent la base de démonstration fictive (`docs/rapport/captures/`), jamais les maquettes.
 
 ## 1. Introduction et objectifs
 
@@ -72,6 +72,22 @@ Les transitions des diagrammes D5 sont exactement celles du code : par exemple `
 
 Les interprétations des règles ambiguës (validation multi-filière RG7/RG9, délai d’acceptation RG22, tours de soumission RG26, chevauchements RG40, calcul de la note RG41, paramètres versionnés RG46, archive RG48, président du jury distinct de l’encadrant, définition du taux de placement) sont consignées dans [l’architecture](../ARCHITECTURE.md#interprétations-à-confirmer-dans-la-revue-de-conception). **Elles restent à confirmer par l’encadrant** ; une correction devra mettre à jour conception, code et tests associés.
 
+### 3.6 Tableau de traçabilité des règles de gestion
+
+La [matrice complète](TRACABILITE.md) relie chacune des 48 règles à sa page de l'énoncé, à la tâche, au diagramme, au scénario de recette, à la preuve d'exécution et à un statut. La synthèse ci-dessous la regroupe par domaine. Les statuts sont ceux de la recette du 12 décembre 2026.
+
+| Règles | Domaine | Diagrammes | Composants principaux | Tests qui en apportent la preuve | Statut |
+| --- | --- | --- | --- | --- | --- |
+| RG1–RG6 | Comptes, rôles, accès par filière | D1, D2, D6 | `AccountService`, `Scopes`, `SecurityConfig` | ApiSecurityIT, CatalogAccountsAgreementIT, BusinessRulesIT, ListFiltersIT, DossierCoherenceIT | 6 conformes |
+| RG7–RG14 | Offres : cycle, dates, visibilité, clôture | D5 offre, D4 | `OfferService`, `OfferQueries` | BusinessRulesIT, CatalogAccountsAgreementIT, ParcoursPfeIT | 8 conformes |
+| RG15–RG24 | Candidatures, places, confirmation | D3 S1, D5 candidature | `ApplicationService`, `Application` | BusinessRulesIT, ConcurrencyIT, DossierPilotageIT, DiagnosticRegressionIT | 10 conformes |
+| RG25–RG32 | Convention, PDF, signature, encadrement | D3 S2, D5 convention | `AgreementService`, `PdfService`, `SupervisionService` | BusinessRulesIT, CatalogAccountsAgreementIT, ConcurrencyIT, ParcoursPfeIT | 8 conformes |
+| RG33–RG38 | Rapports, commentaires, évaluation, rapport final | D4 | `InternshipService`, `ScheduledJobs` | ParcoursPfeIT, BusinessRulesIT, YearArchiveIT, DossierCoherenceIT | 6 conformes |
+| RG39–RG43 | Jury, créneaux, notes, mentions, PV | D3 S3, D4 | `DefenseService`, `GradeCalculator` | GradeCalculatorTest, ConcurrencyIT, ParcoursPfeIT, MinutesRectificationIT | 5 conformes |
+| RG44–RG48 | Notifications, historique, paramètres, placement, archivage | D2, D6, D7 | `NotificationService`, `MailDispatcher`, `AuditService`, `ParameterService`, `YearAdminService` | NotificationMailIT, MailDispatcherIT, BusinessRulesIT, YearArchiveIT, ArchivedAccountIT | 5 conformes |
+
+Les 48 règles sont conformes. Côté fonctionnalités, 35 sont conformes et F1.5 est « à clarifier » pour les rôles autres qu'étudiant. Les interprétations qui restent à confirmer (F1.5, D09 pour RG43 et RG46, D11 pour RG23) sont formulées dans les [questions à l'encadrant](validation/QUESTIONS-ENCADRANT.md).
+
 ## 4. Architecture et technologies
 
 ![D7 – Composants](uml/rendered/D7-composants.svg)
@@ -85,8 +101,11 @@ Les interprétations des règles ambiguës (validation multi-filière RG7/RG9, d
 | Courriels | File `mail_outbox` + Spring Mail, Mailpit en développement | Envoi hors transaction, reprise avec tentatives |
 | Interface | React 19, TypeScript 6, Vite 8, React Router 7 | Écrans par fonctionnalité, client API commun, composants accessibles |
 | Tests | JUnit 5 sur MySQL réel, Vitest + Testing Library, Playwright (Edge) + axe-core | Concurrence et agrégations vérifiées sur le vrai moteur |
+| Documentation d’API | springdoc-openapi : OpenAPI 3.1 sur `/api/v1/openapi`, Swagger UI sur `/api/v1/docs` (lecture publique, essais des routes protégées avec session), copie exportée dans [api/openapi.json](api/README.md) | Outils recommandés par l’énoncé (Swagger/OpenAPI, import Postman) |
+| Exploitation | [Script de lancement](start-stageensa.ps1) et [RUNBOOK](RUNBOOK.md) : Compose, API, Vite, arrêt, dépannage | Démarrage reproductible le jour de la démonstration |
+| Extension LLM (optionnelle) | Assistant Passage : processus Python local (Chroma, modèles NVIDIA) piloté par Spring (package `chat`), [documentation](../backend/rag/README.md) | Technologie « LLM » citée parmi les recommandations ; aucune fonctionnalité F ni règle RG n’en dépend |
 
-Organisation du code (91 classes Java, 9 709 lignes ; 42 fichiers TypeScript, 3 813 lignes) : un package par fonctionnalité (`accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared`, et `demo` pour le jeu fictif). Les contrôleurs convertissent les DTO et délèguent ; les services portent transitions, autorisations contextualisées et verrous ; les requêtes de lecture (`*Queries`) appliquent le périmètre RG6 en SQL. Le temps passe par une `Clock` injectée (`SchoolTime`), ce qui rend les tests et le seed de démonstration déterministes.
+Organisation du code au 12 décembre 2026 : 95 fichiers Java (10 976 lignes), 43 fichiers TypeScript hors tests (4 471 lignes) et, pour l’extension optionnelle, 4 fichiers Python (473 lignes, tests compris) : un package par fonctionnalité (`accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared`, `demo` pour le jeu fictif et `chat` pour l’extension optionnelle). Les contrôleurs convertissent les DTO et délèguent ; les services portent transitions, autorisations contextualisées et verrous ; les requêtes de lecture (`*Queries`) appliquent le périmètre RG6 en SQL. Le temps passe par une `Clock` injectée (`SchoolTime`), ce qui rend les tests et le seed de démonstration déterministes.
 
 ## 5. Réalisation
 
@@ -156,12 +175,34 @@ Le profil `demo` (`demo/DemoSeeder`) recrée la base `stageensa_demo` et rejoue 
 
 ## 6. Tests et résultats
 
+**Recette du 12 décembre 2026.** Les vérifications de l’interface Passage sur Chrome avec MySQL 8.4 isolé et Mailpit ont donné 48 tests Java, 17 tests Vitest et 30 tests Playwright réussis. Ces derniers comprennent 21 tests de parcours et d’affichage, 8 scénarios d’écriture et 1 scénario de génération des 15 captures. Le contrôle complémentaire des 13 écrans sur quatre largeurs de 320 à 1 440 px a confirmé l’absence de défilement horizontal de la page. Les vérifications automatiques d’accessibilité portent sur les pages et les règles testées.
+
+**Recette de finalisation du 12 décembre 2026.** Les douze écarts D01 à D12 du [diagnostic](validation/DIAGNOSTIC-BACKEND.md) ont été reproduits sur le code d’origine, puis traités. Onze sont corrigés et vérifiés par des tests de régression. D11, le remplacement d’un stage dont la convention est annulée, reste à arbitrer : la lecture littérale de RG23 est conservée et l’interface explique le blocage. Les corrections portent sur :
+
+- la réservation atomique de la file courriel ;
+- une file de validation paginée côté serveur et alignée sur le pilotage ;
+- l’expiration unifiée des acceptations ;
+- le résultat hors PFE issu de l’évaluation du tuteur ;
+- l’accès aux deux stages d’une même année ;
+- les convocations révisées après changement de salle ou d’entretien ;
+- la cohérence du jury après changement d’encadrant ;
+- le refus d’un avenant qui dépasserait la soutenance ;
+- la rectification du PV avec le barème engagé ;
+- l’interdiction de supprimer un compte présent dans une année archivée.
+
+La campagne du socle JEE compte 71 tests Java, 18 tests Vitest et 30 tests Playwright réussis, en écriture et avec captures. Le JAR a été démarré sur une base de démonstration jetable avec amorçage, redémarrage sans amorçage et contrôle des volumes en SQL. Le détail figure dans le [bilan de recette](validation/RECETTE-2026-12-12.md).
+
+L’assistant documentaire Passage complète le sujet. Il restitue les passages sélectionnés avec leurs sources et consulte les compteurs du compte connecté selon les droits existants. La campagne avec cette extension a validé 72 tests Java, 18 tests Vitest, 9 tests Python et 34 scénarios Playwright. Sur 36 000 lectures de l’API métier, toutes les réponses ont abouti. Le temps de réponse au 95e centile atteint 443 ms pour 320 sessions synchronisées et 749 ms pour 400. Les [mesures et captures comparatives](validation/VERIFICATION-PASSAGE.md) précisent le protocole et ses limites.
+
+**Recette initiale du 10 décembre 2026**
+
 Environnement : Windows 11 Pro, JDK 21.0.13.1 (Microsoft Build of OpenJDK), Maven Wrapper, Docker Compose (MySQL 8.4.13, Mailpit), Node 22.18, Microsoft Edge pour Playwright.
 
 | Suite | Commande | Résultat (10 décembre 2026) |
 | --- | --- | --- |
-| Backend | `cd backend && ./mvnw -B -ntp clean verify`, relancé le 2026-12-10 après les corrections | **BUILD SUCCESS, 48 tests, 0 échec** : ApiSecurityIT 5, BusinessRulesIT 6, CatalogAccountsAgreementIT 4, ConcurrencyIT 5, DossierPilotageIT 2, GradeCalculatorTest 15, EndpointSmokeIT 1, NotificationMailIT 3, ParcoursPfeIT 1, CsvTest 3, PdfServiceTest 2, YearArchiveIT 1 |
-| Frontend | `npm ci && npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont jsx-a11y), TypeScript strict OK, **Vitest 13 tests** (dont le focus du catalogue et le dossier étudiant), build 406 kB JS (116 kB gzip) |
+| Backend | `cd backend && ./mvnw -B -ntp clean verify`, relancé le 2026-12-12 après les corrections D01–D12 | **BUILD SUCCESS, 71 tests, 0 échec** : ApiSecurityIT 5, ArchivedAccountIT 1, BusinessRulesIT 6, CatalogAccountsAgreementIT 4, ConcurrencyIT 5, DiagnosticRegressionIT 11, DossierCoherenceIT 4, DossierPilotageIT 2, GradeCalculatorTest 15, EndpointSmokeIT 1, ListFiltersIT 1, MailDispatcherIT 5, MinutesRectificationIT 1, NotificationMailIT 3, ParcoursPfeIT 1, CsvTest 3, PdfServiceTest 2, YearArchiveIT 1 |
+| Backend, après l’ouverture de Swagger UI | même commande, sur MySQL 8.4 et Mailpit jetables | **BUILD SUCCESS, 73 tests, 0 échec, 0 ignoré** (1 min 23), dont 7 dans ApiSecurityIT ; les 72 précédents incluent le contrôle HTTP de l’assistant |
+| Frontend | `npm ci && npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont jsx-a11y), TypeScript strict OK, **Vitest 18 tests** (dont le focus du catalogue, le dossier étudiant à deux stages et le résultat hors PFE), build 438 kB JS (126 kB gzip) |
 | Bout en bout, lecture | `npx playwright test` | **13 verts** (2026-12-10) : catalogue (focus après Entrée, retour arrière, filtres repliés à 390 px), dossier d’Amine (quota et propositions), filtres d’état de préparation des soutenances ; 4 profils × 22 écrans à 1440 et 375 px sans erreur 5xx ni débordement ; **axe WCAG 2.1 AA : 0 violation** ; clavier (lien d’évitement, focus) ; filtres ; conflit ; refus d’accès |
 | Bout en bout, écriture | `STAGEENSA_E2E_WRITE=1 npx playwright test ecritures` | **6 verts**, effets contrôlés en SQL : moment 1 complet, offre créée puis refusée avec motif, comptes, CV et candidature, entretien passé refusé (RG21), convention signée, rapport commenté |
 | Démarrage | Deux démarrages sur la base de développement | « Schema up to date. No migration necessary. » |
@@ -184,7 +225,7 @@ Fuseau horaire : le JDK 21.0.8 (tzdata 2025b) plaçait Casablanca à UTC+01 en d
 
 ## 7. Conclusion et perspectives
 
-Les six objectifs de l’introduction sont atteints et prouvés par exécution. Les 36 fonctionnalités et les 48 règles ont une preuve dans la matrice, issue des tests backend sur MySQL, des parcours e2e dans le navigateur ou de contrôles SQL. Les invariants concurrents sont tenus par la transaction et la base. Les quatre profils disposent d’écrans accessibles (0 violation axe) et utilisables sur mobile. Le jeu de démonstration est fictif et relançable.
+Les six objectifs de l’introduction sont atteints et prouvés par exécution. Sur les 36 fonctionnalités, 35 sont conformes et F1.5 reste à clarifier pour les rôles autres qu’étudiant. Les 48 règles sont conformes, avec une preuve dans la matrice issue des tests backend sur MySQL, des parcours e2e dans le navigateur ou de contrôles SQL. Les invariants concurrents sont tenus par la transaction et la base. Les quatre profils disposent d’écrans accessibles (0 violation axe) et utilisables sur mobile. Le jeu de démonstration est fictif et relançable.
 
 Prolongements proposés :
 

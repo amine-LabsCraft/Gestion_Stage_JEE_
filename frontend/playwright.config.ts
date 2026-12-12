@@ -13,12 +13,12 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: process.env.STAGEENSA_E2E_URL ?? 'http://127.0.0.1:5173',
-    channel: 'msedge',
+    channel: process.env.STAGEENSA_BROWSER || 'msedge',
     locale: 'fr-FR',
     timezoneId: 'Africa/Casablanca',
     trace: 'retain-on-failure',
   },
-  webServer: {
+  webServer: process.env.STAGEENSA_E2E_URL ? undefined : {
     command: 'npm run dev',
     url: 'http://127.0.0.1:5173',
     reuseExistingServer: true,

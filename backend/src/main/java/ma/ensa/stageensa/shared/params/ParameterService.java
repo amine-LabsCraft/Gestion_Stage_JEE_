@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import ma.ensa.stageensa.shared.Sql;
 import ma.ensa.stageensa.shared.audit.AuditService;
 import ma.ensa.stageensa.shared.error.BusinessException;
 import ma.ensa.stageensa.shared.security.Actor;
@@ -78,6 +79,25 @@ public class ParameterService {
                 values.put(key, Integer.parseInt(rs.getString(2)));
             }
         }, yearId, yearId);
+        return new Rules(yearId, values);
+    }
+
+    /**
+     * RG46 : valeurs en vigueur à un instant donné, d'après l'historique versionné (dernière version modifiée au plus
+     * tard à cet instant). Sert à figer le barème d'un engagement passé, par exemple un PV rectifié (D09).
+     */
+    public Rules rulesAt(long yearId, Instant at) {
+        Map<RuleKey, Integer> values = new EnumMap<>(RuleKey.class);
+        jdbc.query("""
+                SELECT p.param_key, p.param_value FROM rule_parameter p
+                WHERE p.year_id = ? AND p.version_no = (
+                  SELECT COALESCE(MAX(CASE WHEN r.changed_at <= ? THEN r.version_no END), MIN(r.version_no))
+                  FROM rule_parameter r WHERE r.year_id = p.year_id AND r.param_key = p.param_key)""", rs -> {
+            RuleKey key = RuleKey.fromKey(rs.getString(1));
+            if (key != null) {
+                values.put(key, Integer.parseInt(rs.getString(2)));
+            }
+        }, yearId, Sql.utc(at));
         return new Rules(yearId, values);
     }
 

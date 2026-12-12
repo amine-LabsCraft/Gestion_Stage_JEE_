@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { DefenseDetail, DefenseRow, TeacherLoad } from '../../api/types';
 import { DataState, ErrorSummary, PageIntro } from '../../components/ui';
@@ -56,6 +56,7 @@ export function JuryEditor({ supervisorId, initial, initialPresident, onSave, pe
 export function JuryCreatePage() {
   const { agreementId } = useParams();
   const navigate = useNavigate();
+  const { search } = useLocation();
   const announce = useAnnounce();
   const submit = useSubmit();
   const state = useLoad(() => api.get<DefenseRow[]>('/defenses').then((rows) => {
@@ -67,13 +68,13 @@ export function JuryCreatePage() {
     <DataState state={state}>
       {(r) => (
         <>
-          <PageIntro title="Constituer le jury" back={{ to: '/coordination/soutenances', label: 'Soutenances' }} scope={`${r.studentName} · ${r.reference}`}
+          <PageIntro title="Constituer le jury" back={{ to: '/coordination/soutenances' + search, label: 'Soutenances' }} scope={`${r.studentName} · ${r.reference}`}
             text={r.subject ?? undefined} />
           <article className="panel">
             {!r.supervisorId && <p className="warning">Affectez un encadrant avant de constituer le jury.</p>}
             <JuryEditor supervisorId={r.supervisorId} initial={[]} initialPresident={null} pending={submit.pending} error={submit.error}
               onSave={(teacherIds, presidentId) => void submit.run(() => api.post<DefenseDetail>('/defenses', { agreementId: r.agreementId, teacherIds, presidentId }),
-                (d) => { announce('Jury constitué.'); navigate(`/soutenances/${d.id}`); })} />
+                (d) => { announce('Jury constitué.'); navigate(`/soutenances/${d.id}${search}`); })} />
           </article>
         </>
       )}

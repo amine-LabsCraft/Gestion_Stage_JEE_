@@ -10,7 +10,7 @@ SOUMISE --> RETIREE : retirer par étudiant
 EN_EXAMEN --> RETIREE : retirer par étudiant
 ENTRETIEN --> RETIREE : retirer par étudiant
 ACCEPTEE --> CONFIRMEE : confirmer [non expirée, unicité type/année]\n/ créer convention et annuler les autres acceptations
-ACCEPTEE --> ANNULEE : autre confirmation dans l’année / libérer la place
+ACCEPTEE --> ANNULEE : autre confirmation [non échue] / libérer la place
 ACCEPTEE --> EXPIREE : délai atteint / libérer la place
 CONFIRMEE --> [*]
 REFUSEE --> [*]

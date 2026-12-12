@@ -15,7 +15,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
   <img alt="MySQL 8.4" src="https://img.shields.io/badge/MySQL-8.4%20LTS-4479A1">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-48%20JUnit%20%C2%B7%2016%20Vitest%20%C2%B7%2020%20Playwright-success">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-72%20JUnit%20%C2%B7%2018%20Vitest%20%C2%B7%2030%20Playwright%20%2B%204%20RAG-success">
 </p>
 
 ---
@@ -62,7 +62,7 @@ Dans une école d’ingénieurs, un stage passe par beaucoup de mains : l’**é
 
 ## 2. Aperçu en images
 
-Captures générées automatiquement par Playwright sur la base de démonstration (données entièrement fictives).
+Captures du 12 décembre 2026 générées par Playwright sur la base de démonstration. La [connexion](docs/rapport/captures/01-connexion.png) et les inscriptions utilisent des [photos générées](docs/ui/REFONTE-CLAUDE.md#visuels-livrés). Toutes les données sont fictives.
 
 | Espace étudiant | |
 | --- | --- |
@@ -369,6 +369,8 @@ flowchart LR
 
 ## 10. Installation pas à pas
 
+> **Lancement en une commande** (Windows, depuis la racine) : `.\docs\start-stageensa.ps1` démarre MySQL, Mailpit, l’API et l’interface. Avec `-Seed`, il recrée le jeu de démonstration ; `-Stop` arrête l’ensemble. Le [RUNBOOK](docs/RUNBOOK.md) détaille chaque étape manuelle, les options et le dépannage.
+
 ### Prérequis
 
 | Outil | Version |
@@ -376,7 +378,7 @@ flowchart LR
 | JDK | 21.0.13 ou plus récent (sa base de fuseaux horaires gère correctement Casablanca) |
 | Node.js | 22.18 ou plus récent |
 | Docker Desktop | avec Docker Compose |
-| Navigateur Edge | uniquement pour les tests Playwright |
+| Edge ou Chrome | Pour Playwright, Edge par défaut ou Chrome avec `STAGEENSA_BROWSER=chrome` |
 
 Ports utilisés sur la machine : **3307** (MySQL), **1025** et **8025** (Mailpit), **8080** (API), **5173** (interface).
 
@@ -402,7 +404,7 @@ node scripts/init-env.mjs
 # 3. Démarrer MySQL 8.4 et Mailpit (bases stageensa, stageensa_test et stageensa_demo)
 docker compose up -d
 
-# 4. Compiler le backend et lancer les 48 tests (sur la base stageensa_test)
+# 4. Compiler le backend et lancer les 73 tests (sur la base jetable stageensa_test)
 cd backend
 ./mvnw -B -ntp clean verify          # sous PowerShell : .\mvnw.cmd -B -ntp clean verify
 
@@ -420,6 +422,8 @@ Au premier démarrage, un compte coordinateur d’amorçage est créé à partir
 ---
 
 ## 11. Lancer la démonstration
+
+Pour utiliser aussi le bouton de l’assistant après connexion, préparer Python, Chroma, le PDF local et les deux clés NVIDIA avant le démarrage de Spring. La [procédure de l’assistant Passage](backend/rag/README.md) donne les commandes d’installation et de réindexation ainsi que les quatre routes HTTP.
 
 La base `stageensa_demo` contient un jeu de données **entièrement fictif** : 74 comptes, 28 offres, 71 candidatures, 18 conventions, une année courante et une année archivée.
 
@@ -487,12 +491,14 @@ flowchart LR
 
 | Niveau | Commande | Résultat |
 | --- | --- | --- |
-| Backend (unitaires + intégration MySQL) | `cd backend && ./mvnw -B -ntp clean verify` | **48 tests, 0 échec** : sécurité de l’API, règles métier, concurrence (deux transactions réelles), calcul des notes, CSV, PDF, archivage, parcours PFE complet |
-| Frontend | `npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont accessibilité jsx-a11y), TypeScript strict, **16 tests Vitest** |
-| Bout en bout, lecture | `npx playwright test e2e/parcours.spec.ts` | **14 parcours** : 22 écrans × 4 largeurs (1440, 768, 720 = zoom 200 %, 375 px), **0 violation WCAG 2.1 AA**, clavier, filtres, conflit de planning, cloisonnement des rôles, sessions multi-onglets |
-| Bout en bout, écriture | `STAGEENSA_E2E_WRITE=1 npx playwright test e2e/ecritures.spec.ts` | **6 scénarios** qui modifient les données (à lancer sur une base de démonstration fraîche) |
+| Backend (unitaires + intégration MySQL) | `cd backend && ./mvnw -B -ntp clean verify` | **73 tests, 0 échec** couvrant les droits, la validation, les règles métier, la concurrence, les notes, les CSV, les PDF, l’archivage et le parcours PFE. |
+| Extension Passage | `python -m unittest discover -s backend/rag` et `STAGEENSA_E2E_RAG=1 npm run test:e2e -- assistant.spec.ts` dans le frontend | 9 tests Python et 4 parcours navigateur. Voir le [bilan de vérification](docs/validation/VERIFICATION-PASSAGE.md). |
+| Frontend | `npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont accessibilité jsx-a11y), TypeScript strict, **18 tests Vitest** |
+| Bout en bout, lecture | `npx playwright test e2e/parcours.spec.ts` | **21 tests** incluant 22 combinaisons de page et de profil sur quatre largeurs, le clavier, les filtres, la reprise réseau, le périmètre du tuteur et les sessions multi-onglets. Aucun manquement détecté par axe sur les pages testées avec les règles WCAG 2.1 A et AA. |
+| Bout en bout, écriture | `STAGEENSA_E2E_WRITE=1 npx playwright test e2e/ecritures.spec.ts` | **8 scénarios** incluant les deux inscriptions. Exécuter sur une base de démonstration jetable et fraîche. |
+| Captures | `STAGEENSA_CAPTURES=1 npx playwright test e2e/captures.spec.ts` | **1 test** produisant 15 captures du rapport. |
 
-Les tests de bout en bout nécessitent l’API en profil `demo`, Edge installé et `STAGEENSA_DEMO_PASSWORD` dans l’environnement. Les scénarios détaillés sont dans [`TESTING.md`](TESTING.md).
+Les tests de bout en bout nécessitent l’API en profil `demo`, Edge ou Chrome installé et `STAGEENSA_DEMO_PASSWORD` dans l’environnement. Les scénarios détaillés sont dans [`TESTING.md`](TESTING.md).
 
 Principes suivis :
 
@@ -539,6 +545,9 @@ Principes suivis :
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Choix techniques comparés, concurrence, interprétations des règles |
 | [DATABASE.md](DATABASE.md) | Tables, contraintes, index |
 | [API.md](API.md) | Contrat de l’API REST (`/api/v1`), documentation OpenAPI servie par l’application |
+| [docs/README.md](docs/README.md) | Index de la documentation et correspondance avec les livrables du PDF |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | Lancement automatique (`docs/start-stageensa.ps1`) ou manuel, tests, arrêt, dépannage |
+| [docs/api/](docs/api/README.md) | Contrat OpenAPI exporté (Swagger, import Postman) |
 | [docs/TRACABILITE.md](docs/TRACABILITE.md) | 36 fonctionnalités et 48 règles → code et tests |
 | [docs/uml/](docs/uml/README.md) | Diagrammes D1 à D7 (sources PlantUML et rendus SVG) |
 | [docs/DEMONSTRATION.md](docs/DEMONSTRATION.md) | Comptes et déroulé de la démonstration |

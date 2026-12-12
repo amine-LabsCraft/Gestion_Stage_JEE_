@@ -152,3 +152,139 @@ test('session : une connexion dans un autre onglet fait basculer l’onglet ouve
   await expect(page.getByText('Action non autorisée pour ce profil.')).toHaveCount(0);
   await other.close();
 });
+
+test('menu mobile, retour sur la recherche et déconnexion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, ACCOUNTS.amine);
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  await menu.click();
+  await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await page.getByRole('link', { name: 'Offres de stage', exact: true }).click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('searchbox').fill('données');
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await expect(page).toHaveURL(/q=donn%C3%A9es/);
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  const list = page.url();
+  await page.locator('.offer h3 a').first().click();
+  await page.locator('main .back').click();
+  await expect(page).toHaveURL(list);
+  await expect(page.getByRole('searchbox')).toHaveValue('données');
+  await menu.click();
+  await page.getByRole('button', { name: 'Déconnexion' }).click();
+  await expect(page.getByRole('heading', { name: 'Connexion' })).toBeVisible();
+});
+
+test('pilotage : filière et année conservées vers les listes et au retour', async ({ page }) => {
+  await login(page, ACCOUNTS.coordinatrice);
+  const program = page.getByRole('combobox', { name: /^Filière/ });
+  const [programId] = await program.selectOption({ label: 'IID' });
+  expect(programId).toMatch(/^\d+$/);
+  await expect(program).toHaveValue(programId);
+  await expect(page.getByRole('link', { name: 'Voir les soutenances' })).toHaveAttribute('href', `/coordination/soutenances?programId=${programId}`);
+  const validations = page.getByRole('link', { name: 'Toutes les validations' });
+  await expect(validations).toHaveAttribute('href', `/coordination/validations?programId=${programId}`);
+  await validations.click();
+  await expect(program).toHaveValue(programId);
+  await page.locator('main .back').click();
+  await expect(program).toHaveValue(programId);
+  const year = page.getByRole('combobox', { name: /^Année universitaire/ });
+  const archived = await year.locator('option').filter({ hasText: 'archivée' }).first().getAttribute('value');
+  await year.selectOption(archived!);
+  const conventions = page.getByRole('link', { name: 'Consulter les conventions' });
+  await expect(conventions).toHaveAttribute('href', `/coordination/conventions?yearId=${archived}&programId=${programId}`);
+  await conventions.click();
+  await expect(year).toHaveValue(archived!);
+  await expect(program).toHaveValue(programId);
+  await expect(page.locator('tbody tr').first()).toBeVisible();
+  for (const row of await page.locator('tbody tr').all()) await expect(row).toContainText('IID');
+  await page.locator('tbody a').first().click();
+  await page.locator('main .back').click();
+  await expect(year).toHaveValue(archived!);
+  await expect(program).toHaveValue(programId);
+});
+
+test('entreprise : le compteur d’une offre mène à ses candidatures et le retour conserve l’offre', async ({ page }) => {
+  await login(page, ACCOUNTS.entreprise);
+  await page.goto('/entreprise/offres');
+  const link = page.getByRole('link', { name: /^Voir les candidatures pour/ }).first();
+  const count = Number(await link.innerText());
+  const title = await link.locator('xpath=ancestor::tr').locator('strong a').innerText();
+  await link.click();
+  await expect(page).toHaveURL(/candidatures\?offerId=\d+/);
+  const list = page.url();
+  const rows = page.locator('tbody tr');
+  await expect(rows).toHaveCount(count);
+  for (const row of await rows.all()) await expect(row.locator('[data-label="Offre"]')).toContainText(title);
+  await rows.first().getByRole('link').click();
+  await page.locator('main .back').click();
+  await expect(page).toHaveURL(list);
+  await page.getByRole('link', { name: 'Toutes les offres' }).click();
+  await expect(page).toHaveURL(/\/entreprise\/candidatures$/);
+});
+
+test('encadrements : rechercher, effacer un résultat vide et revenir au dossier filtré', async ({ page }) => {
+  await login(page, ACCOUNTS.enseignante);
+  await page.goto('/enseignant/encadrements');
+  const name = await page.locator('tbody tr a').first().innerText();
+  const search = page.getByRole('searchbox', { name: 'Rechercher un dossier' });
+  await search.fill('dossier-inexistant-test');
+  await page.getByRole('button', { name: 'Effacer la recherche' }).click();
+  await expect(search).toHaveValue('');
+  await search.fill(name);
+  await page.getByRole('link', { name, exact: true }).first().click();
+  await page.locator('main .back').click();
+  await expect(search).toHaveValue(name);
+  await expect(page.locator('tbody tr a').first()).toHaveText(name);
+});
+
+test('notifications : erreur réseau simulée sur un filtre puis réessai réel', async ({ page }) => {
+  await login(page, ACCOUNTS.amine);
+  await page.goto('/notifications');
+  await expect(page.locator('main .item').first()).toBeVisible();
+  await page.route('**/api/v1/notifications?limit=100&unreadOnly=true', (route) => route.abort(), { times: 1 });
+  await page.getByRole('button', { name: 'Non lues' }).click();
+  await expect(page.getByRole('alert')).toContainText('Chargement impossible');
+  await expect(page.locator('main .item')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(page.locator('main .item').first()).toBeVisible();
+  await expect(page.locator('main .item').filter({ hasNotText: 'Nouveau' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Non lues' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('tuteur : accueil sur les conventions et consultation sans charger les candidatures', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/company/applications')) requests.push(request.url());
+  });
+  await login(page, ACCOUNTS.tuteur);
+  await expect(page).toHaveURL(/\/entreprise\/conventions$/);
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Candidatures' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Mes offres' }).click();
+  await expect(page.getByRole('link', { name: 'Créer une offre' })).toHaveCount(0);
+  await page.locator('tbody strong a').first().click();
+  await expect(page.getByRole('heading', { name: 'Description' })).toBeVisible();
+  await page.goto('/entreprise/candidatures');
+  await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
+test('candidatures : liens PDF et action de retrait lisibles dans la largeur disponible', async ({ page }) => {
+  await login(page, ACCOUNTS.amine);
+  await page.goto('/etudiant/candidatures');
+  const attachments = page.locator('.table .doc-link');
+  const withdraw = page.getByRole('button', { name: 'Retirer', exact: true }).first();
+  await expect(attachments.first()).toBeVisible();
+  await expect(withdraw).toBeVisible();
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectNoHorizontalScroll(page);
+    const heights = await attachments.or(withdraw).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
+    expect(Math.max(...heights), `Les libellés courts doivent tenir sur une ligne à ${width}px`).toBeLessThan(50);
+    expect(await page.locator('.table-wrap').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});

@@ -1,0 +1,111 @@
+.passage-launch {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  background: var(--papier);
+  border: 1px solid var(--ligne);
+  box-shadow: 0 4px 16px #172e3226;
+  border-radius: 50%;
+}
+.passage-launch:hover { background: var(--doux); }
+body:has(.menu-toggle[aria-expanded="true"]) .passage-launch { visibility: hidden; }
+body:has(.passage-chat[open]) { overflow: hidden; }
+dialog.passage-chat {
+  position: fixed;
+  inset: auto 1.25rem 1.25rem auto;
+  margin: 0;
+  width: 26rem;
+  max-width: calc(100vw - 2.5rem);
+  height: min(41rem, calc(100dvh - 2.5rem));
+  max-height: none;
+  box-shadow: 0 16px 60px #172e3233;
+  overflow: hidden;
+}
+.passage-chat::backdrop { background: #172e322b; }
+.passage-content {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.passage-chat header {
+  display: flex;
+  align-items: center;
+  padding: .9rem .75rem .9rem 1.1rem;
+  gap: .4rem;
+  border-bottom: 1px solid var(--ligne);
+}
+.passage-chat header div { margin: 0 auto 0 .25rem; }
+.passage-chat h2 { font-size: 1.08rem; margin: 0; }
+.passage-chat header p, .passage-chat small { font-size: .8125rem; color: var(--texte); }
+.passage-chat button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vert);
+  background: transparent;
+  border: 0;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border-radius: .6rem;
+  padding: .5rem;
+}
+.passage-chat header button:hover, .passage-next button:hover { background: var(--doux); }
+.passage-messages {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem;
+  background: var(--fond);
+  font-size: .95rem;
+}
+.passage-messages:focus-visible { outline-offset: -3px; }
+.passage-welcome { padding: .85rem 0; }
+.passage-welcome h3 { margin-bottom: .55rem; font-size: 1.34rem; letter-spacing: -.03em; }
+.passage-welcome p { color: var(--texte); }
+.passage-welcome h3, .passage-next span { text-wrap: balance; }
+.passage-turn { display: grid; gap: .65rem; margin-bottom: 1rem; }
+.passage-question, .passage-excerpt { padding: .75rem .9rem; }
+.passage-question {
+  justify-self: end;
+  max-width: 90%;
+  color: white;
+  background: var(--vert);
+  border-radius: 1rem 1rem .2rem 1rem;
+}
+.passage-excerpt {
+  background: var(--papier);
+  border: 1px solid var(--ligne);
+  border-radius: .2rem 1rem 1rem;
+}
+.passage-excerpt small { display: flex; align-items: center; gap: .35rem; margin-top: .6rem; }
+.passage-error { color: var(--prune); }
+.passage-next { display: grid; gap: .55rem; margin-top: 1.15rem; }
+.passage-next strong { color: var(--texte); font-size: .85rem; }
+.passage-next button {
+  text-align: left;
+  justify-content: flex-start;
+  gap: .5rem;
+  background: var(--papier);
+  border: 1px solid var(--ligne);
+  padding: .7rem .8rem;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.passage-chat form { padding: .85rem 1rem; border-top: 1px solid var(--ligne); }
+.passage-chat form div { display: flex; align-items: center; gap: .5rem; }
+.passage-chat input { flex: 1; min-width: 0; border: 1px solid #77958e; border-radius: .6rem; padding: .65rem; }
+.passage-chat form button { background: var(--vert); color: white; width: 2.8rem; height: 2.8rem; }
+.passage-chat form button:disabled { opacity: .55; cursor: default; }
+.passage-chat form small { display: block; margin-top: .5rem; font-size: .75rem; }
+@media (max-width: 32rem) {
+  .passage-launch { right: .7rem; bottom: max(.75rem, env(safe-area-inset-bottom)); width: 3.15rem; height: 3.15rem; }
+  .passage-launch img { width: 2.2rem; height: 2.2rem; }
+  dialog.passage-chat { inset: 0; width: 100%; max-width: 100%; height: 100dvh; border-radius: 0; }
+  .passage-chat header { gap: .1rem; padding: max(.65rem, env(safe-area-inset-top)) .6rem .65rem; }
+  .passage-chat h2 { font-size: 1rem; }
+  .passage-chat form { padding-bottom: max(.7rem, env(safe-area-inset-bottom)); }
+}

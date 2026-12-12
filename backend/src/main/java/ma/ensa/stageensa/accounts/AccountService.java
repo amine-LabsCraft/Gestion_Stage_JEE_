@@ -1,6 +1,7 @@
 package ma.ensa.stageensa.accounts;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import ma.ensa.stageensa.shared.audit.AuditService;
 import ma.ensa.stageensa.shared.error.BusinessException;
@@ -186,6 +187,18 @@ public class AccountService {
         if (linked != null && linked > 0) {
             throw BusinessException.conflict("ACCOUNT_IN_USE",
                     "Ce compte est lié à des candidatures, conventions ou décisions : il peut seulement être désactivé.");
+        }
+        // RG48 et RG47 : une inscription d'une année archivée fait partie des effectifs figés.
+        // Ordre de verrouillage : compte (ci-dessus), puis années par identifiant croissant en partage ;
+        // l'archivage prend la même ligne d'année en exclusif, donc l'un attend toujours l'autre.
+        List<String> statuses = jdbc.queryForList("""
+                SELECT y.status FROM academic_year y
+                WHERE y.id IN (SELECT e.year_id FROM enrollment e WHERE e.student_id = ?)
+                ORDER BY y.id FOR SHARE""", String.class, accountId);
+        if (statuses.contains("ARCHIVED")) {
+            throw BusinessException.conflict("ACCOUNT_ARCHIVED",
+                    "Ce compte figure dans les effectifs d'une année archivée, consultables en lecture seule : "
+                            + "il peut seulement être désactivé.");
         }
         jdbc.update("DELETE o FROM mail_outbox o JOIN notification n ON n.id = o.notification_id WHERE n.recipient_id = ?",
                 accountId);

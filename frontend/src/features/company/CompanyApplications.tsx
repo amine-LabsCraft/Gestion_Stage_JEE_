@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { api, query } from '../../api/client';
 import type { ApplicationRow } from '../../api/types';
 import { Badge, ConfirmDialog, DataState, Def, DocLink, Empty, ErrorSummary, Field, PageIntro } from '../../components/ui';
@@ -13,17 +13,20 @@ const STATUSES = ['SOUMISE', 'EN_EXAMEN', 'ENTRETIEN', 'ACCEPTEE', 'CONFIRMEE', 
 export function CompanyApplicationsPage() {
   const [params, setParams] = useSearchParams();
   const st = params.get('status') ?? '';
-  const state = useLoad(() => api.get<ApplicationRow[]>(`/company/applications${query({ status: st })}`), [st]);
+  const offerId = params.get('offerId') ?? '';
+  const filters = query({ offerId, status: st });
+  const state = useLoad(() => api.get<ApplicationRow[]>(`/company/applications${filters}`), [filters]);
   return (
     <>
-      <PageIntro title="Candidatures reçues" scope="Espace entreprise" text="Examinez les dossiers, fixez les entretiens et répondez à chaque candidat." />
-      <div className="filter" style={{ gridTemplateColumns: 'minmax(12rem, 16rem)' }}>
+      <PageIntro title="Candidatures reçues" text={offerId ? state.data?.[0]?.offerTitle : undefined} />
+      <div className="list-filters">
         <label className="field">État
-          <select value={st} onChange={(e) => setParams(e.target.value ? { status: e.target.value } : {})}>
+          <select value={st} onChange={(e) => setParams(query({ offerId, status: e.target.value }))}>
             <option value="">Tous les états</option>
             {STATUSES.map((s) => <option key={s} value={s}>{status('APP', s).label}</option>)}
           </select>
         </label>
+        {offerId && <Link className="action secondary" to={`/entreprise/candidatures${query({ status: st })}`}>Toutes les offres</Link>}
       </div>
       <article className="panel">
         <DataState state={state}>
@@ -35,7 +38,7 @@ export function CompanyApplicationsPage() {
                   <thead><tr><th scope="col">Candidat</th><th scope="col">Offre</th><th scope="col">État</th><th scope="col">Prochaine étape</th></tr></thead>
                   <tbody>{rows.map((a) => (
                     <tr key={a.id}>
-                      <td><strong><Link to={`/entreprise/candidatures/${a.id}`}>{a.studentName}</Link></strong><small>{a.programCode} · {a.level}e année</small></td>
+                      <td><strong><Link to={`/entreprise/candidatures/${a.id}${filters}`}>{a.studentName}</Link></strong><small>{a.programCode} · {a.level}e année</small></td>
                       <td data-label="Offre">{a.offerTitle}<small>{OFFER_TYPES[a.offerType]}</small></td>
                       <td data-label="État"><Badge kind="APP" value={a.status} /></td>
                       <td data-label="Suite">{nextStep(a)}</td>
@@ -57,6 +60,7 @@ function nextStep(a: ApplicationRow): string {
     case 'EN_EXAMEN': return 'Fixer un entretien ou répondre';
     case 'ENTRETIEN': return a.interviewAt ? `Entretien le ${dateTime(a.interviewAt)}` : 'Entretien';
     case 'ACCEPTEE': return `Confirmation de l’étudiant avant le ${dateOf(a.expiresAt)}`;
+    case 'EXPIREE': return 'Délai de confirmation dépassé : la place est libérée';
     case 'CONFIRMEE': return 'Compléter la convention';
     default: return '—';
   }
@@ -64,6 +68,7 @@ function nextStep(a: ApplicationRow): string {
 
 export function CompanyApplicationPage() {
   const { id } = useParams();
+  const { search, state: origin } = useLocation();
   const state = useLoad(() => api.get<ApplicationRow>(`/applications/${id}`), [id]);
   const submit = useSubmit();
   const announce = useAnnounce();
@@ -76,7 +81,7 @@ export function CompanyApplicationPage() {
     <DataState state={state}>
       {(a) => (
         <>
-          <PageIntro title={a.studentName} back={{ to: '/entreprise/candidatures', label: 'Candidatures' }}
+          <PageIntro title={a.studentName} back={origin?.back ?? { to: '/entreprise/candidatures' + search, label: 'Candidatures' }}
             scope={`${a.offerTitle} · ${OFFER_TYPES[a.offerType]}`} actions={<Badge kind="APP" value={a.status} />} />
           <div className="split">
             <article className="panel">
@@ -123,7 +128,7 @@ export function CompanyApplicationPage() {
           </div>
           <ConfirmDialog open={dialog === 'accept'} title="Accepter la candidature" confirmLabel="Accepter" pending={submit.pending} error={submit.error}
             onClose={() => setDialog(null)} onConfirm={() => void submit.run(() => api.post(`/applications/${a.id}/accept`), done('Candidature acceptée ; une place est réservée.'))}>
-            <p>Une place de l’offre est réservée pour {a.studentName}, qui dispose de 7 jours pour confirmer. Si toutes les places sont réservées, l’acceptation est refusée (RG20).</p>
+            <p>Une place de l’offre est réservée pour {a.studentName}, qui dispose du délai de confirmation fixé par la coordination (RG22, RG46) ; la date limite s’affiche après l’acceptation. Si toutes les places sont réservées, l’acceptation est refusée (RG20).</p>
           </ConfirmDialog>
           <ConfirmDialog open={dialog === 'reject'} title="Refuser la candidature" confirmLabel="Refuser" danger pending={submit.pending} error={submit.error}
             onClose={() => setDialog(null)} onConfirm={() => void submit.run(() => api.post(`/applications/${a.id}/reject`, { reason }), done('Candidature refusée ; le candidat est notifié.'))}>

@@ -132,6 +132,17 @@ public final class OfferControllers {
             return queries.pendingForCoordinator(p.toActor());
         }
 
+        /** File paginée des décisions restantes, filtrée côté serveur par année, filière et tour (F2.3, D02). */
+        @GetMapping("/pending-decisions")
+        public OfferQueries.PendingPage pendingDecisions(@AuthenticationPrincipal AccountPrincipal p,
+                                                         @RequestParam(required = false) Long yearId,
+                                                         @RequestParam(required = false) Long programId,
+                                                         @RequestParam(defaultValue = "0") int page,
+                                                         @RequestParam(defaultValue = "20") int size) {
+            return queries.pendingDecisions(p.toActor(), yearId == null ? years.current().id() : yearId, programId,
+                    page, Math.min(Math.max(size, 1), 100));
+        }
+
         @GetMapping
         public List<OfferQueries.CoordinatorOfferRow> list(@AuthenticationPrincipal AccountPrincipal p,
                                                            @RequestParam(required = false) Long yearId,

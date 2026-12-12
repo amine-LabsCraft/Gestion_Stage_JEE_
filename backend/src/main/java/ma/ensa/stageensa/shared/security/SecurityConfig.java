@@ -86,6 +86,9 @@ public class SecurityConfig {
                                 "/api/v1/registration/students", "/api/v1/registration/companies").permitAll()
                         .requestMatchers("/api/v1/openapi/**", "/api/v1/docs/**", "/swagger-ui/**",
                                 "/actuator/health").permitAll()
+                        // Ressources statiques de Swagger UI : /api/v1/docs redirige vers /api/v1/swagger-ui/index.html.
+                        // Lecture seule ; le contrat lui-même (/api/v1/openapi) est déjà public.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/swagger-ui/**").permitAll()
                         .requestMatchers("/api/v1/coordination/**").hasRole(Role.COORDINATEUR.name())
                         .requestMatchers("/api/v1/company/**").hasRole(Role.ENTREPRISE.name())
                         .requestMatchers("/api/**").authenticated()

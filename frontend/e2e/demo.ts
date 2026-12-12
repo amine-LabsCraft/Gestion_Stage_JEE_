@@ -22,15 +22,17 @@ export async function login(page: Page, email: string) {
   await page.goto('/connexion');
   const logout = page.getByRole('button', { name: 'Déconnexion' });
   const field = page.getByLabel('Adresse e-mail');
-  await expect(logout.or(field)).toBeVisible();
-  if (await logout.isVisible()) {
+  const home = page.getByRole('link', { name: 'StageENSA, accueil' });
+  await expect(home.or(field)).toBeVisible();
+  if (await home.isVisible()) {
+    if (!await logout.isVisible()) await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await logout.click();
     await expect(field).toBeVisible();
   }
   await page.getByLabel('Adresse e-mail').fill(email);
-  await page.getByLabel('Mot de passe').fill(demoPassword());
+  await page.getByLabel('Mot de passe', { exact: true }).fill(demoPassword());
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByRole('button', { name: 'Déconnexion' })).toBeVisible();
+  await expect(home).toBeVisible();
 }
 
 /** Audit axe WCAG 2.1 A/AA de la page courante ; renvoie les violations lisibles. */

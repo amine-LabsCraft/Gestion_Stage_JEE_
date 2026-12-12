@@ -64,7 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return;
       }
       if ((fresh?.id ?? null) !== accountId.current) {
-        hardNavigate(fresh ? homeOf(fresh.role) : '/connexion');
+        hardNavigate(fresh ? homeOf(fresh) : '/connexion');
       }
     };
     const onVisible = () => {
@@ -118,10 +118,10 @@ export function useMe(): Me {
   return me;
 }
 
-export function homeOf(role: string | null | undefined): string {
-  switch (role) {
+export function homeOf(account: Me | null): string {
+  switch (account?.role) {
     case 'ETUDIANT': return '/etudiant';
-    case 'ENTREPRISE': return '/entreprise/offres';
+    case 'ENTREPRISE': return account.company?.manager ? '/entreprise/offres' : '/entreprise/conventions';
     case 'ENSEIGNANT': return '/enseignant/encadrements';
     case 'COORDINATEUR': return '/coordination';
     default: return '/connexion';

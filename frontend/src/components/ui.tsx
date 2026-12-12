@@ -44,7 +44,7 @@ export function Loading({ lines = 3 }: { lines?: number }) {
 
 /** Affiche le chargement réservé, l’erreur avec réessai ou le contenu. */
 export function DataState<T>({ state, children, lines }: { state: Loadable<T>; children: (data: T) => ReactNode; lines?: number }) {
-  if (state.error && state.data === undefined) {
+  if (state.error) {
     return (
       <div className="error" role="alert">
         <p><strong>{state.error.status === 404 ? 'Élément introuvable ou non accessible.' : 'Chargement impossible.'}</strong> {state.error.status === 404 ? '' : state.error.message}</p>

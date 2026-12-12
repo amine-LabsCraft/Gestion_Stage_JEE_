@@ -14,6 +14,9 @@ import java.util.TreeSet;
 import ma.ensa.stageensa.accounts.AccountQueries;
 import ma.ensa.stageensa.accounts.Scopes;
 import ma.ensa.stageensa.applications.ApplicationStatus;
+import ma.ensa.stageensa.defenses.DefenseService;
+import ma.ensa.stageensa.defenses.GradeCalculator;
+import ma.ensa.stageensa.offers.OfferQueries;
 import ma.ensa.stageensa.shared.Sql;
 import ma.ensa.stageensa.shared.error.BusinessException;
 import ma.ensa.stageensa.shared.params.ParameterService;
@@ -32,6 +35,8 @@ public class ReportingQueries {
     private static final java.time.format.DateTimeFormatter LOCAL =
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
+    private final OfferQueries offerQueries;
+    private final DefenseService defenses;
     private final JdbcTemplate jdbc;
     private final Scopes scopes;
     private final YearService years;
@@ -40,7 +45,10 @@ public class ReportingQueries {
     private final SchoolTime time;
 
     public ReportingQueries(JdbcTemplate jdbc, Scopes scopes, YearService years, ParameterService parameters,
-                            AccountQueries accounts, SchoolTime time) {
+                            AccountQueries accounts, SchoolTime time, OfferQueries offerQueries,
+                            DefenseService defenses) {
+        this.offerQueries = offerQueries;
+        this.defenses = defenses;
         this.jdbc = jdbc;
         this.scopes = scopes;
         this.years = years;
@@ -69,7 +77,19 @@ public class ReportingQueries {
                                    String agreementReference, String companyName, LocalDate startDate, LocalDate endDate,
                                    String supervisorName, String tutorName, int reportsCount, boolean finalReport,
                                    Long defenseId, String defenseStatus, Instant defenseAt, BigDecimal finalGrade,
-                                   String mention, List<Deadline> deadlines) {
+                                   String mention, List<Deadline> deadlines, Boolean admitted,
+                                   List<InternshipSummary> internships) {
+    }
+
+    /**
+     * D05 : un stage de l'année, identifié par sa convention. {@code resultBasis} vaut JURY_ET_TUTEUR (PFE, PV)
+     * ou TUTEUR (autres types, RG37 et RG41) ; résultat absent tant que la donnée source manque.
+     */
+    public record InternshipSummary(long agreementId, String offerType, String status, String reference,
+                                    String companyName, LocalDate startDate, LocalDate endDate, String supervisorName,
+                                    String tutorName, int reportsCount, boolean finalReport, Long defenseId,
+                                    String defenseStatus, Instant defenseAt, BigDecimal finalGrade, String mention,
+                                    Boolean admitted, String resultBasis, List<Deadline> deadlines) {
     }
 
     /** F7.2 : candidatures en cours, état de la convention et prochaines échéances. */
@@ -107,23 +127,21 @@ public class ReportingQueries {
                     null, "/etudiant/candidatures"));
         }, actor.id(), Sql.utc(now));
 
-        Map<String, Object> g = jdbc.query("""
+        // D05 : tous les stages non annulés de l'année, par identifiant stable (plus de « dernier » arbitraire).
+        List<Map<String, Object>> rows = jdbc.query("""
                 SELECT g.id, g.status, g.reference, c.name, g.start_date, g.end_date, ta.full_name AS tutor,
                        supa.full_name AS supervisor, d.id AS defense_id, d.status AS defense_status, d.starts_at,
                        (SELECT COUNT(*) FROM progress_report r WHERE r.agreement_id = g.id AND r.kind = 'AVANCEMENT') AS reports,
                        (SELECT MAX(r.submitted_at) FROM progress_report r WHERE r.agreement_id = g.id AND r.kind = 'AVANCEMENT') AS last_report,
                        (SELECT COUNT(*) FROM progress_report r WHERE r.agreement_id = g.id AND r.kind = 'FINAL') AS final_report,
-                       g.offer_type
+                       g.offer_type, g.year_id
                 FROM agreement g JOIN company c ON c.id = g.company_id
                 LEFT JOIN account ta ON ta.id = g.tutor_account_id
                 LEFT JOIN supervision s ON s.agreement_id = g.id AND s.ended_at IS NULL
                 LEFT JOIN account supa ON supa.id = s.teacher_id
                 LEFT JOIN defense d ON d.agreement_id = g.id
                 WHERE g.student_id = ? AND g.year_id = ? AND g.status <> 'ANNULEE'
-                ORDER BY g.id DESC LIMIT 1""", rs -> {
-            if (!rs.next()) {
-                return null;
-            }
+                ORDER BY g.start_date, g.id""", (rs, i) -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", rs.getLong("id"));
             m.put("status", rs.getString("status"));
@@ -140,57 +158,100 @@ public class ReportingQueries {
             m.put("lastReport", Sql.instant(rs, "last_report"));
             m.put("finalReport", rs.getInt("final_report") > 0);
             m.put("type", rs.getString("offer_type"));
+            m.put("yearId", rs.getLong("year_id"));
             return m;
         }, actor.id(), year.id());
 
+        List<InternshipSummary> internships = new ArrayList<>();
+        LocalDate today = time.today();
+        for (Map<String, Object> g : rows) {
+            internships.add(summary(g, rules, today, now));
+        }
+        internships.forEach(i -> deadlines.addAll(i.deadlines()));
+        deadlines.sort(Comparator.comparing(d -> d.at() != null ? d.at() : time.startOfDay(d.date())));
+        // Action prioritaire : le stage dont l'échéance est la plus proche, sinon le plus récent.
+        InternshipSummary primary = internships.stream()
+                .filter(i -> !i.deadlines().isEmpty())
+                .min(Comparator.comparing(i -> {
+                    Deadline d = i.deadlines().getFirst();
+                    return d.at() != null ? d.at() : time.startOfDay(d.date());
+                }))
+                .orElse(internships.isEmpty() ? null : internships.getLast());
+        InternshipSummary p = primary;
+        return new StudentDashboard(year.label(), byStatus, active, rules.get(RuleKey.MAX_ACTIVE_APPLICATIONS),
+                proposals, rules.get(RuleKey.CONFIRMATION_DAYS), p == null ? null : p.agreementId(),
+                p == null ? null : p.status(), p == null ? null : p.reference(), p == null ? null : p.companyName(),
+                p == null ? null : p.startDate(), p == null ? null : p.endDate(), p == null ? null : p.supervisorName(),
+                p == null ? null : p.tutorName(), p == null ? 0 : p.reportsCount(), p != null && p.finalReport(),
+                p == null ? null : p.defenseId(), p == null ? null : p.defenseStatus(), p == null ? null : p.defenseAt(),
+                p == null ? null : p.finalGrade(), p == null ? null : p.mention(), deadlines,
+                p == null ? null : p.admitted(), internships);
+    }
+
+    private InternshipSummary summary(Map<String, Object> g, ParameterService.Rules rules, LocalDate today, Instant now) {
+        long gid = (Long) g.get("id");
+        LocalDate start = (LocalDate) g.get("start");
+        LocalDate end = (LocalDate) g.get("end");
+        String status = (String) g.get("status");
+        String type = (String) g.get("type");
+        String dossier = "/dossiers/" + gid;
+        List<Deadline> own = new ArrayList<>();
+        String suffix = " – " + g.get("company");
+        if ("SIGNEE".equals(status)) {
+            if (!today.isAfter(end)) {
+                Instant last = (Instant) g.get("lastReport");
+                LocalDate ref = last == null ? start : time.dateOf(last);
+                LocalDate due = ref.plusDays(rules.get(RuleKey.REPORT_INTERVAL_DAYS));
+                if (due.isAfter(end)) {
+                    due = end;
+                }
+                own.add(new Deadline("RAPPORT", "Rapport d'avancement attendu" + suffix, null, due, dossier));
+            }
+            if ("PFE".equals(type) && !(Boolean) g.get("finalReport")) {
+                own.add(new Deadline("RAPPORT_FINAL", "Déposer le rapport final (PDF)" + suffix, null,
+                        end.plusDays(rules.get(RuleKey.REPORT_GRACE_DAYS)), dossier));
+            }
+        } else if (!"REFUSEE".equals(status)) {
+            own.add(new Deadline("CONVENTION", "Convention à signer avant le début du stage" + suffix, null, start, dossier));
+        }
+        Long defenseId = (Long) g.get("defenseId");
+        if (g.get("defenseAt") != null && ((Instant) g.get("defenseAt")).isAfter(now)) {
+            own.add(new Deadline("SOUTENANCE", "Soutenance" + suffix, (Instant) g.get("defenseAt"), null,
+                    "/soutenances/" + defenseId));
+        }
+        own.sort(Comparator.comparing(d -> d.at() != null ? d.at() : time.startOfDay(d.date())));
+
         BigDecimal finalGrade = null;
         String mention = null;
-        if (g != null) {
-            long gid = (Long) g.get("id");
-            LocalDate start = (LocalDate) g.get("start");
-            LocalDate end = (LocalDate) g.get("end");
-            LocalDate today = time.today();
-            String status = (String) g.get("status");
-            if ("SIGNEE".equals(status)) {
-                if (!today.isAfter(end)) {
-                    Instant last = (Instant) g.get("lastReport");
-                    LocalDate ref = last == null ? start : time.dateOf(last);
-                    LocalDate due = ref.plusDays(rules.get(RuleKey.REPORT_INTERVAL_DAYS));
-                    if (due.isAfter(end)) {
-                        due = end;
-                    }
-                    deadlines.add(new Deadline("RAPPORT", "Rapport d'avancement attendu", null, due, "/etudiant/suivi"));
-                }
-                if ("PFE".equals(g.get("type")) && !(Boolean) g.get("finalReport")) {
-                    deadlines.add(new Deadline("RAPPORT_FINAL", "Déposer le rapport final (PDF)", null,
-                            end.plusDays(rules.get(RuleKey.REPORT_GRACE_DAYS)), "/etudiant/suivi"));
-                }
-            } else if (!"REFUSEE".equals(status)) {
-                deadlines.add(new Deadline("CONVENTION", "Convention à signer avant le début du stage", null, start,
-                        "/etudiant/convention"));
-            }
-            if (g.get("defenseAt") != null && ((Instant) g.get("defenseAt")).isAfter(now)) {
-                deadlines.add(new Deadline("SOUTENANCE", "Soutenance", (Instant) g.get("defenseAt"), null,
-                        "/etudiant/soutenance"));
-            }
+        Boolean admitted = null;
+        String basis;
+        if ("PFE".equals(type)) {
+            basis = "JURY_ET_TUTEUR";
             Map<String, Object> m = jdbc.query("""
-                    SELECT m.final_grade, m.mention FROM minutes m JOIN defense d ON d.id = m.defense_id
+                    SELECT m.final_grade, m.mention, m.admitted FROM minutes m JOIN defense d ON d.id = m.defense_id
                     WHERE d.agreement_id = ? ORDER BY m.version_no DESC LIMIT 1""", rs -> rs.next()
-                    ? Map.<String, Object>of("grade", rs.getBigDecimal(1), "mention", rs.getString(2)) : null, gid);
+                    ? Map.<String, Object>of("grade", rs.getBigDecimal(1), "mention", rs.getString(2),
+                            "admitted", rs.getBoolean(3)) : null, gid);
             if (m != null) {
                 finalGrade = (BigDecimal) m.get("grade");
                 mention = (String) m.get("mention");
+                admitted = (Boolean) m.get("admitted");
+            }
+        } else {
+            // D04, RG37, RG41, RG42 : hors PFE, la note finale est l'évaluation du tuteur, sans jury ni PV.
+            basis = "TUTEUR";
+            BigDecimal tutor = defenses.tutorExact(gid);
+            if (tutor != null) {
+                var r = GradeCalculator.tutorOnly(tutor, defenses.thresholds((Long) g.get("yearId")));
+                finalGrade = r.finalRounded();
+                mention = r.mention().name();
+                admitted = r.admitted();
             }
         }
-        deadlines.sort(Comparator.comparing(d -> d.at() != null ? d.at() : time.startOfDay(d.date())));
-        return new StudentDashboard(year.label(), byStatus, active, rules.get(RuleKey.MAX_ACTIVE_APPLICATIONS),
-                proposals, rules.get(RuleKey.CONFIRMATION_DAYS), g == null ? null : (Long) g.get("id"), g == null ? null : (String) g.get("status"),
-                g == null ? null : (String) g.get("reference"), g == null ? null : (String) g.get("company"),
-                g == null ? null : (LocalDate) g.get("start"), g == null ? null : (LocalDate) g.get("end"),
-                g == null ? null : (String) g.get("supervisor"), g == null ? null : (String) g.get("tutor"),
-                g == null ? 0 : (Integer) g.get("reports"), g != null && (Boolean) g.get("finalReport"),
-                g == null ? null : (Long) g.get("defenseId"), g == null ? null : (String) g.get("defenseStatus"),
-                g == null ? null : (Instant) g.get("defenseAt"), finalGrade, mention, deadlines);
+        return new InternshipSummary(gid, type, status, (String) g.get("reference"), (String) g.get("company"), start, end,
+                (String) g.get("supervisor"), (String) g.get("tutor"), (Integer) g.get("reports"),
+                (Boolean) g.get("finalReport"), defenseId, (String) g.get("defenseStatus"), (Instant) g.get("defenseAt"),
+                finalGrade, mention, admitted, basis, own);
     }
 
     // -------------------------------------------------------- coordinateur
@@ -246,7 +307,9 @@ public class ReportingQueries {
                     offersByStatus.put(rs.getString(1), rs.getLong(2));
                 }, yp.toArray());
         long published = offersByStatus.getOrDefault("PUBLIEE", 0L);
-        long pendingOffers = offersByStatus.getOrDefault("EN_ATTENTE", 0L);
+        // D02 : décisions personnelles restantes, même définition que la file de validation ; le nombre global
+        // d'offres EN_ATTENTE reste disponible dans offersByStatus.
+        long pendingOffers = offerQueries.countPendingDecisions(actor, year.id(), programId);
         long pendingCompanies = count("SELECT COUNT(*) FROM company WHERE validation_status = 'EN_ATTENTE'");
 
         // RG47 : étudiants distincts avec convention signée / étudiants inscrits dans la filière pour l'année.

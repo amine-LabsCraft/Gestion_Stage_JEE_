@@ -1,6 +1,7 @@
 package ma.ensa.stageensa.internships;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import ma.ensa.stageensa.accounts.TeacherRepository;
 import ma.ensa.stageensa.agreements.Agreement;
@@ -70,6 +71,8 @@ public class SupervisionService {
         if (current.isPresent() && current.get().getTeacherId() == teacherId) {
             return;
         }
+        // Ordre commun aux soutenances : année, convention, soutenance, puis enseignants.
+        Long defenseId = keepJuryValid(agreementId, teacherId);
         teachers.lockById(teacherId);
         int max = parameters.rules(agreement.getYearId()).get(RuleKey.MAX_SUPERVISED);
         Long load = jdbc.queryForObject("""
@@ -94,6 +97,51 @@ public class SupervisionService {
         notifications.notify(teacherId, "supervision:" + agreementId + ":teacher:" + teacherId, "Nouvel encadrement",
                 "Vous encadrez désormais " + studentName + " (" + agreement.getSubject() + ").", "/enseignant/encadrements");
         notifications.notify(agreement.getStudentId(), "supervision:" + agreementId + ":student:" + teacherId,
-                "Encadrant affecté", teacherName + " est votre encadrant pédagogique.", "/etudiant/suivi");
+                "Encadrant affecté", teacherName + " est votre encadrant pédagogique.", "/dossiers/" + agreementId);
+        if (defenseId != null) {
+            // Les jurés restent les mêmes : seuls les rôles changent, sans toucher aux réservations ni aux notes.
+            jdbc.update("UPDATE jury_member SET jury_role = 'MEMBRE' WHERE defense_id = ? AND jury_role = 'ENCADRANT'",
+                    defenseId);
+            jdbc.update("UPDATE jury_member SET jury_role = 'ENCADRANT' WHERE defense_id = ? AND teacher_id = ?",
+                    defenseId, teacherId);
+            audit.record(actor, "JURY_MODIFIE", "SOUTENANCE", defenseId, agreement.getYearId(), agreement.getProgramId(),
+                    null, "Encadrant du jury : " + teacherName);
+        }
+    }
+
+    /**
+     * D07, RG39 : un jury déjà constitué doit continuer à inclure l'encadrant courant. La réaffectation est
+     * refusée tant que le nouvel encadrant n'est pas membre (non président) du jury ; elle l'est toujours
+     * après saisie d'une note ou validation du PV (RG43). Retourne la soutenance dont les rôles seront échangés.
+     * Ordre de verrouillage : année, convention (appelant), puis soutenance, comme la constitution du jury.
+     */
+    private Long keepJuryValid(long agreementId, long teacherId) {
+        var defense = jdbc.query("SELECT id, status FROM defense WHERE agreement_id = ? FOR UPDATE",
+                rs -> rs.next() ? Map.entry(rs.getLong(1), rs.getString(2)) : null, agreementId);
+        if (defense == null) {
+            return null;
+        }
+        long defenseId = defense.getKey();
+        if ("PV_VALIDE".equals(defense.getValue())) {
+            throw BusinessException.conflict("MINUTES_LOCKED",
+                    "Le procès-verbal est validé : l'encadrant et le jury sont figés (RG43).");
+        }
+        Long grades = jdbc.queryForObject("SELECT COUNT(*) FROM jury_grade WHERE defense_id = ?", Long.class, defenseId);
+        if (grades != null && grades > 0) {
+            throw BusinessException.conflict("GRADES_ENTERED",
+                    "Des notes de jury sont saisies : l'encadrant ne peut plus changer.");
+        }
+        String role = jdbc.query("SELECT jury_role FROM jury_member WHERE defense_id = ? AND teacher_id = ?",
+                rs -> rs.next() ? rs.getString(1) : null, defenseId, teacherId);
+        if (role == null) {
+            throw BusinessException.conflict("JURY_SUPERVISOR_MISSING",
+                    "Un jury est constitué et doit inclure l'encadrant (RG39). Recomposez d'abord le jury en y ajoutant "
+                            + "cet enseignant comme membre, puis réaffectez l'encadrement.");
+        }
+        if ("PRESIDENT".equals(role)) {
+            throw BusinessException.conflict("JURY_SUPERVISOR_MISSING",
+                    "Cet enseignant préside le jury : désignez d'abord un autre président (RG39).");
+        }
+        return defenseId;
     }
 }

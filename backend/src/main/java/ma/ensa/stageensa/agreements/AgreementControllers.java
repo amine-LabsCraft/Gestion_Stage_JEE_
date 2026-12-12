@@ -48,8 +48,10 @@ public class AgreementControllers {
     @GetMapping
     public List<AgreementQueries.AgreementRow> list(@AuthenticationPrincipal AccountPrincipal p,
                                                     @RequestParam(required = false) Long yearId,
-                                                    @RequestParam(required = false) String status) {
-        return queries.list(p.toActor(), yearId, status);
+                                                    @RequestParam(required = false) Long programId,
+                                                    @RequestParam(required = false) String status,
+                                                    @RequestParam(required = false) @Size(max = 100) String q) {
+        return queries.list(p.toActor(), yearId, programId, status, q);
     }
 
     @GetMapping("/{id}")

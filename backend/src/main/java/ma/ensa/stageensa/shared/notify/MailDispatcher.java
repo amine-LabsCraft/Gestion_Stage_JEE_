@@ -15,13 +15,24 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 /**
- * Envoi de la file de courriels par petits lots, hors transaction métier et sans verrou pendant l'appel SMTP.
- * Réessais bornés avec délai croissant ; l'état ECHEC reste observable dans mail_outbox.
+ * Envoi de la file de courriels par petits lots, hors transaction métier et sans verrou pendant l'appel SMTP (RG44).
+ *
+ * <p>D01 : chaque ligne est d'abord réservée par une mise à jour atomique qui incrémente {@code attempts} et repousse
+ * {@code next_attempt_at} d'un bail. Le nombre de tentatives sert de jeton : seule l'instance qui a obtenu la réservation
+ * (une ligne modifiée) envoie, puis finalise à condition que le jeton n'ait pas changé. Si le processus s'arrête avant
+ * l'envoi, la ligne redevient éligible à l'expiration du bail. Réessais bornés avec délai croissant ; l'état ECHEC reste
+ * observable dans mail_outbox.</p>
+ *
+ * <p>Fenêtre d'incertitude documentée : si le serveur SMTP accepte le message et que le processus s'arrête avant
+ * l'accusé en base, le message est renvoyé après le bail (livraison « au moins une fois »).</p>
  */
 @Service
 public class MailDispatcher {
 
     private static final Logger log = LoggerFactory.getLogger(MailDispatcher.class);
+
+    /** Durée pendant laquelle une ligne réservée n'est pas reprise par une autre instance. */
+    static final Duration LEASE = Duration.ofMinutes(5);
 
     private final JdbcTemplate jdbc;
     private final JavaMailSender sender;
@@ -48,9 +59,26 @@ public class MailDispatcher {
                 WHERE status = 'EN_ATTENTE' AND next_attempt_at <= ? ORDER BY next_attempt_at, id LIMIT ?""",
                 (rs, i) -> new Pending(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5)),
                 Sql.utc(now), properties.mail().batchSize());
+        int max = properties.mail().maxAttempts();
         int sent = 0;
         int failed = 0;
         for (Pending p : due) {
+            if (p.attempts() >= max) {
+                // Réservation expirée après la dernière tentative autorisée (arrêt du processus) : échec définitif.
+                if (jdbc.update("UPDATE mail_outbox SET status = 'ECHEC', last_error = 'Réservation expirée' "
+                        + "WHERE id = ? AND status = 'EN_ATTENTE' AND attempts = ?", p.id(), p.attempts()) == 1) {
+                    failed++;
+                }
+                continue;
+            }
+            int token = p.attempts() + 1;
+            int claimed = jdbc.update("""
+                    UPDATE mail_outbox SET attempts = ?, next_attempt_at = ?
+                    WHERE id = ? AND status = 'EN_ATTENTE' AND attempts = ? AND next_attempt_at <= ?""",
+                    token, Sql.utc(time.now().plus(LEASE)), p.id(), p.attempts(), Sql.utc(now));
+            if (claimed != 1) {
+                continue; // une autre instance détient cette ligne
+            }
             try {
                 SimpleMailMessage message = new SimpleMailMessage();
                 message.setFrom(properties.mail().from());
@@ -59,19 +87,22 @@ public class MailDispatcher {
                 message.setText(p.body() + "\n\nOuvrir StageENSA : " + properties.mail().appUrl()
                         + "\n\nMessage automatique de la plateforme StageENSA.");
                 sender.send(message);
-                jdbc.update("UPDATE mail_outbox SET status = 'ENVOYE', attempts = attempts + 1, sent_at = ?, "
-                        + "last_error = NULL WHERE id = ? AND status = 'EN_ATTENTE'", Sql.utc(time.now()), p.id());
-                sent++;
+                if (jdbc.update("UPDATE mail_outbox SET status = 'ENVOYE', sent_at = ?, last_error = NULL "
+                        + "WHERE id = ? AND status = 'EN_ATTENTE' AND attempts = ?", Sql.utc(time.now()), p.id(), token) == 1) {
+                    sent++;
+                } else {
+                    log.warn("Courriel {} envoyé après expiration de sa réservation : accusé ignoré", p.id());
+                }
             } catch (MailException ex) {
-                int attempts = p.attempts() + 1;
-                boolean giveUp = attempts >= properties.mail().maxAttempts();
-                Instant next = time.now().plus(Duration.ofSeconds(30L * (1L << Math.min(attempts, 8))));
+                boolean giveUp = token >= max;
+                Instant next = time.now().plus(Duration.ofSeconds(30L * (1L << Math.min(token, 8))));
                 String error = ex.getClass().getSimpleName();
-                jdbc.update("UPDATE mail_outbox SET status = ?, attempts = ?, next_attempt_at = ?, last_error = ? "
-                                + "WHERE id = ? AND status = 'EN_ATTENTE'",
-                        giveUp ? "ECHEC" : "EN_ATTENTE", attempts, Sql.utc(next), error, p.id());
-                log.warn("Échec d'envoi du courriel {} (tentative {}) : {}", p.id(), attempts, error);
-                failed++;
+                if (jdbc.update("UPDATE mail_outbox SET status = ?, next_attempt_at = ?, last_error = ? "
+                                + "WHERE id = ? AND status = 'EN_ATTENTE' AND attempts = ?",
+                        giveUp ? "ECHEC" : "EN_ATTENTE", Sql.utc(next), error, p.id(), token) == 1) {
+                    failed++;
+                }
+                log.warn("Échec d'envoi du courriel {} (tentative {}) : {}", p.id(), token, error);
             }
         }
         return new DispatchResult(sent, failed);

@@ -1,11 +1,12 @@
 import { type FormEvent, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { AgreementDetail, MemberRow, Relation, TeacherLoad } from '../../api/types';
 import { Badge, ConfirmDialog, DataState, Def, DocLink, Empty, ErrorSummary, Field, FileField, PageIntro } from '../../components/ui';
 import { civil, dateOf, dateTime, grade, money } from '../../lib/format';
-import { AUTHOR_ROLES, OFFER_TYPES } from '../../lib/labels';
+import { AUTHOR_ROLES, OFFER_TYPES, MENTIONS } from '../../lib/labels';
 import { useLoad, useSubmit } from '../../lib/hooks';
+import { useMe } from '../../session/session';
 import { useAnnounce } from '../../session/announce';
 
 /** Dossier de stage partagé : convention, suivi, rapports, évaluation ; actions selon la relation au dossier. */
@@ -24,12 +25,20 @@ function has(d: AgreementDetail, ...r: Relation[]) {
 }
 
 function AgreementView({ d, reload }: { d: AgreementDetail; reload: () => void }) {
+  const me = useMe();
+  const location = useLocation();
+  const back = location.state?.back ?? {
+    ETUDIANT: { to: '/etudiant', label: 'Mon dossier' },
+    COORDINATEUR: { to: '/coordination/conventions', label: 'Conventions' },
+    ENSEIGNANT: { to: '/enseignant/encadrements', label: 'Mes encadrements' },
+    ENTREPRISE: { to: '/entreprise/conventions', label: 'Conventions' },
+  }[me.role!];
   const s = d.summary;
   const readOnly = s.yearArchived;
   const signed = s.status === 'SIGNEE';
   return (
     <>
-      <PageIntro title={`${s.studentName} · ${s.companyName}`} scope={`${OFFER_TYPES[s.offerType]} · ${s.reference ?? 'Convention sans numéro'} · Année ${s.yearLabel}`}
+      <PageIntro back={back} title={`${s.studentName} · ${s.companyName}`} scope={`${OFFER_TYPES[s.offerType]} · ${s.reference ?? 'Convention sans numéro'} · Année ${s.yearLabel}`}
         text={s.subject ?? 'Sujet à renseigner par l’entreprise.'} actions={<Badge kind="AGR" value={s.status} />} />
       {readOnly && <p className="warning" role="status">Année archivée : dossier en lecture seule.</p>}
       <div className="split">
@@ -308,6 +317,12 @@ function EvaluationPanel({ d, reload, readOnly }: { d: AgreementDetail; reload: 
       <article className="panel">
         <h2>Évaluation du tuteur</h2>
         <p>Moyenne <strong>{grade(e.average)} / 20</strong> · le {dateOf(e.submittedAt)}</p>
+        {d.tutorResult && (
+          <p className="notice" role="note">
+            Résultat du stage (hors PFE, RG41) : note finale <strong>{grade(d.tutorResult.finalGrade)} / 20</strong>
+            {' · '}{MENTIONS[d.tutorResult.mention] ?? d.tutorResult.mention}{' · '}{d.tutorResult.admitted ? 'Admis' : 'Non admis'}
+          </p>
+        )}
         <div className="table-wrap"><table className="table"><thead><tr><th scope="col">Critère</th><th scope="col" className="num">Note</th></tr></thead>
           <tbody>{e.criteria.map((c) => <tr key={c.id}><td>{c.label}</td><td className="num">{grade(c.score)}</td></tr>)}</tbody></table></div>
         {e.comment && <p className="prose">{e.comment}</p>}

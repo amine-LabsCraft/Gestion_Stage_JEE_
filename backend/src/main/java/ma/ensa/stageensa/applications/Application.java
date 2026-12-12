@@ -119,8 +119,25 @@ public class Application {
         moveTo(ApplicationStatus.RETIREE, at);
     }
 
+    /**
+     * RG22 : définition unique de l'échéance, partagée par la confirmation, la tâche d'expiration, les listes
+     * et le tableau de bord. Une acceptation est échue à l'instant exact de son échéance.
+     */
+    public static boolean expired(String status, Instant expiresAt, Instant now) {
+        return "ACCEPTEE".equals(status) && expiresAt != null && !expiresAt.isAfter(now);
+    }
+
+    /** Statut à présenter : une acceptation échue est expirée même avant le passage de la tâche planifiée. */
+    public static String effectiveStatus(String status, Instant expiresAt, Instant now) {
+        return expired(status, expiresAt, now) ? ApplicationStatus.EXPIREE.name() : status;
+    }
+
+    public boolean isExpiredAt(Instant now) {
+        return expired(status.name(), expiresAt, now);
+    }
+
     public void confirm(Instant at) {
-        if (status == ApplicationStatus.ACCEPTEE && expiresAt != null && !expiresAt.isAfter(at)) {
+        if (isExpiredAt(at)) {
             throw BusinessException.conflict("ACCEPTANCE_EXPIRED",
                     "Le délai de confirmation de cette acceptation est dépassé.");
         }

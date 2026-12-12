@@ -6,13 +6,17 @@ import { ACCOUNTS, login } from './demo';
  * Captures réelles pour le rapport (docs/rapport/captures), sur la base de démonstration fraîchement recréée.
  * Lancement : STAGEENSA_CAPTURES=1 npx playwright test captures
  */
-const DIR = fileURLToPath(new URL('../../docs/rapport/captures', import.meta.url));
+const DIR = process.env.STAGEENSA_CAPTURES_DIR || fileURLToPath(new URL('../../docs/rapport/captures', import.meta.url));
 test.skip(!process.env.STAGEENSA_CAPTURES, 'Captures du rapport : définir STAGEENSA_CAPTURES=1.');
 
 async function shot(page: Page, name: string, path: string, full = false) {
   await page.goto(path);
   await expect(page.locator('main h1')).toBeVisible();
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images, (image) => image.decode()));
+  });
   await page.screenshot({ path: `${DIR}/${name}.png`, fullPage: full });
 }
 
@@ -25,8 +29,7 @@ test.use({ viewport: { width: 1440, height: 900 } });
 
 test('captures', async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto('/connexion');
-  await page.screenshot({ path: `${DIR}/01-connexion.png` });
+  await shot(page, '01-connexion', '/connexion');
 
   await login(page, ACCOUNTS.amine);
   await shot(page, '02-etudiant-dossier', '/etudiant');

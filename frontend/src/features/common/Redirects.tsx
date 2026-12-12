@@ -10,7 +10,9 @@ export function StudentShortcut({ target }: { target: 'agreement' | 'defense' })
   return (
     <DataState state={state}>
       {(d) => {
-        const id = target === 'agreement' ? d.agreementId : d.defenseId;
+        // Anciennes notifications à lien court : le stage prioritaire, ou le premier stage ayant une soutenance (D05).
+        const id = target === 'agreement' ? d.agreementId
+          : d.defenseId ?? d.internships?.find((i) => i.defenseId != null)?.defenseId ?? null;
         if (id) return <Navigate replace to={target === 'agreement' ? `/dossiers/${id}` : `/soutenances/${id}`} />;
         return <><PageIntro title={target === 'agreement' ? 'Convention' : 'Soutenance'} /><Empty>{target === 'agreement' ? 'Aucune convention pour le moment.' : 'Aucune soutenance planifiée.'}</Empty></>;
       }}

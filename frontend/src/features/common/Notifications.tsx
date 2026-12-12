@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { NotificationView } from '../../api/types';
 import { DataState, Empty, PageIntro } from '../../components/ui';
@@ -10,20 +10,28 @@ function refreshCount() {
 }
 
 export function NotificationsPage() {
-  const state = useLoad(() => api.get<{ unread: number; items: NotificationView[] }>('/notifications?limit=100'), []);
+  const [params, setParams] = useSearchParams();
+  const unreadOnly = params.get('unreadOnly') === 'true';
+  const state = useLoad(() => api.get<{ unread: number; items: NotificationView[] }>(
+    `/notifications?limit=100&unreadOnly=${unreadOnly}`), [unreadOnly]);
   const submit = useSubmit();
   const read = (id: number) => void submit.run(() => api.post(`/notifications/${id}/read`), () => { state.reload(); refreshCount(); });
   return (
     <>
-      <PageIntro title="Notifications" text="Les mêmes événements sont envoyés par e-mail."
+      <PageIntro title="Notifications"
         actions={state.data && state.data.unread > 0 ? <button type="button" className="action secondary" disabled={submit.pending}
           onClick={() => void submit.run(() => api.post('/notifications/read-all'), () => { state.reload(); refreshCount(); })}>Tout marquer comme lu</button> : undefined} />
+      <div className="segmented" role="group" aria-label="Filtrer les notifications">
+        <button type="button" aria-pressed={!unreadOnly} onClick={() => setParams({})}>Toutes</button>
+        <button type="button" aria-pressed={unreadOnly} onClick={() => setParams({ unreadOnly: 'true' })}>Non lues</button>
+      </div>
+      {submit.error && <p className="error" role="alert">{submit.error.message}</p>}
       <article className="panel">
         <DataState state={state}>
           {(d) => (
             <>
               <h2 role="status">{plural(d.unread, 'notification non lue', 'notifications non lues')}</h2>
-              {d.items.length === 0 ? <Empty>Aucune notification.</Empty> : d.items.map((n) => (
+              {d.items.length === 0 ? <Empty>{unreadOnly ? 'Vous avez lu toutes vos notifications.' : 'Aucune notification.'}</Empty> : d.items.map((n) => (
                 <div className="item" key={n.id}>
                   <div className="item-head">
                     <h3>{!n.readAt && <span className="badge wait" style={{ marginRight: '.4rem' }}>Nouveau</span>}{n.title}</h3>
@@ -32,7 +40,7 @@ export function NotificationsPage() {
                   <p className="prose">{n.body}</p>
                   <div className="actions" style={{ marginTop: '.3rem' }}>
                     {n.link && <Link className="action small" to={n.link} onClick={() => !n.readAt && read(n.id)}>Ouvrir</Link>}
-                    {!n.readAt && <button type="button" className="action secondary small" onClick={() => read(n.id)}>Marquer comme lue</button>}
+                    {!n.readAt && <button type="button" className="action secondary small" disabled={submit.pending} onClick={() => read(n.id)}>Marquer comme lue</button>}
                   </div>
                 </div>
               ))}

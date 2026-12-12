@@ -196,6 +196,11 @@ public class DefenseService {
         if ("PV_VALIDE".equals(d.status())) {
             throw BusinessException.conflict("MINUTES_LOCKED", "Le procès-verbal est validé.");
         }
+        // Rejeu exact (double clic, réponse perdue) : la soutenance est déjà à cet endroit, rien ne change.
+        if ("PLANIFIEE".equals(d.status()) && d.roomId() != null && d.roomId() == roomId && startsAt != null
+                && startsAt.equals(d.startsAt())) {
+            return;
+        }
         if (count("SELECT COUNT(*) FROM jury_grade WHERE defense_id = ?", defenseId) > 0) {
             throw BusinessException.conflict("GRADES_ENTERED",
                     "Des notes sont saisies : la soutenance ne peut plus être déplacée.");
@@ -248,12 +253,20 @@ public class DefenseService {
                 roomId, Sql.utc(startsAt), Sql.utc(endsAt), Sql.utc(time.now()), defenseId);
         String room = jdbc.queryForObject("SELECT CONCAT(CONVERT(code USING utf8mb4), ' – ', label) FROM room WHERE id = ?", String.class, roomId);
         String when = HUMAN.format(time.local(startsAt));
-        audit.record(actor, d.startsAt() == null ? "SOUTENANCE_PLANIFIEE" : "SOUTENANCE_REPLANIFIEE", "SOUTENANCE",
+        // RG44, F6.4 : chaque planification effective porte une révision tirée du journal persisté ;
+        // un changement de salle à heure fixe, ou un retour A → B → A, produit donc un nouveau message.
+        long revision = 1 + count("""
+                SELECT COUNT(*) FROM audit_event WHERE entity_type = 'SOUTENANCE' AND entity_id = ?
+                AND action IN ('SOUTENANCE_PLANIFIEE', 'SOUTENANCE_REPLANIFIEE')""", defenseId);
+        boolean moved = d.startsAt() != null;
+        audit.record(actor, moved ? "SOUTENANCE_REPLANIFIEE" : "SOUTENANCE_PLANIFIEE", "SOUTENANCE",
                 defenseId, d.yearId(), d.programId(), null, when + ", salle " + room);
-        String key = "defense:" + defenseId + ":slot:" + startsAt.toEpochMilli();
-        String body = "Soutenance de " + name(d.studentId()) + " le " + when + ", salle " + room + ".";
-        notifications.notify(d.studentId(), key, "Soutenance programmée", body, "/etudiant/soutenance");
-        notifications.notifyAll(teachers, key, "Soutenance programmée", body, "/enseignant/jurys");
+        String key = "defense:" + defenseId + ":slot:" + startsAt.toEpochMilli() + ":v" + revision;
+        String title = moved ? "Soutenance modifiée" : "Soutenance programmée";
+        String body = "Soutenance de " + name(d.studentId()) + " le " + when + ", salle " + room + "."
+                + (moved ? " Ces informations remplacent la convocation précédente." : "");
+        notifications.notify(d.studentId(), key, title, body, "/soutenances/" + defenseId);
+        notifications.notifyAll(teachers, key, title, body, "/enseignant/jurys");
     }
 
     /** RG40 : indisponibilité déclarée par l'enseignant, refusée si elle chevauche une réservation. */
@@ -372,7 +385,7 @@ public class DefenseService {
         audit.record(actor, "PV_VALIDE", "SOUTENANCE", defenseId, d.yearId(), d.programId(), null, "Version 1");
         String key = "minutes:" + defenseId + ":v1";
         notifications.notify(d.studentId(), key, "Résultat de soutenance",
-                "Votre procès-verbal de soutenance est disponible.", "/etudiant/soutenance");
+                "Votre procès-verbal de soutenance est disponible.", "/soutenances/" + defenseId);
         notifications.notifyAll(lines.stream().map(GradeLine::teacherId).toList(), key, "PV validé",
                 "Le procès-verbal de " + name(d.studentId()) + " est validé.", "/enseignant/jurys");
         return id;
@@ -446,7 +459,7 @@ public class DefenseService {
                     a.get("grade"), Sql.utc(now), defenseId, teacher);
             writeMinutes(actor, d, gradeLines(defenseId), amendmentId);
             notifications.notify(d.studentId(), "minutes:" + defenseId + ":amendment:" + amendmentId, "PV rectifié",
-                    "Une nouvelle version de votre procès-verbal est disponible.", "/etudiant/soutenance");
+                    "Une nouvelle version de votre procès-verbal est disponible.", "/soutenances/" + defenseId);
         }
         audit.record(actor, approve ? "RECTIFICATION_APPROUVEE" : "RECTIFICATION_REFUSEE", "SOUTENANCE", defenseId,
                 d.yearId(), d.programId(), approve ? (String) a.get("reason") : decision,
@@ -484,11 +497,20 @@ public class DefenseService {
     // ------------------------------------------------------------- interne
 
     private long writeMinutes(Actor actor, DefenseRow d, List<GradeLine> lines, Long amendmentId) {
-        var rules = parameters.rules(d.yearId());
-        int jw = rules.get(RuleKey.JURY_WEIGHT);
-        int tw = rules.get(RuleKey.TUTOR_WEIGHT);
+        // D09, RG46 : le barème est figé quand le PV initial engage le dossier. Une rectification reprend les
+        // coefficients et seuils en vigueur à la validation de la version 1 (historique versionné des paramètres) ;
+        // une modification ultérieure des paramètres ne s'applique qu'aux nouveaux PV. Aucun ancien PV n'est recalculé.
+        Map<String, Object> initial = jdbc.query(
+                "SELECT validated_at, jury_weight, tutor_weight FROM minutes WHERE defense_id = ? AND version_no = 1",
+                rs -> rs.next() ? Map.<String, Object>of("at", rs.getTimestamp(1).toInstant(), "jw", rs.getBigDecimal(2),
+                        "tw", rs.getBigDecimal(3)) : null, d.id());
+        Instant engaged = initial == null ? null : (Instant) initial.get("at");
+        var rules = engaged == null ? parameters.rules(d.yearId()) : parameters.rulesAt(d.yearId(), engaged);
+        // Coefficients : ceux enregistrés sur la version 1 ; seuils : historique des paramètres à cette date.
+        int jw = initial == null ? rules.get(RuleKey.JURY_WEIGHT) : ((BigDecimal) initial.get("jw")).intValue();
+        int tw = initial == null ? rules.get(RuleKey.TUTOR_WEIGHT) : ((BigDecimal) initial.get("tw")).intValue();
         BigDecimal tutor = tutorExact(d.agreementId());
-        var r = GradeCalculator.pfe(lines.stream().map(GradeLine::grade).toList(), tutor, jw, tw, thresholds(d.yearId()));
+        var r = GradeCalculator.pfe(lines.stream().map(GradeLine::grade).toList(), tutor, jw, tw, thresholds(rules));
         Integer last = jdbc.queryForObject("SELECT MAX(version_no) FROM minutes WHERE defense_id = ?", Integer.class, d.id());
         int version = last == null ? 1 : last + 1;
         Map<String, Object> info = jdbc.queryForMap("""
@@ -526,6 +548,9 @@ public class DefenseService {
         Map<String, String> calc = new LinkedHashMap<>();
         calc.put("Moyenne du jury", grade(r.juryAverage()) + " (coefficient " + jw + " %)");
         calc.put("Évaluation du tuteur", grade(r.tutorGrade()) + " (coefficient " + tw + " %)");
+        calc.put("Règle appliquée", engaged == null
+                ? "Coefficients et seuils en vigueur à la validation (RG46)"
+                : "Coefficients et seuils du PV initial validé le " + PdfService.longDate(time.dateOf(engaged)) + " (RG46)");
         Map<String, String> result = new LinkedHashMap<>();
         result.put("Note finale", grade(r.finalRounded()));
         result.put("Mention", GradeCalculator.label(r.mention()));
@@ -584,7 +609,10 @@ public class DefenseService {
     }
 
     public GradeCalculator.Thresholds thresholds(long yearId) {
-        var rules = parameters.rules(yearId);
+        return thresholds(parameters.rules(yearId));
+    }
+
+    private static GradeCalculator.Thresholds thresholds(ParameterService.Rules rules) {
         return new GradeCalculator.Thresholds(rules.decimal(RuleKey.PASS_THRESHOLD),
                 rules.decimal(RuleKey.ASSEZ_BIEN_THRESHOLD), rules.decimal(RuleKey.BIEN_THRESHOLD),
                 rules.decimal(RuleKey.TRES_BIEN_THRESHOLD));
@@ -631,6 +659,9 @@ public class DefenseService {
             throw BusinessException.notFound("Soutenance");
         }
         years.lockForMutation(peek.yearId());
+        // Ordre commun : année, convention, puis soutenance (la lecture verrouillée joint aussi la convention).
+        // L'approbation d'un avenant et la réaffectation d'encadrant suivent le même ordre, sans montée de verrou.
+        jdbc.queryForObject("SELECT id FROM agreement WHERE id = ? FOR UPDATE", Long.class, peek.agreementId());
         return read(defenseId, true);
     }
 

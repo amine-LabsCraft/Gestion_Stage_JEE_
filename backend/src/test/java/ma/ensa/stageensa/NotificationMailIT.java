@@ -23,9 +23,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * F7.1, RG44 : notification interne et courriel pour un même événement, déduplication, échec SMTP puis reprise.
- * L'envoi réel passe par le SMTP de développement Mailpit (127.0.0.1:1025), consulté par son API HTTP.
+ * L'envoi réel passe par le SMTP de développement Mailpit, consulté par son API HTTP
+ * (STAGEENSA_MAILPIT_API, par défaut http://127.0.0.1:8025).
  */
 class NotificationMailIT extends IntegrationTest {
+
+    /** API HTTP de Mailpit, configurable pour une recette isolée. */
+    private static final String MAILPIT_API = System.getenv().getOrDefault("STAGEENSA_MAILPIT_API", "http://127.0.0.1:8025");
 
     @Autowired MailDispatcher dispatcher;
     @Autowired NotificationService notifications;
@@ -36,7 +40,7 @@ class NotificationMailIT extends IntegrationTest {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     private long mailpitCount(String query) throws Exception {
-        String url = "http://127.0.0.1:8025/api/v1/search?query=" + URLEncoder.encode(query, StandardCharsets.UTF_8);
+        String url = MAILPIT_API + "/api/v1/search?query=" + URLEncoder.encode(query, StandardCharsets.UTF_8);
         String body = HTTP.send(HttpRequest.newBuilder(URI.create(url)).GET().build(),
                 HttpResponse.BodyHandlers.ofString()).body();
         var m = java.util.regex.Pattern.compile("\"messages_count\"\\s*:\\s*(\\d+)").matcher(body);

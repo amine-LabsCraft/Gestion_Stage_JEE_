@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { ApplicationRow, OfferDetail } from '../../api/types';
 import { Badge, ConfirmDialog, DataState, Empty, ErrorSummary, Field, PageIntro } from '../../components/ui';
@@ -11,37 +11,41 @@ import { OfferSummary } from '../student/OfferView';
 
 export function CompanyOfferPage() {
   const { id } = useParams();
+  const { search } = useLocation();
   const me = useMe();
   const navigate = useNavigate();
   const announce = useAnnounce();
-  const state = useLoad(() => Promise.all([api.get<OfferDetail>(`/company/offers/${id}`), api.get<ApplicationRow[]>(`/company/applications?offerId=${id}`)]), [id]);
+  const manager = me.company?.manager;
+  const state = useLoad(() => Promise.all([
+    api.get<OfferDetail>(`/company/offers/${id}`),
+    manager ? api.get<ApplicationRow[]>(`/company/applications?offerId=${id}`) : [],
+  ]), [id, manager]);
   const submit = useSubmit();
   const [dialog, setDialog] = useState<'close' | 'delete' | null>(null);
   const [pub, setPub] = useState<{ additionalInfo: string; deadline: string } | null>(null);
-  const manager = me.company?.manager;
   const act = (path: string, message: string, after?: () => void) => void submit.run(() => api.post(path), () => { announce(message); setDialog(null); if (after) after(); else state.reload(); });
 
   return (
     <DataState state={state}>
       {([o, apps]) => (
         <>
-          <PageIntro title={o.title} back={{ to: '/entreprise/offres', label: 'Offres' }} scope={`Espace entreprise · ${o.companyName}`}
+          <PageIntro title={o.title} back={{ to: '/entreprise/offres' + search, label: 'Mes offres' }} scope={`Espace entreprise · ${o.companyName}`}
             text={`${plural(o.reserved, 'place réservée', 'places réservées')} sur ${o.places} · candidatures jusqu’au ${civil(o.deadline)}`} actions={<Badge kind="OFFER" value={o.status} />} />
           {o.yearArchived && <p className="warning">Année archivée : consultation seule.</p>}
           <div className="split">
             <div className="stack">
-              <article className="panel">
+              {manager && <article className="panel">
                 <h2>Candidatures ({apps.length})</h2>
                 {apps.length === 0 ? <Empty>Aucune candidature pour cette offre.</Empty> : (
                   <div className="table-wrap"><table className="table responsive">
                     <thead><tr><th scope="col">Candidature</th><th scope="col">État</th><th scope="col">Reçue le</th></tr></thead>
                     <tbody>{apps.map((a) => (
-                      <tr key={a.id}><td><strong><Link to={`/entreprise/candidatures/${a.id}`}>{a.studentName}</Link></strong><small>{a.programCode} · {a.level}e année</small></td>
+                      <tr key={a.id}><td><strong><Link to={`/entreprise/candidatures/${a.id}?offerId=${o.id}`} state={{ back: { to: `/entreprise/offres/${o.id}${search}`, label: o.title } }}>{a.studentName}</Link></strong><small>{a.programCode} · {a.level}e année</small></td>
                         <td data-label="État"><Badge kind="APP" value={a.status} /></td><td data-label="Reçue le">{dateOf(a.submittedAt)}</td></tr>
                     ))}</tbody>
                   </table></div>
                 )}
-              </article>
+              </article>}
               <OfferSummary o={o} />
             </div>
             <div className="dossier-aside stack">

@@ -116,7 +116,7 @@ public class InternshipService {
         long id = key.getKey().longValue();
         notifications.notify(g.getStudentId(), "comment:" + id, "Nouveau commentaire",
                 (role.equals("ENCADRANT") ? "Votre encadrant" : "Votre tuteur") + " a commenté votre rapport.",
-                "/etudiant/suivi");
+                "/dossiers/" + agreementId);
         return id;
     }
 
@@ -205,7 +205,7 @@ public class InternshipService {
         audit.record(actor, "EVALUATION_TUTEUR", "CONVENTION", agreementId, g.getYearId(), g.getProgramId(), null,
                 "Moyenne " + average);
         notifications.notify(g.getStudentId(), "evaluation:" + agreementId, "Évaluation du tuteur",
-                "Votre tuteur a saisi son évaluation de fin de stage.", "/etudiant/suivi");
+                "Votre tuteur a saisi son évaluation de fin de stage.", "/dossiers/" + agreementId);
         notifications.notifyAll(notifications.coordinatorsOf(g.getProgramId()), "evaluation:" + agreementId,
                 "Évaluation du tuteur saisie", "Évaluation de " + name(g.getStudentId()) + " : " + average + "/" + max + ".",
                 "/dossiers/" + agreementId);
@@ -233,11 +233,22 @@ public class InternshipService {
             if (!today.isAfter(due)) {
                 continue;
             }
+            // Revérification sous verrou partagé : un dépôt, une annulation ou un archivage survenu depuis la
+            // lecture initiale (pendant l'exécution de la tâche) annule le rappel.
+            Map<String, Object> fresh = jdbc.queryForMap("""
+                    SELECT g.status, y.status AS year_status FROM agreement g JOIN academic_year y ON y.id = g.year_id
+                    WHERE g.id = ? FOR SHARE""", id);
+            Object lastNow = jdbc.queryForObject("SELECT MAX(submitted_at) FROM progress_report WHERE agreement_id = ? "
+                    + "AND kind = 'AVANCEMENT'", Object.class, id);
+            if (!"SIGNEE".equals(fresh.get("status")) || !"ACTIVE".equals(fresh.get("year_status"))
+                    || !java.util.Objects.equals(String.valueOf(lastNow), String.valueOf(last))) {
+                continue;
+            }
             long student = ((Number) r.get("student_id")).longValue();
             String key = "report-late:" + id + ":" + due;
             if (notifications.notify(student, key, "Rapport d'avancement en retard",
                     "Aucun rapport depuis le " + reference + " : un dépôt était attendu au plus tard le " + due + ".",
-                    "/etudiant/suivi")) {
+                    "/dossiers/" + id)) {
                 sent++;
             }
             for (Long teacher : jdbc.queryForList("SELECT teacher_id FROM supervision WHERE agreement_id = ? AND ended_at IS NULL",

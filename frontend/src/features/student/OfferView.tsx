@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { OfferDetail } from '../../api/types';
 import { Badge, DataState, Def, ErrorSummary, Field, FileField, PageIntro, Tag } from '../../components/ui';
@@ -31,6 +31,8 @@ export function OfferSummary({ o }: { o: OfferDetail }) {
 
 export function OfferViewPage() {
   const { id } = useParams();
+  const location = useLocation();
+  const catalog = '/offres' + location.search;
   const me = useMe();
   const announce = useAnnounce();
   const state = useLoad(() => api.get<OfferDetail>(`/catalog/offers/${id}`), [id]);
@@ -57,26 +59,31 @@ export function OfferViewPage() {
     <DataState state={state}>
       {(o) => (
         <>
-          <PageIntro title={o.title} back={{ to: '/offres', label: 'Offres' }} scope={`${o.companyName} · ${o.city}`}
+          <PageIntro title={o.title} back={location.state?.back ?? { to: catalog, label: 'Offres de stage' }} scope={`${o.companyName} · ${o.city}`}
             actions={<Tag tone={o.type === 'PFE' ? 'ok' : 'inactive'}>{OFFER_TYPES[o.type]}</Tag>} />
-          <div className="split">
-            <OfferSummary o={o} />
-            <div className="dossier-aside stack">
+          <div className="split offer-detail">
+            <div>
+              {!o.myApplicationId && o.eligibility?.eligible && !o.yearArchived && (
+                <a className="action jump-to-apply" href="#apply-title">Candidater à cette offre</a>
+              )}
+              <OfferSummary o={o} />
+            </div>
+            <div className="stack">
               {o.myApplicationId ? (
                 <article className="panel focus">
                   <h2>Candidature envoyée</h2>
                   <p>Suivez son état et la réponse de l’entreprise dans vos candidatures.</p>
                   <Link className="action" to="/etudiant/candidatures">Suivre ma candidature</Link>
                 </article>
-              ) : o.eligibility && !o.eligibility.eligible ? (
+              ) : o.yearArchived ? <p className="warning">Année archivée, consultation seule.</p> : o.eligibility && !o.eligibility.eligible ? (
                 <article className="panel">
                   <h2>Candidature impossible</h2>
                   <p className="warning">{o.eligibility.reason}</p>
-                  <Link className="action secondary" to="/offres">Revenir au catalogue</Link>
+                  <Link className="action secondary" to={catalog}>Revenir au catalogue</Link>
                 </article>
               ) : (
                 <form className="panel" onSubmit={onSubmit} noValidate aria-labelledby="apply-title">
-                  <h2 id="apply-title">Candidater</h2>
+                  <h2 id="apply-title" tabIndex={-1}>Candidater</h2>
                   <p className="muted">Avant le {civil(o.deadline)}. Pièces demandées : CV et lettre de motivation au format PDF.</p>
                   <ErrorSummary error={submit.error} form="apply" labels={{ cv: 'CV', letter: 'Lettre', message: 'Message' }} />
                   {me.student?.cvDocumentId && (
@@ -92,7 +99,6 @@ export function OfferViewPage() {
                   <div className="actions"><button className="action" type="submit" disabled={submit.pending}>{submit.pending ? 'Envoi…' : 'Envoyer ma candidature'}</button></div>
                 </form>
               )}
-              {o.yearArchived && <p className="warning">Année archivée : consultation seule.</p>}
               <article className="panel"><h2 className="small">État de l’offre</h2><Badge kind="OFFER" value={o.status} /></article>
             </div>
           </div>

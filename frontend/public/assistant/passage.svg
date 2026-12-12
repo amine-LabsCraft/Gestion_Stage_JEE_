@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Passage — assistant StageENSA</title>
+  <path fill="#0B6059" d="M80 8h96a72 72 0 0 1 72 72v61a72 72 0 0 1-72 72h-57l-57 36v-38A72 72 0 0 1 8 141V80A72 72 0 0 1 80 8Z"/>
+  <path fill="#FFF" d="M187 44h-75a40 40 0 0 0 0 80h32a13 13 0 0 1 0 26H97l-27 27h74a40 40 0 0 0 0-80h-32a13 13 0 0 1 0-26h48Z"/>
+</svg>

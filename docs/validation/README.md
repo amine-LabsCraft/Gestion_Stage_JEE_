@@ -1,4 +1,26 @@
-# Preuves de préparation · 9 décembre 2026
+# Preuves de préparation et de validation
+
+## Index des preuves
+
+| Document | Contenu |
+| --- | --- |
+| [RECETTE-2026-12-12.md](RECETTE-2026-12-12.md) | Recette de finalisation : D01 à D12 avant et après, campagne de tests, démonstration lancée avec le jar réel, volumes SQL |
+| [VERIFICATION-PASSAGE.md](VERIFICATION-PASSAGE.md) | Campagne intégrant l’assistant Passage, mesures de charge, captures de l’assistant ([assistant/](assistant)) |
+| [DIAGNOSTIC-BACKEND.md](DIAGNOSTIC-BACKEND.md) et [PassageDiagnosticIT.java](PassageDiagnosticIT.java) | Diagnostic du backend : les douze scénarios d’observation |
+| [QUESTIONS-ENCADRANT.md](QUESTIONS-ENCADRANT.md) | F1.5, D09 et D11 à trancher par l’encadrant |
+| [captures-2026-12-12/](captures-2026-12-12) | 15 captures Playwright de la recette finale |
+| [rec02-volume.sql](rec02-volume.sql), [rec02-mesure.sh](rec02-mesure.sh) | Volume et mesure de performance (REC-02) |
+| [mysql-preflight.sql](mysql-preflight.sql), [mysql_preflight.py](mysql_preflight.py) | Préflight MySQL 8.4 et 9.4 (préparation) |
+
+## Recette de finalisation du 12 décembre 2026
+
+Le [bilan de recette](RECETTE-2026-12-12.md) donne, pour D01 à D12, les valeurs avant et après, les fichiers et les tests de régression. Il contient aussi la campagne de tests, la démonstration réalisée avec le jar réel, les volumes SQL, les PDF, Mailpit et les [captures](captures-2026-12-12/).
+
+## Revue du 12 décembre 2026
+
+Le [diagnostic du backend](DIAGNOSTIC-BACKEND.md) réunit les observations de douze scénarios supplémentaires sur MySQL. Le [prompt pour Claude Code Desktop](../ui/REFONTE-CLAUDE.md) indique les priorités, les cas à corriger et les tests à intégrer dans la suite standard.
+
+## Préparation du 9 décembre 2026
 
 ## Énoncé et conception
 

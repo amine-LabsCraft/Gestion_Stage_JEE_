@@ -5,6 +5,9 @@
 *.local.md
 *.log
 /backend/target/
+/backend/rag/.index/
+/backend/rag/__pycache__/
+/backend/rag/.venv/
 /frontend/node_modules/
 /frontend/dist/
 /frontend/coverage/
@@ -17,3 +20,6 @@
 # Énoncé de l'école (non publié) et captures personnelles
 /Projet_JEE_StageENSA.pdf
 /Capture d'écran*.png
+
+# Journaux et PID du script docs/start-stageensa.ps1
+/.run/

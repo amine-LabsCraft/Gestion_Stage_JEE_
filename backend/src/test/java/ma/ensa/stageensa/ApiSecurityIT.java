@@ -38,6 +38,41 @@ class ApiSecurityIT extends IntegrationTest {
     }
 
     @Test
+    void assistantExigeSessionCsrfEtCoordinationPourIndexer() throws Exception {
+        Actor learner = student("GI", 3);
+        mvc.perform(get("/api/health")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/ingest").with(as(learner)).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(post("/api/chat").with(as(learner)).contentType(MediaType.APPLICATION_JSON)
+                .content("{}")).andExpect(status().isForbidden());
+        for (String path : java.util.List.of("/api/chat", "/api/chat/stream")) {
+            for (String question : java.util.List.of(" ", "a".repeat(501))) {
+                mvc.perform(post(path).with(as(learner)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"question\":\"" + question + "\"}")).andExpect(status().isBadRequest());
+            }
+        }
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/api/chat")
+                        .header("Origin", "https://autre.example")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+    }
+
+    @Test
+    void documentationSwaggerAccessibleSansSessionSansOuvrirLApi() throws Exception {
+        mvc.perform(get("/api/v1/docs"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.containsString("/api/v1/swagger-ui/index.html")));
+        mvc.perform(get("/api/v1/swagger-ui/index.html"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsStringIgnoringCase("swagger")));
+        mvc.perform(get("/api/v1/openapi")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/v1/session/login']").exists());
+        // L'ouverture se limite à la lecture des ressources de Swagger UI : le reste de l'API reste protégé.
+        mvc.perform(post("/api/v1/swagger-ui/index.html").with(csrf())).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/me/dashboard")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/coordination/dashboard")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void connexionAvecCsrfPuisRevocationImmediate() throws Exception {
         Actor student = student("GI", 3);
         MvcResult csrfRes = mvc.perform(get("/api/v1/session/csrf")).andExpect(status().isOk()).andReturn();

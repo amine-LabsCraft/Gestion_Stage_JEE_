@@ -1,5 +1,7 @@
 # Missions Claude Code
 
+> Document de travail : consignes données aux assistants de code pendant le projet. Il ne fait pas partie des livrables. Pour lancer l’application, voir [RUNBOOK.md](RUNBOOK.md) ; pour l’ensemble de la documentation, voir [README.md](README.md).
+
 ## P01 — Conception et traçabilité
 
 > Lis les dix pages de `Projet_JEE_StageENSA.pdf`, `CLAUDE.md` et `ARCHITECTURE.md`. Crée neuf sources PlantUML dans `docs/uml/` pour D1, D2, D3-S1 à S3, D4 et D5-offre, D5-candidature et D5-convention. Ajoute D6 relationnel et D7 composants comme compléments. D2 doit avoir des attributs typés, multiplicités et méthodes métier représentatives. D3 matérialise transactions, branches d’échec et notifications. D5 montre chaque transition, acteur, garde et effet. Crée `docs/TRACABILITE.md` avec une ligne pour chacune des 36 fonctionnalités et des 48 règles, pages, conception, preuve attendue et état. Reste dans `docs/uml/` et `docs/TRACABILITE.md`. Utilise `FAIT` uniquement pour une pièce présente, `À vérifier` pour un test non exécuté. N’utilise ni secret ni donnée réelle. Rends les chemins, la couverture vérifiée et les écarts.

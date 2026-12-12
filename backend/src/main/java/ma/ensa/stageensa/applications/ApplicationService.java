@@ -183,15 +183,29 @@ public class ApplicationService {
         if (link != null && !link.matches("^https://\\S+$")) {
             throw BusinessException.invalidField("videoLink", "Le lien de visioconférence doit commencer par https://.");
         }
+        Interview interview = interviews.findByApplicationId(applicationId).orElse(null);
+        boolean moved = interview != null && interview.getScheduledAt() != null;
+        // Rejeu exact (double clic, réponse perdue) : même date, même lieu, même lien, aucun effet.
+        if (moved && c.application().getStatus() == ApplicationStatus.ENTRETIEN && at.equals(interview.getScheduledAt())
+                && java.util.Objects.equals(loc, interview.getLocation())
+                && java.util.Objects.equals(link, interview.getVideoLink())) {
+            return;
+        }
         c.application().interview(now);
-        Interview interview = interviews.findByApplicationId(applicationId)
-                .orElseGet(() -> new Interview(applicationId, now));
+        if (interview == null) {
+            interview = new Interview(applicationId, now);
+        }
         interview.schedule(at, loc, link, now);
         interviews.save(interview);
         String when = time.local(at).toLocalDate() + " à " + time.local(at).toLocalTime().withSecond(0).withNano(0);
-        notifyStudent(c, "interview:" + at.toEpochMilli(), "Entretien planifié",
+        // F3.4, RG21, RG44 : révision tirée des messages déjà émis (étudiant verrouillé par companyContext),
+        // pour qu'un changement de lieu, de lien ou d'heure, y compris A → B → A, soit toujours annoncé.
+        long revision = 1 + count("SELECT COUNT(*) FROM notification WHERE recipient_id = ? AND event_key LIKE ?",
+                c.application().getStudentId(), "application:" + applicationId + ":interview:%");
+        notifyStudent(c, "interview:" + at.toEpochMilli() + ":v" + revision, moved ? "Entretien modifié" : "Entretien planifié",
                 "Entretien pour « " + c.offer().getTitle() + " » le " + when + " (heure de Casablanca), "
-                        + (loc != null ? "lieu : " + loc : "visioconférence : " + link) + ".");
+                        + (loc != null ? "lieu : " + loc : "visioconférence : " + link) + "."
+                        + (moved ? " Ces informations remplacent les précédentes." : ""));
     }
 
     /** F3.3, RG20 : acceptation dans la limite des places ; fixe l'échéance de confirmation (RG22). */
@@ -291,17 +305,23 @@ public class ApplicationService {
         target.confirm(now);
         List<Long> cancelled = new ArrayList<>();
         for (Application other : accepted) {
-            if (!other.getId().equals(target.getId()) && other.getStatus() == ApplicationStatus.ACCEPTEE) {
-                other.cancel(now);
-                cancelled.add(other.getId());
-                Offer otherOffer = offers.findById(other.getOfferId()).orElseThrow();
-                notifications.notifyAll(offerService.managersOf(otherOffer.getCompanyId()),
-                        "application:" + other.getId() + ":cancelled", "Acceptation annulée",
-                        actor.name() + " a confirmé un autre stage : la place de « " + otherOffer.getTitle()
-                                + " » est libérée.", "/entreprise/offres/" + otherOffer.getId());
-                audit.record(actor, "CANDIDATURE_ANNULEE", "CANDIDATURE", other.getId(), other.getYearId(),
-                        programOf(other), "Confirmation d'une autre offre", otherOffer.getTitle());
+            if (other.getId().equals(target.getId()) || other.getStatus() != ApplicationStatus.ACCEPTEE) {
+                continue;
             }
+            if (other.isExpiredAt(now)) {
+                // D03 : une acceptation déjà échue expire ; elle n'est pas « annulée par un autre choix ».
+                expireOne(other, now);
+                continue;
+            }
+            other.cancel(now);
+            cancelled.add(other.getId());
+            Offer otherOffer = offers.findById(other.getOfferId()).orElseThrow();
+            notifications.notifyAll(offerService.managersOf(otherOffer.getCompanyId()),
+                    "application:" + other.getId() + ":cancelled", "Acceptation annulée",
+                    actor.name() + " a confirmé un autre stage : la place de « " + otherOffer.getTitle()
+                            + " » est libérée.", "/entreprise/offres/" + otherOffer.getId());
+            audit.record(actor, "CANDIDATURE_ANNULEE", "CANDIDATURE", other.getId(), other.getYearId(),
+                    programOf(other), "Confirmation d'une autre offre", otherOffer.getTitle());
         }
         try {
             applications.flush();
@@ -320,7 +340,7 @@ public class ApplicationService {
                 enrollment.getProgramId(), null, "Création automatique (F4.1)");
         notifications.notify(actor.id(), "application:" + applicationId + ":confirmed", "Stage confirmé",
                 "Votre choix « " + targetOffer.getTitle() + " » est confirmé. La convention est en préparation par "
-                        + "l'entreprise.", "/etudiant/convention");
+                        + "l'entreprise.", "/dossiers/" + agreement.getId());
         notifications.notifyAll(offerService.managersOf(targetOffer.getCompanyId()),
                 "agreement:" + agreement.getId() + ":created", "Convention à compléter",
                 actor.name() + " a confirmé « " + targetOffer.getTitle() + " ». Complétez la convention : tuteur, "
@@ -342,21 +362,27 @@ public class ApplicationService {
             lockStudent(a.getStudentId());
             offers.lockById(a.getOfferId());
             em.refresh(a);
-            if (a.getStatus() != ApplicationStatus.ACCEPTEE || a.getExpiresAt().isAfter(now)) {
+            if (!a.isExpiredAt(now)) {
                 continue;
             }
-            a.expire(now);
-            Offer offer = offers.findById(a.getOfferId()).orElseThrow();
-            audit.record(Actor.system(), "CANDIDATURE_EXPIREE", "CANDIDATURE", id, a.getYearId(), programOf(a),
-                    "Délai de confirmation dépassé (RG22)", offer.getTitle());
-            notifications.notify(a.getStudentId(), "application:" + id + ":expired", "Acceptation expirée",
-                    "Le délai de confirmation de « " + offer.getTitle() + " » est dépassé.", "/etudiant/candidatures");
-            notifications.notifyAll(offerService.managersOf(offer.getCompanyId()), "application:" + id + ":expired",
-                    "Acceptation expirée", "Une acceptation pour « " + offer.getTitle()
-                            + " » a expiré : la place est libérée.", "/entreprise/offres/" + offer.getId());
+            expireOne(a, now);
             expired++;
         }
         return expired;
+    }
+
+    /** RG22 : effet unique d'une expiration, que la tâche ou une confirmation la constate. */
+    private void expireOne(Application a, Instant now) {
+        a.expire(now);
+        long id = a.getId();
+        Offer offer = offers.findById(a.getOfferId()).orElseThrow();
+        audit.record(Actor.system(), "CANDIDATURE_EXPIREE", "CANDIDATURE", id, a.getYearId(), programOf(a),
+                "Délai de confirmation dépassé (RG22)", offer.getTitle());
+        notifications.notify(a.getStudentId(), "application:" + id + ":expired", "Acceptation expirée",
+                "Le délai de confirmation de « " + offer.getTitle() + " » est dépassé.", "/etudiant/candidatures");
+        notifications.notifyAll(offerService.managersOf(offer.getCompanyId()), "application:" + id + ":expired",
+                "Acceptation expirée", "Une acceptation pour « " + offer.getTitle()
+                        + " » a expiré : la place est libérée.", "/entreprise/offres/" + offer.getId());
     }
 
     private Application owned(Actor actor, long applicationId) {
@@ -372,7 +398,12 @@ public class ApplicationService {
         return enrollments.findById(a.getEnrollmentId()).map(Enrollment::getProgramId).orElse(null);
     }
 
-    private void notifyStudent(Context c, String event, String title, String body) {
+    private long count(String sql, Object... args) {
+        Long n = jdbc.queryForObject(sql, Long.class, args);
+        return n == null ? 0 : n;
+    }
+
+        private void notifyStudent(Context c, String event, String title, String body) {
         notifications.notify(c.application().getStudentId(), "application:" + c.application().getId() + ":" + event,
                 title, body, "/etudiant/candidatures");
     }

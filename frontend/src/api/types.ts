@@ -47,6 +47,8 @@ export interface PendingOffer {
   id: number; title: string; type: string; companyName: string; companyStatus: string; deadline: string; startDate: string;
   durationMonths: number; places: number; programs: string[]; myPendingPrograms: string[]; round: number;
 }
+/** File paginée des décisions restantes (GET /coordination/offers/pending-decisions). */
+export interface PendingPage { items: PendingOffer[]; page: number; size: number; total: number }
 export interface CoordinatorOfferRow {
   id: number; title: string; type: string; status: string; companyName: string; city: string; deadline: string;
   places: number; applications: number; programs: string[];
@@ -59,6 +61,8 @@ export interface ApplicationRow {
   level: number; finalYear: boolean; skills: string | null; links: string | null; cvDocumentId: number; letterDocumentId: number;
   interviewAt: string | null; interviewLocation: string | null; interviewLink: string | null; agreementId: number | null;
   agreementStatus: string | null; yearLabel: string;
+  /** Statut effectif (une acceptation échue est EXPIREE avant la tâche) et confirmation possible, calculés par le serveur. */
+  canConfirm: boolean; confirmBlockedReason: string | null;
 }
 export interface Confirmation { agreementId: number; cancelledApplicationIds: number[]; alreadyConfirmed: boolean }
 
@@ -83,6 +87,8 @@ export interface AgreementDetail {
   relations: Relation[]; reports: Report[]; amendments: Amendment[];
   evaluation: { average: number; comment: string | null; submittedAt: string; criteria: Criterion[] } | null;
   grid: Criterion[]; supervisions: { teacherId: number; teacherName: string; assignedAt: string; endedAt: string | null }[];
+  /** Hors PFE : note finale, mention et admission issues de l’évaluation du tuteur (RG37, RG41, RG42). */
+  tutorResult: { finalGrade: number; mention: string; admitted: boolean } | null;
 }
 
 export interface DefenseRow {
@@ -124,6 +130,16 @@ export interface StudentDashboard {
   startDate: string | null; endDate: string | null; supervisorName: string | null; tutorName: string | null; reportsCount: number;
   finalReport: boolean; defenseId: number | null; defenseStatus: string | null; defenseAt: string | null; finalGrade: number | null;
   mention: string | null; deadlines: Deadline[];
+  /** Admission du stage prioritaire ; hors PFE, résultat issu de la seule évaluation du tuteur (D04). */
+  admitted: boolean | null;
+  /** Tous les stages non annulés de l’année, par identifiant stable de convention (D05). */
+  internships: InternshipSummary[];
+}
+export interface InternshipSummary {
+  agreementId: number; offerType: string; status: string; reference: string | null; companyName: string; startDate: string;
+  endDate: string; supervisorName: string | null; tutorName: string | null; reportsCount: number; finalReport: boolean;
+  defenseId: number | null; defenseStatus: string | null; defenseAt: string | null; finalGrade: number | null;
+  mention: string | null; admitted: boolean | null; resultBasis: 'JURY_ET_TUTEUR' | 'TUTEUR'; deadlines: Deadline[];
 }
 export interface TeacherLoad { id: number; fullName: string; email: string; department: string | null; active: boolean; supervised: number; maxSupervised: number; juries: number }
 export interface CoordinatorDashboard {

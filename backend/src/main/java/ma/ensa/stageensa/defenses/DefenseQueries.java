@@ -60,8 +60,17 @@ public class DefenseQueries {
             """;
 
     public List<DefenseRow> list(Actor actor, Long yearId) {
+        return list(actor, yearId, null);
+    }
+
+    /** Liste complète autorisée, filtrée côté serveur par année et filière (hors périmètre : vide, RG6), ordre stable. */
+    public List<DefenseRow> list(Actor actor, Long yearId, Long programId) {
         StringBuilder sql = new StringBuilder(SELECT);
         List<Object> args = new ArrayList<>(List.of(actor.id(), actor.id()));
+        if (programId != null) {
+            sql.append(" AND g.program_id = ?");
+            args.add(programId);
+        }
         if (actor.role() == Role.COORDINATEUR) {
             Set<Long> programs = scopes.coordinatorPrograms(actor.id());
             if (programs.isEmpty()) {
@@ -81,7 +90,7 @@ public class DefenseQueries {
             sql.append(" AND g.year_id = ?");
             args.add(yearId);
         }
-        sql.append(" ORDER BY d.starts_at IS NULL, d.starts_at, g.end_date, g.id LIMIT 500");
+        sql.append(" ORDER BY d.starts_at IS NULL, d.starts_at, g.end_date, g.id");
         boolean coordinator = actor.role() == Role.COORDINATEUR;
         return jdbc.query(sql.toString(), (rs, i) -> row(rs, coordinator), args.toArray());
     }

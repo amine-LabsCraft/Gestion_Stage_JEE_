@@ -39,22 +39,22 @@ function RequireAuth({ children }: { children: ReactNode }) {
 }
 
 /** Garde de rôle côté interface ; l’autorisation réelle reste vérifiée par l’API. */
-function Only({ roles, children }: { roles: Role[]; children: ReactNode }) {
+function Only({ roles, children, manager = false }: { roles: Role[]; children: ReactNode; manager?: boolean }) {
   const { me } = useSession();
-  if (!me?.role || !roles.includes(me.role)) return <NotFoundPage />;
+  if (!me?.role || !roles.includes(me.role) || (manager && !me.company?.manager)) return <NotFoundPage />;
   return <>{children}</>;
 }
 
 function GuestOnly({ children }: { children: ReactNode }) {
   const { me, loading } = useSession();
   if (loading) return <div className="wrap"><Loading /></div>;
-  if (me) return <Navigate to={homeOf(me.role)} replace />;
-  return <main className="wrap" id="contenu">{children}</main>;
+  if (me) return <Navigate to={homeOf(me)} replace />;
+  return <main id="contenu">{children}</main>;
 }
 
 function Home() {
   const { me } = useSession();
-  return <Navigate to={homeOf(me?.role)} replace />;
+  return <Navigate to={homeOf(me)} replace />;
 }
 
 export function App() {
@@ -82,26 +82,26 @@ export function App() {
         <Route path="etudiant/soutenance" element={<Only roles={S}><StudentShortcut target="defense" /></Only>} />
         <Route path="profil" element={<Only roles={S}><ProfilePage /></Only>} />
 
-        <Route path="entreprise" element={<Navigate to="/entreprise/offres" replace />} />
+        <Route path="entreprise" element={<Only roles={E}><Home /></Only>} />
         <Route path="entreprise/offres" element={<Only roles={E}><CompanyOffersPage /></Only>} />
-        <Route path="entreprise/offres/nouvelle" element={<Only roles={E}><OfferFormPage /></Only>} />
+        <Route path="entreprise/offres/nouvelle" element={<Only roles={E} manager><OfferFormPage /></Only>} />
         <Route path="entreprise/offres/:id" element={<Only roles={E}><CompanyOfferPage /></Only>} />
-        <Route path="entreprise/offres/:id/modifier" element={<Only roles={E}><OfferFormPage /></Only>} />
-        <Route path="entreprise/candidatures" element={<Only roles={E}><CompanyApplicationsPage /></Only>} />
-        <Route path="entreprise/candidatures/:id" element={<Only roles={E}><CompanyApplicationPage /></Only>} />
-        <Route path="entreprise/conventions" element={<Only roles={E}><AgreementListPage title="Conventions" scope="Espace entreprise" text="Conventions de vos stagiaires : à compléter, à signer, suivi et évaluation." /></Only>} />
+        <Route path="entreprise/offres/:id/modifier" element={<Only roles={E} manager><OfferFormPage /></Only>} />
+        <Route path="entreprise/candidatures" element={<Only roles={E} manager><CompanyApplicationsPage /></Only>} />
+        <Route path="entreprise/candidatures/:id" element={<Only roles={E} manager><CompanyApplicationPage /></Only>} />
+        <Route path="entreprise/conventions" element={<Only roles={E}><AgreementListPage title="Conventions" text="Conventions de vos stagiaires : à compléter, à signer, suivi et évaluation." /></Only>} />
         <Route path="entreprise/conventions/:id" element={<Only roles={E}><AgreementDetailPage /></Only>} />
         <Route path="entreprise/equipe" element={<Only roles={E}><MembersPage /></Only>} />
 
         <Route path="enseignant" element={<Navigate to="/enseignant/encadrements" replace />} />
-        <Route path="enseignant/encadrements" element={<Only roles={T}><AgreementListPage title="Mes encadrements" scope="Espace enseignant" text="Stages que vous encadrez ou dont vous êtes juré : rapports à commenter et suivi." /></Only>} />
+        <Route path="enseignant/encadrements" element={<Only roles={T}><AgreementListPage title="Mes encadrements" text="Stages que vous encadrez ou dont vous êtes juré : rapports à commenter et suivi." /></Only>} />
         <Route path="enseignant/jurys" element={<Only roles={T}><DefenseListPage /></Only>} />
         <Route path="enseignant/indisponibilites" element={<Only roles={T}><UnavailabilitiesPage /></Only>} />
 
         <Route path="coordination" element={<Only roles={C}><CoordinatorDashboardPage /></Only>} />
         <Route path="coordination/validations" element={<Only roles={C}><ValidationsPage /></Only>} />
         <Route path="coordination/offres/:id" element={<Only roles={C}><CoordinatorOfferPage /></Only>} />
-        <Route path="coordination/conventions" element={<Only roles={C}><AgreementListPage title="Conventions" scope="Espace coordinateur" text="Conventions de vos filières, encadrement et signature." /></Only>} />
+        <Route path="coordination/conventions" element={<Only roles={C}><AgreementListPage title="Conventions" text="Conventions de vos filières, encadrement et signature." /></Only>} />
         <Route path="coordination/conventions/:id" element={<Only roles={C}><AgreementDetailPage /></Only>} />
         <Route path="coordination/soutenances" element={<Only roles={C}><DefenseListPage /></Only>} />
         <Route path="coordination/soutenances/jury/:agreementId" element={<Only roles={C}><JuryCreatePage /></Only>} />

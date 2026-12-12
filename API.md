@@ -1,5 +1,7 @@
 # Contrat REST — StageENSA
 
+L’extension Passage utilise les routes authentifiées `POST /api/chat`, `POST /api/chat/stream`, `POST /api/ingest` et `GET /api/health`. La [documentation de l’assistant](backend/rag/README.md#contrat-http) précise les événements SSE, les droits et les limites.
+
 Préfixe `/api/v1`. Contrat cible à synchroniser avec l’OpenAPI publié par l’application. Dates civiles ISO 8601, heures avec décalage, IDs numériques. L’autorisation combine rôle, propriété, filière, affectation/jury et année. Les actions métier ont un endpoint nommé afin de documenter précisément les transitions autorisées.
 
 | Routes | Opérations principales | Portée |
@@ -20,5 +22,24 @@ Préfixe `/api/v1`. Contrat cible à synchroniser avec l’OpenAPI publié par l
 Les listes utilisent `page` à partir de 0 et `size` borné, avec tri stable par clé métier puis ID. Le catalogue accepte `q`, `type`, `city`, `companyId` et `skill`. Les agrégations et exports prennent `yearId` et la filière autorisée. Un identifiant hors périmètre renvoie 404 lorsque l’existence du dossier doit rester privée. Pour une action interdite à un rôle renvoyer 403, pour une session absente ou invalide 401.
 
 Les erreurs de formulaire retournent `application/problem+json`, `status`, `code` stable et `fieldErrors` si applicable. Exemples `409 OFFER_FULL`, `409 DEFENSE_BOOKING_CONFLICT`, `409 YEAR_ARCHIVED`, `400 VALIDATION_ERROR`, `413 DOCUMENT_TOO_LARGE`, `415 PDF_REQUIRED`. Les conflits doivent permettre à l’interface de recharger les données. Une nouvelle requête de confirmation de la même candidature retourne sa convention existante. Un échec transactionnel ne crée pas d’audit de validation ni de notification de succès.
+
+## Évolutions du contrat (recette du 12 décembre 2026)
+
+Les routes existantes sont conservées. Les champs ajoutés sont facultatifs pour un client ancien.
+
+| Écran et rôle | Méthode et URL | Filtres et pagination | Réponse | Test |
+| --- | --- | --- | --- | --- |
+| Validations, coordinateur | `GET /coordination/offers/pending-decisions` | `yearId` (année courante par défaut), `programId` (vide hors périmètre), `page` ≥ 0, `size` 1–100 (20 par défaut). Filtre avant pagination, ordre `submitted_at, id`. | `{ items: PendingOffer[], page, size, total }` ; `total` porte sur toute la sélection. `GET /coordination/offers/pending` reste disponible. | `DossierCoherenceIT` (D02) |
+| Pilotage, coordinateur | `GET /coordination/dashboard` | inchangé | `pendingOffers` = total de la file ci-dessus pour la même année et filière | `DossierCoherenceIT` (D02) |
+| Conventions, tous rôles | `GET /agreements` | `yearId`, `programId` (intersection avec le périmètre), `status`, `q` (nom, entreprise, référence, numéro ; jokers échappés). Plus de plafond de 500 lignes ; ordre `start_date DESC, id DESC`. | `AgreementRow[]` | `ListFiltersIT` |
+| Soutenances, coordinateur et jurés | `GET /defenses` | `yearId`, `programId`. Plus de plafond de 500 lignes. | `DefenseRow[]` | `ListFiltersIT` |
+| Dossier étudiant | `GET /me/dashboard` | inchangé | `admitted` ; `internships[]` (`agreementId`, `offerType`, `status`, `reference`, `companyName`, dates, encadrant, tuteur, rapports, `defenseId`, `finalGrade`, `mention`, `admitted`, `resultBasis` `JURY_ET_TUTEUR` ou `TUTEUR`, `deadlines[]`). Liens d’échéance `/dossiers/{agreementId}` et `/soutenances/{defenseId}`. | `DossierCoherenceIT` (D04, D05), `Dossier.test.tsx` |
+| Détail de convention | `GET /agreements/{id}` | inchangé | `tutorResult { finalGrade, mention, admitted }` pour un stage hors PFE évalué, sinon `null` | `DossierCoherenceIT` (D04) |
+| Mes candidatures | `GET /me/applications` | inchangé | `status` effectif (`EXPIREE` dès `expiresAt <= now`), `canConfirm`, `confirmBlockedReason` | `DiagnosticRegressionIT` (D03, D11) |
+| Candidatures reçues, entreprise | `GET /company/applications` | `status=ACCEPTEE` exclut les échues ; `status=EXPIREE` les inclut avant le traitement périodique | `ApplicationRow[]` | `DiagnosticRegressionIT` (D03) |
+
+Documentation : Swagger UI est désormais lisible sans session. `GET /api/v1/docs` redirige vers `/api/v1/swagger-ui/index.html`, ouvert en lecture seule (méthode GET uniquement), comme le contrat `GET /api/v1/openapi`. Toutes les routes métier restent protégées. Test : `ApiSecurityIT.documentationSwaggerAccessibleSansSessionSansOuvrirLApi`.
+
+Nouveaux codes `409` : `ACCOUNT_ARCHIVED` (suppression d’un compte présent dans une année archivée ; la désactivation reste possible, RG48), `JURY_SUPERVISOR_MISSING` (nouvel encadrant absent du jury ou président, RG39), `MINUTES_LOCKED` et `GRADES_ENTERED` (changement d’encadrant ou avenant après notes ou PV), `DEFENSE_BEFORE_END` et `EVALUATION_BEFORE_END` (avenant qui repousserait la fin au-delà de la soutenance ou de l’évaluation, RG36, RG38).
 
 Les téléversements utilisent `multipart/form-data`, limites par type, validation du contenu et noms de téléchargement reconstruits. Les CSV utilisent un encodage UTF-8, échappent séparateurs et guillemets, neutralisent le déclenchement de formules et respectent le même périmètre que le tableau. Les PDF contrôlent autorisation et version, et sont servis en téléchargement.

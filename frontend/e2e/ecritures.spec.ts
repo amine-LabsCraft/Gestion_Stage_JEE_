@@ -108,11 +108,15 @@ test('comptes : création d’un enseignant, désactivation puis réactivation d
 
   await page.getByRole('searchbox', { name: 'Recherche' }).fill('lamia.tounsi');
   await page.getByRole('button', { name: 'Rechercher' }).click();
-  await page.getByRole('button', { name: 'Désactiver' }).first().click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Désactiver' }).click();
-  await expect(page.getByRole('button', { name: 'Réactiver' }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Réactiver' }).first().click();
-  await expect(page.getByRole('button', { name: 'Désactiver' }).first()).toBeVisible();
+  const account = page.getByRole('row').filter({ hasText: 'lamia.tounsi@etu.stageensa.example' });
+  await expect(page.getByRole('status').filter({ hasText: /^1 compte$/ })).toBeVisible();
+  await account.getByRole('button', { name: 'Désactiver' }).click();
+  const confirm = page.getByRole('dialog').filter({ hasText: 'Lamia Tounsi' });
+  await confirm.getByRole('button', { name: 'Désactiver' }).click();
+  await expect(account.getByText('Désactivé', { exact: true })).toBeVisible();
+  await account.getByRole('button', { name: 'Réactiver' }).click();
+  await expect(account.getByText('Actif', { exact: true })).toBeVisible();
+  await expect(account.getByRole('button', { name: 'Désactiver' })).toBeVisible();
 });
 
 test('étudiant : CV et compétences, puis candidature avec pièces', async ({ page }) => {
@@ -176,4 +180,42 @@ test('convention : dépôt du PDF signé puis rapport commenté', async ({ page 
   await page.getByLabel('Commenter ce rapport').first().fill('Rapport clair, poursuivre la campagne de mesures.');
   await page.getByRole('button', { name: 'Publier le commentaire' }).first().click();
   await expect(page.getByText('Rapport clair, poursuivre la campagne de mesures.').first()).toBeVisible();
+});
+
+test('inscription étudiant, validation des champs et accès au dossier', async ({ page }) => {
+  const email = 'inscription-test@etu.stageensa.example';
+  await page.goto('/connexion');
+  await page.getByRole('link', { name: 'Inscription étudiant' }).click();
+  await page.getByLabel('Nom complet').fill('Nora Recette');
+  await page.getByLabel('Adresse e-mail').fill(email);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(demoPassword());
+  await page.getByRole('button', { name: 'Afficher le mot de passe' }).click();
+  await expect(page.getByLabel('Mot de passe', { exact: true })).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Masquer le mot de passe' }).click();
+  await page.getByRole('combobox', { name: /^Filière/ }).selectOption('IID');
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await expect(page.getByRole('alert')).toBeFocused();
+  await page.getByLabel('Numéro d’étudiant').fill('TSTPASS01');
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await expect(page.getByRole('heading', { name: 'Compte créé' })).toBeVisible();
+  await login(page, email);
+  await expect(page.getByRole('heading', { name: 'Mon dossier de stage' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explorer les offres' })).toBeVisible();
+  await expect(page.getByText('Soutenance et résultat')).toHaveCount(0);
+});
+
+test('inscription entreprise, accès en attente de validation', async ({ page }) => {
+  const email = 'inscription-test@entreprise.stageensa.example';
+  await page.goto('/connexion');
+  await page.getByRole('link', { name: 'Inscription entreprise' }).click();
+  await page.getByLabel('Raison sociale').fill('Atelier Recette Passage');
+  await page.getByLabel('Secteur').fill('Ingénierie');
+  await page.getByLabel('Ville').fill('Khouribga');
+  await page.getByLabel('Nom du responsable').fill('Responsable Recette');
+  await page.getByLabel('Adresse e-mail').fill(email);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(demoPassword());
+  await page.getByRole('button', { name: 'Créer le compte entreprise' }).click();
+  await expect(page.getByRole('heading', { name: 'Compte créé' })).toBeVisible();
+  await login(page, email);
+  await expect(page.getByRole('status').filter({ hasText: 'Entreprise en attente' })).toBeVisible();
 });

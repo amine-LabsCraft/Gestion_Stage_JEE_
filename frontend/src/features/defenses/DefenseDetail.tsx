@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ApiError, api, query } from '../../api/client';
 import type { AgreementDetail, Booking, DefenseDetail, Room } from '../../api/types';
 import { Badge, ConfirmDialog, DataState, Def, DocLink, Empty, ErrorSummary, Field, PageIntro } from '../../components/ui';
@@ -27,10 +27,11 @@ function DefenseView({ d, g, reload }: { d: DefenseDetail; g: AgreementDetail; r
   const m = d.minutes;
   const archived = s.yearArchived;
   const graded = (m?.enteredGrades ?? 0) > 0;
+  const { search } = useLocation();
   const back = coordinator ? '/coordination/soutenances' : me.role === 'ENSEIGNANT' ? '/enseignant/jurys' : '/etudiant';
   return (
     <>
-      <PageIntro title={`Soutenance · ${s.studentName}`} back={{ to: back, label: coordinator ? 'Soutenances' : me.role === 'ENSEIGNANT' ? 'Mes jurys' : 'Mon dossier' }}
+      <PageIntro title={`Soutenance · ${s.studentName}`} back={{ to: back + search, label: coordinator ? 'Soutenances' : me.role === 'ENSEIGNANT' ? 'Mes jurys' : 'Mon dossier' }}
         scope={`${s.reference} · ${s.companyName}`} text={s.subject ?? undefined} actions={<Badge kind="DEF" value={d.status} />} />
       {archived && <p className="warning">Année archivée : consultation seule.</p>}
       <div className="split">

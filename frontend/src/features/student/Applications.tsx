@@ -40,21 +40,25 @@ export function StudentApplicationsPage() {
       <PageIntro title="Mes candidatures" scope="Espace étudiant" text="État de chaque candidature, entretiens et propositions à confirmer." />
       <DataState state={state}>
         {(apps) => {
-          const accepted = apps.filter((a) => a.status === 'ACCEPTEE');
+          const accepted = apps.filter((a) => a.status === 'ACCEPTEE')
+            .sort((a, b) => (a.expiresAt ?? '').localeCompare(b.expiresAt ?? '') || a.id - b.id);
           const others = confirming ? accepted.filter((a) => a.id !== confirming.id) : [];
           return (
             <>
               {accepted.length > 0 && (
-                <article className="panel focus" style={{ marginBottom: '1.1rem' }}>
+                <article className="panel comparison">
                   <h2>{accepted.length > 1 ? `${accepted.length} propositions à confirmer` : 'Proposition à confirmer'}</h2>
-                  {accepted.map((a) => (
-                    <div key={a.id} style={{ marginTop: '.8rem' }}>
+                  <div className="comparison-grid">{accepted.map((a) => (
+                    <div key={a.id} className="proposal">
                       <p className="deadline">Échéance le {dateTime(a.expiresAt)}</p>
-                      <p><strong>{a.offerTitle}</strong> · {a.companyName} · {OFFER_TYPES[a.offerType]}</p>
+                      <h3>{a.offerTitle}</h3>
+                      <p>{a.companyName} · {OFFER_TYPES[a.offerType]}</p>
                       <p className="muted">Du {civil(a.startDate)} au {civil(a.endDate)} · {a.city}</p>
-                      <button type="button" className="action" onClick={() => setConfirming(a)}>Confirmer ce stage</button>
+                      {a.canConfirm
+                        ? <button type="button" className="action" onClick={() => setConfirming(a)}>Confirmer ce stage</button>
+                        : <p className="notice" role="note">{a.confirmBlockedReason ?? 'Confirmation indisponible.'}</p>}
                     </div>
-                  ))}
+                  ))}</div>
                 </article>
               )}
               <article className="panel">
@@ -66,7 +70,7 @@ export function StudentApplicationsPage() {
                       <tbody>
                         {apps.map((a) => (
                           <tr key={a.id}>
-                            <td><strong><Link to={`/offres/${a.offerId}`}>{a.offerTitle}</Link></strong><small>{a.companyName} · {OFFER_TYPES[a.offerType]} · envoyée le {dateOf(a.submittedAt)}</small></td>
+                            <td><strong><Link to={`/offres/${a.offerId}`} state={{ back: { to: '/etudiant/candidatures', label: 'Mes candidatures' } }}>{a.offerTitle}</Link></strong><small>{a.companyName} · {OFFER_TYPES[a.offerType]} · envoyée le {dateOf(a.submittedAt)}</small></td>
                             <td data-label="État"><Badge kind="APP" value={a.status} /></td>
                             <td data-label="Suite">
                               {a.status === 'ENTRETIEN' && a.interviewAt && <>Entretien le {dateTime(a.interviewAt)}<small>{a.interviewLocation ?? ''} {a.interviewLink && <a href={a.interviewLink} rel="noreferrer" target="_blank">Lien de visioconférence</a>}</small></>}

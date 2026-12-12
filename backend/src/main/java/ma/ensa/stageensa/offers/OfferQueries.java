@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import ma.ensa.stageensa.accounts.Scopes;
 import ma.ensa.stageensa.shared.Sql;
 import ma.ensa.stageensa.shared.error.BusinessException;
@@ -275,29 +276,86 @@ public class OfferQueries {
     }
 
     /** File de validation du coordinateur : offres en attente ciblant ses filières sans décision de sa part. */
+    public record PendingPage(List<PendingOffer> items, int page, int size, long total) {
+    }
+
+    /** Toutes les décisions restantes, toutes années confondues (contrat historique de GET /pending). */
     public List<PendingOffer> pendingForCoordinator(Actor actor) {
-        Set<Long> mine = scopes.programsOf(actor);
-        if (mine.isEmpty()) {
-            return List.of();
+        return pendingDecisions(actor, null, null, 0, Integer.MAX_VALUE).items();
+    }
+
+    /**
+     * F2.3, D02 : définition unique des décisions restantes d'un coordinateur, partagée par la file et le tableau
+     * de bord. Une offre EN_ATTENTE y figure si au moins une de ses filières, parmi celles du coordinateur (et la
+     * filière choisie), n'a pas encore de vote pour le tour courant. Filtre avant pagination, tri stable.
+     */
+    public PendingPage pendingDecisions(Actor actor, Long yearId, Long programId, int page, int size) {
+        Set<Long> selected = selectedPrograms(actor, programId);
+        int p = Math.max(page, 0);
+        int s = Math.max(1, size);
+        if (selected.isEmpty()) {
+            return new PendingPage(List.of(), p, s, 0);
         }
-        List<Object> args = new ArrayList<>(mine);
-        return jdbc.query("""
+        List<Object> args = new ArrayList<>();
+        String where = pendingWhere(selected, yearId, args);
+        long total = jdbc.queryForObject("SELECT COUNT(*) FROM offer o " + where, Long.class, args.toArray());
+        List<Object> rowArgs = new ArrayList<>(selected);
+        rowArgs.addAll(args);
+        rowArgs.add(s);
+        rowArgs.add((long) p * s);
+        List<PendingOffer> items = jdbc.query("""
                 SELECT o.id, o.title, o.type, c.name, c.validation_status, o.deadline, o.start_date, o.duration_months,
                        o.places, o.review_round,
                        (SELECT GROUP_CONCAT(p.code ORDER BY p.code SEPARATOR '|') FROM offer_program op
                           JOIN program p ON p.id = op.program_id WHERE op.offer_id = o.id) AS programs,
                        (SELECT GROUP_CONCAT(p.code ORDER BY p.code SEPARATOR '|') FROM offer_program op
                           JOIN program p ON p.id = op.program_id
-                          WHERE op.offer_id = o.id AND op.program_id IN (""" + Sql.placeholders(mine) + """
+                          WHERE op.offer_id = o.id AND op.program_id IN (""" + Sql.placeholders(selected) + """
                             ) AND NOT EXISTS (SELECT 1 FROM offer_review r WHERE r.offer_id = o.id
                             AND r.program_id = op.program_id AND r.review_round = o.review_round)) AS mine
-                FROM offer o JOIN company c ON c.id = o.company_id
-                WHERE o.status = 'EN_ATTENTE' HAVING mine IS NOT NULL ORDER BY o.submitted_at, o.id""",
+                FROM offer o JOIN company c ON c.id = o.company_id """ + where + """
+                 ORDER BY o.submitted_at, o.id LIMIT ? OFFSET ?""",
                 (rs, i) -> new PendingOffer(rs.getLong("id"), rs.getString("title"), rs.getString("type"),
                         rs.getString("name"), rs.getString("validation_status"), Sql.date(rs, "deadline"),
                         Sql.date(rs, "start_date"), rs.getInt("duration_months"), rs.getInt("places"),
                         split(rs.getString("programs")), split(rs.getString("mine")), rs.getInt("review_round")),
-                args.toArray());
+                rowArgs.toArray());
+        return new PendingPage(items, p, s, total);
+    }
+
+    /** Même définition que {@link #pendingDecisions}, pour le compteur du tableau de bord (F7.3). */
+    public long countPendingDecisions(Actor actor, Long yearId, Long programId) {
+        Set<Long> selected = selectedPrograms(actor, programId);
+        if (selected.isEmpty()) {
+            return 0;
+        }
+        List<Object> args = new ArrayList<>();
+        String where = pendingWhere(selected, yearId, args);
+        Long n = jdbc.queryForObject("SELECT COUNT(*) FROM offer o " + where, Long.class, args.toArray());
+        return n == null ? 0 : n;
+    }
+
+    /** RG6 : filières du coordinateur, restreintes à la filière demandée (vide si hors périmètre). */
+    private Set<Long> selectedPrograms(Actor actor, Long programId) {
+        Set<Long> mine = new TreeSet<>(scopes.programsOf(actor));
+        if (programId != null) {
+            mine.retainAll(Set.of(programId));
+        }
+        return mine;
+    }
+
+    private static String pendingWhere(Set<Long> selected, Long yearId, List<Object> args) {
+        StringBuilder where = new StringBuilder(" WHERE o.status = 'EN_ATTENTE'");
+        if (yearId != null) {
+            where.append(" AND o.year_id = ?");
+            args.add(yearId);
+        }
+        where.append(" AND EXISTS (SELECT 1 FROM offer_program op WHERE op.offer_id = o.id AND op.program_id IN (")
+                .append(Sql.placeholders(selected))
+                .append(") AND NOT EXISTS (SELECT 1 FROM offer_review r WHERE r.offer_id = o.id")
+                .append(" AND r.program_id = op.program_id AND r.review_round = o.review_round))");
+        args.addAll(selected);
+        return where.toString();
     }
 
     public record CoordinatorOfferRow(long id, String title, String type, String status, String companyName,

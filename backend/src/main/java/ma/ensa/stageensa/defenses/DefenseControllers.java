@@ -57,8 +57,9 @@ public class DefenseControllers {
 
     @GetMapping("/defenses")
     public List<DefenseQueries.DefenseRow> list(@AuthenticationPrincipal AccountPrincipal p,
-                                                @RequestParam(required = false) Long yearId) {
-        return queries.list(p.toActor(), yearId);
+                                                @RequestParam(required = false) Long yearId,
+                                                @RequestParam(required = false) Long programId) {
+        return queries.list(p.toActor(), yearId, programId);
     }
 
     @PostMapping("/defenses")

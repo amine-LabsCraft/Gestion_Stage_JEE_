@@ -1,5 +1,7 @@
 # Démarrer StageENSA dans Claude Code Desktop
 
+> Document de travail : consignes données aux assistants de code pendant le projet. Il ne fait pas partie des livrables. Pour lancer l’application, voir [RUNBOOK.md](RUNBOOK.md) ; pour l’ensemble de la documentation, voir [README.md](README.md).
+
 Dans l’onglet **Code**, crée une session **Local** et sélectionne le dossier `projet_jee`, celui qui contient le PDF et `CLAUDE.md`. Ouvre [les maquettes HTML](ui/maquettes.html) pour voir l’interface proposée. Les instructions permanentes du projet se trouvent à la racine. Les commandes de travail sont déclarées dans `.claude/skills/` et l’agent de revue est dans `.claude/agents/`. Voir la [prise en main Desktop](https://code.claude.com/docs/en/desktop) et le [chargement des skills](https://code.claude.com/docs/en/skills).
 
 La cible est **MySQL 8.4 LTS**. Avant de commencer P02, lire les [preuves du préflight MySQL](validation/README.md). Les commandes de vérification créent une instance de test jetable, soit en Docker, soit avec les binaires Windows installés.

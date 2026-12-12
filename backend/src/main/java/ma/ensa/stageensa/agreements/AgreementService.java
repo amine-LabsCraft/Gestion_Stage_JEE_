@@ -3,6 +3,7 @@ package ma.ensa.stageensa.agreements;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -243,6 +244,9 @@ public class AgreementService {
         AgreementAmendment a = amendments.findById(amendmentId)
                 .filter(x -> x.getAgreementId() == agreementId)
                 .orElseThrow(() -> BusinessException.notFound("Avenant"));
+        if (approve && a.getNewEndDate() != null && !a.getNewEndDate().equals(g.getEndDate())) {
+            requireEndDateStillValid(g, a.getNewEndDate());
+        }
         a.decide(approve, reason, actor.id(), time.now());
         if (approve) {
             g.applyAmendment(a.getNewEndDate(), a.getNewSubject(), a.getNewMissions(), a.getNewTutorId(),
@@ -253,6 +257,34 @@ public class AgreementService {
         notifyParties(g, "amendment:" + amendmentId + ":decided", approve ? "Avenant approuvé" : "Avenant refusé",
                 "L'avenant n° " + a.getVersionNo() + " de " + g.getReference() + " est "
                         + (approve ? "approuvé." : "refusé. Motif : " + reason));
+    }
+
+    /**
+     * D08 : RG36 et RG38 revérifiés à l'approbation, même si la demande était valide quand elle a été faite.
+     * La soutenance est verrouillée après la convention, dans l'ordre commun aux soutenances ; un refus
+     * annule la transaction et laisse l'avenant en attente.
+     */
+    private void requireEndDateStillValid(Agreement g, LocalDate newEnd) {
+        Map<String, Object> defense = jdbc.query("SELECT status, starts_at FROM defense WHERE agreement_id = ? FOR UPDATE",
+                rs -> rs.next() ? Map.of("status", rs.getString(1),
+                        "start", rs.getTimestamp(2) == null ? "" : rs.getTimestamp(2).toInstant()) : null, g.getId());
+        if (defense != null && "PV_VALIDE".equals(defense.get("status"))) {
+            throw BusinessException.conflict("MINUTES_LOCKED",
+                    "Le procès-verbal de la soutenance est validé : la période du stage ne peut plus changer (RG43).");
+        }
+        if (defense != null && defense.get("start") instanceof Instant start && !time.dateOf(start).isAfter(newEnd)) {
+            throw BusinessException.conflict("DEFENSE_BEFORE_END",
+                    "La soutenance est planifiée le " + FR.format(time.dateOf(start)) + ", avant ou le jour de la nouvelle fin ("
+                            + FR.format(newEnd) + ", RG38). Replanifiez d'abord la soutenance après le " + FR.format(newEnd)
+                            + ", puis approuvez l'avenant.");
+        }
+        Timestamp evaluated = jdbc.query("SELECT submitted_at FROM tutor_evaluation WHERE agreement_id = ?",
+                rs -> rs.next() ? rs.getTimestamp(1) : null, g.getId());
+        if (evaluated != null && !time.dateOf(evaluated.toInstant()).isAfter(newEnd)) {
+            throw BusinessException.conflict("EVALUATION_BEFORE_END",
+                    "L'évaluation du tuteur a été saisie le " + FR.format(time.dateOf(evaluated.toInstant()))
+                            + ", avant la nouvelle fin (" + FR.format(newEnd) + ", RG36) : l'avenant ne peut pas être approuvé.");
+        }
     }
 
     /** RG28 : alerte au coordinateur pour une convention non signée à J−N du début (tâche planifiée, idempotente). */
@@ -272,6 +304,15 @@ public class AgreementService {
                 continue;
             }
             long id = ((Number) r.get("id")).longValue();
+            // Revérification sous verrou partagé : une signature, une annulation ou un archivage survenu pendant la
+            // tâche supprime l'alerte (RG28, RG48).
+            Map<String, Object> fresh = jdbc.queryForMap("""
+                    SELECT g.status, y.status AS year_status FROM agreement g JOIN academic_year y ON y.id = g.year_id
+                    WHERE g.id = ? FOR SHARE""", id);
+            if (!"ACTIVE".equals(fresh.get("year_status"))
+                    || !List.of("BROUILLON", "A_VALIDER", "VALIDEE", "REFUSEE").contains((String) fresh.get("status"))) {
+                continue;
+            }
             Agreement g = agreements.findById(id).orElseThrow();
             for (Long coordinator : notifications.coordinatorsOf(((Number) r.get("program_id")).longValue())) {
                 if (notifications.notify(coordinator, "agreement:" + id + ":signature-alert", "Convention non signée",

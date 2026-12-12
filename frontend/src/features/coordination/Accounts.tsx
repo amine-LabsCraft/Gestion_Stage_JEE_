@@ -31,11 +31,11 @@ export function AccountsPage() {
 
   return (
     <>
-      <PageIntro title="Comptes" scope="Espace coordinateur" text="Étudiants de vos filières, entreprises et enseignants." />
+      <PageIntro title="Comptes" text="Étudiants de vos filières, entreprises et enseignants." />
       <div className="split">
         <div className="stack">
           <form role="search" aria-label="Filtrer les comptes" onSubmit={(e) => { e.preventDefault(); set('q', String(new FormData(e.currentTarget).get('q') ?? '').trim()); }}>
-            <div className="filter" style={{ gridTemplateColumns: '1.5fr 1fr 1fr' }}>
+            <div className="list-filters">
               <label className="field">Recherche<input key={params.get('q')} type="search" name="q" defaultValue={params.get('q') ?? ''} placeholder="Nom, e-mail, numéro" /></label>
               <label className="field">Rôle<select value={params.get('role') ?? ''} onChange={(e) => set('role', e.target.value)}>
                 <option value="">Tous</option>{['ETUDIANT', 'ENTREPRISE', 'ENSEIGNANT'].map((r) => <option key={r} value={r}>{ROLES[r]}</option>)}</select></label>
@@ -91,7 +91,13 @@ export function AccountsPage() {
       </ConfirmDialog>
       <ConfirmDialog open={target?.action === 'delete'} title="Supprimer le compte" confirmLabel="Supprimer définitivement" danger pending={submit.pending} error={submit.error} onClose={close}
         onConfirm={() => target && void submit.run(() => api.del(`/coordination/accounts/${target.row.id}`), () => { close(); announce('Compte supprimé.'); state.reload(); })}>
-        <p>Suppression possible uniquement si le compte n’a ni candidature, ni convention, ni décision (RG5). Sinon, désactivez-le. Cette action est irréversible.</p>
+        <p>Suppression possible uniquement si le compte n’a ni candidature, ni convention, ni décision (RG5), ni inscription dans une année archivée (RG48). Sinon, désactivez-le. Cette action est irréversible.</p>
+        {target && (submit.error?.code === 'ACCOUNT_IN_USE' || submit.error?.code === 'ACCOUNT_ARCHIVED') && (
+          <button type="button" className="action secondary small" style={{ marginTop: '.6rem' }}
+            onClick={() => { const row = target.row; submit.clear(); setTarget({ row, action: 'deactivate' }); }}>
+            Désactiver ce compte à la place
+          </button>
+        )}
       </ConfirmDialog>
     </>
   );

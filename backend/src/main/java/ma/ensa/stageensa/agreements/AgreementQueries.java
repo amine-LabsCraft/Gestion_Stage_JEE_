@@ -6,6 +6,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import ma.ensa.stageensa.defenses.DefenseService;
+import ma.ensa.stageensa.defenses.GradeCalculator;
 import ma.ensa.stageensa.accounts.Scopes;
 import ma.ensa.stageensa.shared.Sql;
 import ma.ensa.stageensa.shared.error.BusinessException;
@@ -21,7 +23,10 @@ public class AgreementQueries {
     private final Scopes scopes;
     private final AgreementAccess access;
 
-    public AgreementQueries(JdbcTemplate jdbc, Scopes scopes, AgreementAccess access) {
+    private final DefenseService defenses;
+
+    public AgreementQueries(JdbcTemplate jdbc, Scopes scopes, AgreementAccess access, DefenseService defenses) {
+        this.defenses = defenses;
         this.jdbc = jdbc;
         this.scopes = scopes;
         this.access = access;
@@ -66,6 +71,14 @@ public class AgreementQueries {
 
     /** Liste filtrée par périmètre : titulaire, entreprise (responsable ou tuteur), encadrant, filières du coordinateur. */
     public List<AgreementRow> list(Actor actor, Long yearId, String status) {
+        return list(actor, yearId, null, status, null);
+    }
+
+    /**
+     * Liste complète des dossiers autorisés, filtrée côté serveur (année, filière, état, recherche) avant tout tri ;
+     * ordre stable départagé par identifiant. Une filière hors périmètre ne renvoie rien (RG6).
+     */
+    public List<AgreementRow> list(Actor actor, Long yearId, Long programId, String status, String q) {
         StringBuilder where = new StringBuilder(" WHERE 1 = 1");
         List<Object> args = new ArrayList<>();
         switch (actor.role()) {
@@ -88,13 +101,20 @@ public class AgreementQueries {
                 args.add(actor.id());
             }
             case COORDINATEUR -> {
-                Set<Long> programs = scopes.coordinatorPrograms(actor.id());
+                Set<Long> programs = new java.util.TreeSet<>(scopes.coordinatorPrograms(actor.id()));
+                if (programId != null) {
+                    programs.retainAll(Set.of(programId));
+                }
                 if (programs.isEmpty()) {
                     return List.of();
                 }
                 where.append(" AND g.program_id IN (").append(Sql.placeholders(programs)).append(")");
                 args.addAll(programs);
             }
+        }
+        if (programId != null && actor.role() != ma.ensa.stageensa.shared.security.Role.COORDINATEUR) {
+            where.append(" AND g.program_id = ?");
+            args.add(programId);
         }
         if (yearId != null) {
             where.append(" AND g.year_id = ?");
@@ -104,7 +124,12 @@ public class AgreementQueries {
             where.append(" AND g.status = ?");
             args.add(status);
         }
-        return jdbc.query(SELECT + where + " ORDER BY g.start_date DESC, g.id DESC LIMIT 500", (rs, i) -> row(rs),
+        if (q != null && !q.isBlank()) {
+            String like = "%" + q.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+            where.append(" AND (sa.full_name LIKE ? OR c.name LIKE ? OR CONVERT(g.reference USING utf8mb4) LIKE ? OR CONVERT(s.student_number USING utf8mb4) LIKE ?)");
+            args.addAll(List.of(like, like, like, like));
+        }
+        return jdbc.query(SELECT + where + " ORDER BY g.start_date DESC, g.id DESC", (rs, i) -> row(rs),
                 args.toArray());
     }
 
@@ -133,7 +158,12 @@ public class AgreementQueries {
                                   int submissionRound, String refusalReason, String cancelReason,
                                   Long generatedDocumentId, Long signedDocumentId, Set<AgreementAccess.Relation> relations,
                                   List<Report> reports, List<Amendment> amendments, Evaluation evaluation,
-                                  List<Criterion> grid, List<SupervisionHistory> supervisions) {
+                                  List<Criterion> grid, List<SupervisionHistory> supervisions,
+                                  TutorResult tutorResult) {
+    }
+
+    /** D04, RG37, RG41, RG42 : résultat d'un stage hors PFE, déterminé par la seule évaluation du tuteur. */
+    public record TutorResult(BigDecimal finalGrade, String mention, boolean admitted) {
     }
 
     public AgreementDetail detail(Actor actor, long id) {
@@ -184,7 +214,20 @@ public class AgreementQueries {
                 (BigDecimal) extra.get("monthly_stipend"), ((Number) extra.get("submission_round")).intValue(),
                 (String) extra.get("refusal_reason"), (String) extra.get("cancel_reason"),
                 toLong(extra.get("generated_document_id")), toLong(extra.get("signed_document_id")), rel, reports,
-                amendments, evaluation, grid, supervisions);
+                amendments, evaluation, grid, supervisions, tutorResult(summary, evaluation != null));
+    }
+
+    private TutorResult tutorResult(AgreementRow summary, boolean evaluated) {
+        if (!evaluated || "PFE".equals(summary.offerType())) {
+            return null;
+        }
+        BigDecimal tutor = defenses.tutorExact(summary.id());
+        if (tutor == null) {
+            return null;
+        }
+        long yearId = jdbc.queryForObject("SELECT year_id FROM agreement WHERE id = ?", Long.class, summary.id());
+        var r = GradeCalculator.tutorOnly(tutor, defenses.thresholds(yearId));
+        return new TutorResult(r.finalRounded(), r.mention().name(), r.admitted());
     }
 
     private static Long toLong(Object o) {

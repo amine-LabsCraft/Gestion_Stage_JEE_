@@ -4,6 +4,9 @@ Préparer une base fictive en mode démo, avec au moins 30 étudiants, 10 entrep
 
 ## Préparer la base de démonstration
 
+**Méthode recommandée.** Depuis la racine, `.\docs\start-stageensa.ps1 -Seed` démarre MySQL et Mailpit, recrée la base `stageensa_demo` avec le jeu fictif, puis lance l’API et l’interface. Il ouvre ensuite http://127.0.0.1:5173. Le lancement manuel équivalent et le dépannage sont décrits dans le [RUNBOOK](RUNBOOK.md).
+
+
 Le seed (`backend/src/main/java/ma/ensa/stageensa/demo/DemoSeeder.java`, profil `demo`) recrée entièrement la base `stageensa_demo` puis rejoue un historique fictif **au travers des services métier** : chaque transition passe par les mêmes règles, notifications et journaux que l’application. Il refuse de s’exécuter sur une base dont le nom ne se termine pas par `_demo`. Il est relançable : chaque lancement repart d’une base vide.
 
 - Les dates sont relatives au jour du seed. Pendant le seed, une **horloge de démonstration** (`DemoClock`) est fixée sur les instants simulés de l’historique, jamais au-delà de l’heure réelle ; elle revient ensuite à l’heure système. Aucune date système n’est modifiée. Les tâches planifiées sont suspendues pendant le seed.
@@ -62,6 +65,18 @@ Le mot de passe commun des comptes fictifs est lu dans `STAGEENSA_DEMO_PASSWORD`
 | 6 · Piloter et tracer | Coordination : Pilotage avec l’année 2026-2027 (dossiers à traiter en tête, boutons « Examiner ») puis 2025-2026 (archivée), filtre filière, trois exports CSV, Historique. | 12 offres publiées et le même total dans les répartitions par secteur et par ville, taux de placement sur inscrits et conventions signées, charge des encadrants, exports, année archivée en lecture seule (modification refusée `YEAR_ARCHIVED`). |
 
 Mailpit (`http://127.0.0.1:8025`) montre les courriels des actions de la démonstration.
+
+## Recette constatée le 2026-12-12 (finalisation)
+
+- Le jar réel a été lancé en profil `demo` sur une base jetable. Seed en 18,1 s, puis volumes mesurés en SQL : 42 étudiants, 12 entreprises dont 10 validées, 28 offres et 71 candidatures.
+- Playwright a réussi 30 tests : 21 de parcours, 8 d’écriture et 1 de captures (15 images). Un redémarrage sans seed conserve toutes les données.
+- Une convention et un PV ont été téléchargés et ouverts. Mailpit a reçu les messages, tous adressés à des domaines fictifs. Le détail figure dans [validation/RECETTE-2026-12-12.md](validation/RECETTE-2026-12-12.md).
+- La campagne qui intègre l’assistant Passage est décrite dans [validation/VERIFICATION-PASSAGE.md](validation/VERIFICATION-PASSAGE.md).
+- Le script [start-stageensa.ps1](start-stageensa.ps1) a été testé de bout en bout sur une base jetable : seed et démarrage en 33 s, interface et API à 200, puis arrêt propre.
+
+## Moment facultatif · Assistant Passage
+
+L’assistant ne relève d’aucune exigence F ou RG. Si ses prérequis sont prêts (voir [backend/rag/README.md](../backend/rag/README.md)), le bouton de l’assistant, après connexion, permet d’interroger l’énoncé et les guides avec citation des sources. Il donne aussi les compteurs du compte connecté, dans le respect de ses droits. Sans ces prérequis, il répond qu’il est indisponible ; le reste de la démonstration n’en dépend pas.
 
 ## Recette constatée le 2026-12-10 (après corrections)
 
