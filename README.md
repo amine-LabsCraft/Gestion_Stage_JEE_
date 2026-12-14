@@ -15,7 +15,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
   <img alt="MySQL 8.4" src="https://img.shields.io/badge/MySQL-8.4%20LTS-4479A1">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-72%20JUnit%20%C2%B7%2018%20Vitest%20%C2%B7%2030%20Playwright%20%2B%204%20RAG-success">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-73%20JUnit%20%C2%B7%2018%20Vitest%20%C2%B7%2030%20Playwright%20%2B%204%20RAG-success">
 </p>
 
 ---
