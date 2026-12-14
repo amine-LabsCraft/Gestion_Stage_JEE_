@@ -1,0 +1,127 @@
+% Fichier généré par outils/generer_tables.py depuis docs/TRACABILITE.md : ne pas modifier.
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+\caption{Module 1 -- Comptes, profils et sécurité}\label{tab:module1}\\
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endhead
+F1.1 & Inscription d’un étudiant (numéro d’étudiant, filière, année) avec validation des champs. & \statut{ok}{Conforme} \\
+F1.2 & Inscription d’une entreprise (raison sociale, secteur, ville, responsable) ; le compte reste en attente de validation. & \statut{ok}{Conforme} \\
+F1.3 & Création des comptes enseignants par le coordinateur. & \statut{ok}{Conforme} \\
+F1.4 & Authentification (jeton JWT ou session) et contrôle d’accès selon les quatre rôles. & \statut{ok}{Conforme} \\
+F1.5 & Gestion du profil ; pour un étudiant : dépôt du CV (PDF), compétences, liens professionnels. & \statut{attente}{À clarifier} \\
+F1.6 & Validation ou refus des comptes entreprises par le coordinateur. & \statut{ok}{Conforme} \\
+F1.7 & Activation et désactivation d’un compte. & \statut{ok}{Conforme} \\
+\bottomrule
+\end{xltabular}
+
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+\caption{Module 2 -- Gestion des offres}\label{tab:module2}\\
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endhead
+F2.1 & Création d’une offre par l’entreprise : titre, description, type, durée, dates, lieu, compétences, nombre de places, date limite, filières concernées. & \statut{ok}{Conforme} \\
+F2.2 & Enregistrement en brouillon, modification, puis soumission pour validation. & \statut{ok}{Conforme} \\
+F2.3 & Validation ou refus (avec motif) de l’offre par le coordinateur. & \statut{ok}{Conforme} \\
+F2.4 & Catalogue des offres publiées pour les étudiants, avec recherche, filtres (type, ville, entreprise, compétence) et pagination. & \statut{ok}{Conforme} \\
+\bottomrule
+\end{xltabular}
+
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+\caption{Module 3 -- Candidatures et entretiens}\label{tab:module3}\\
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endhead
+F3.1 & Candidature à une offre : CV, lettre de motivation, message. & \statut{ok}{Conforme} \\
+F3.2 & Suivi par l’étudiant de toutes ses candidatures et de leur statut. & \statut{ok}{Conforme} \\
+F3.3 & Traitement des candidatures par l’entreprise : mise en examen, entretien, acceptation ou refus motivé. & \statut{ok}{Conforme} \\
+F3.4 & Planification d’un entretien (date, lieu ou lien visio) avec notification de l’étudiant. & \statut{ok}{Conforme} \\
+F3.5 & Retrait d’une candidature par l’étudiant. & \statut{ok}{Conforme} \\
+F3.6 & Confirmation par l’étudiant d’une offre parmi plusieurs candidatures acceptées ; annulation automatique des autres. & \statut{ok}{Conforme} \\
+\bottomrule
+\end{xltabular}
+
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+\caption{Module 4 -- Conventions de stage}\label{tab:module4}\\
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endhead
+F4.1 & Création automatique d’une convention à partir d’une candidature confirmée. & \statut{ok}{Conforme} \\
+F4.2 & Complément de la convention par l’entreprise : tuteur, sujet, missions, gratification éventuelle. & \statut{ok}{Conforme} \\
+F4.3 & Validation ou refus de la convention par le coordinateur. & \statut{ok}{Conforme} \\
+F4.4 & Génération du PDF de la convention avec un numéro unique. & \statut{ok}{Conforme} \\
+F4.5 & Suivi du statut de la convention et dépôt de la version signée. & \statut{ok}{Conforme} \\
+\bottomrule
+\end{xltabular}
+
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+\caption{Module 5 -- Encadrement et suivi du stage}\label{tab:module5}\\
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endhead
+F5.1 & Affectation d’un encadrant pédagogique par le coordinateur, en tenant compte de la charge de chaque enseignant. & \statut{ok}{Conforme} \\
+F5.2 & Dépôt de rapports d’avancement périodiques par l’étudiant. & \statut{ok}{Conforme} \\
+F5.3 & Commentaires de l’encadrant et du tuteur sur chaque rapport. & \statut{ok}{Conforme} \\
+F5.4 & Évaluation de l’étudiant par le tuteur en fin de stage, selon une grille de critères. & \statut{ok}{Conforme} \\
+\bottomrule
+\end{xltabular}
+
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+\caption{Module 6 -- Soutenances et notes}\label{tab:module6}\\
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endhead
+F6.1 & Dépôt du rapport final (PDF) par l’étudiant. & \statut{ok}{Conforme} \\
+F6.2 & Constitution du jury par le coordinateur. & \statut{ok}{Conforme} \\
+F6.3 & Planification d’une soutenance (date, heure, salle, jury) avec détection des conflits de salle et de disponibilité. & \statut{ok}{Conforme} \\
+F6.4 & Notification de l’étudiant et des membres du jury. & \statut{ok}{Conforme} \\
+F6.5 & Saisie des notes par chaque membre du jury et calcul automatique de la note finale et de la mention. & \statut{ok}{Conforme} \\
+\bottomrule
+\end{xltabular}
+
+\begin{xltabular}{\linewidth}{@{}l X l@{}}
+\caption{Module 7 -- Notifications et tableaux de bord}\label{tab:module7}\\
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Fonctionnalité} & \textbf{Statut} \\
+\midrule
+\endhead
+F7.1 & Notifications dans l’application et par e-mail lors des événements importants. & \statut{ok}{Conforme} \\
+F7.2 & Afficher les candidatures en cours, l’état de la convention et les prochaines échéances de l’étudiant. & \statut{ok}{Conforme} \\
+F7.3 & Tableau du coordinateur avec nombre d’offres, taux de placement par filière, répartition par secteur et par ville, conventions en attente, charge des encadrants et graphiques. & \statut{ok}{Conforme} \\
+F7.4 & Exportation de listes au format CSV ou Excel (étudiants sans stage, conventions, soutenances). & \statut{ok}{Conforme} \\
+F7.5 & Journal des actions importantes consultable par le coordinateur. & \statut{ok}{Conforme} \\
+\bottomrule
+\end{xltabular}

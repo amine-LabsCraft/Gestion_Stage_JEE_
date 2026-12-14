@@ -1,0 +1,72 @@
+% ---------------------------------------------------------------------
+% Page de garde
+% ---------------------------------------------------------------------
+\begin{titlepage}
+\newgeometry{top=1.6cm,bottom=1.6cm,left=2cm,right=2cm}
+\thispagestyle{empty}
+% Bandeau décoratif aux couleurs des deux établissements
+\AddToShipoutPictureBG*{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ensableu] (current page.north west) rectangle ([yshift=-0.45cm]current page.north east);
+    \fill[ensarouge] ([yshift=-0.45cm]current page.north west) rectangle ([yshift=-0.6cm]current page.north east);
+    \fill[ensableu] (current page.south west) rectangle ([yshift=0.45cm]current page.south east);
+    \fill[usmsorange] ([yshift=0.45cm]current page.south west) rectangle ([yshift=0.6cm]current page.south east);
+  \end{tikzpicture}}
+
+\begin{minipage}[c]{0.22\textwidth}
+  \centering\includegraphics[height=3.1cm]{logos/universite.jpeg}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\textwidth}
+  \centering\sffamily
+  {\large\bfseries\color{ensableu}Université Sultan Moulay Slimane}\\[4pt]
+  {\normalsize\color{gristexte}École Nationale des Sciences Appliquées\\ de Khouribga}\\[6pt]
+  {\small\color{gristexte}Département Mathématiques et Informatique}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.24\textwidth}
+  \centering\includegraphics[width=\linewidth]{logos/ensa.jpeg}
+\end{minipage}
+
+\vspace{0.6cm}
+{\color{ensableu}\rule{\linewidth}{1.2pt}}\\[-0.75\baselineskip]
+{\color{ensarouge}\rule{\linewidth}{0.5pt}}
+
+\vspace{1.0cm}
+\begin{center}
+  {\sffamily\Large\scshape\color{gristexte}Rapport de projet}\\[6pt]
+  {\sffamily\large\color{gristexte}Module : Java Enterprise Edition (JEE)}\\[4pt]
+  {\sffamily\normalsize\color{gristexte}Filière IID -- 4\textsuperscript{e} année}
+
+  \vspace{1.0cm}
+  \begin{tcolorbox}[enhanced, width=0.92\linewidth, colback=white, colframe=ensableu,
+      boxrule=1.2pt, arc=3pt, left=12pt, right=12pt, top=14pt, bottom=14pt,
+      borderline west={4pt}{0pt}{ensarouge}]
+    \centering
+    {\sffamily\fontsize{38}{44}\selectfont\bfseries\color{ensableu}StageENSA}\\[10pt]
+    {\sffamily\Large\color{gristexte}Plateforme web de gestion des stages\\[2pt]
+     et des projets de fin d'études (PFE)}
+  \end{tcolorbox}
+
+  \vspace{0.5cm}
+  {\sffamily\small\color{gristexte}Spring Boot 3 \textbullet{} React 19 \textbullet{} MySQL 8.4 \textbullet{} UML}
+\end{center}
+
+\vfill
+\begin{minipage}[t]{0.47\textwidth}
+  {\sffamily\small\color{ensarouge}\bfseries RÉALISÉ PAR}\\[4pt]
+  {\Large\Auteur}\\[2pt]
+  {\small\color{gristexte}Élève ingénieur, filière IID}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}\raggedleft
+  {\sffamily\small\color{ensarouge}\bfseries ENCADRÉ PAR}\\[4pt]
+  {\Large\Encadrant}\\[2pt]
+  {\small\color{gristexte}ENSA Khouribga}
+\end{minipage}
+
+\vspace{1.2cm}
+\begin{center}
+  {\color{ensableu}\rule{0.35\linewidth}{0.6pt}}\\[6pt]
+  {\sffamily\small\color{gristexte}Remise des livrables : 4 janvier 2027 \quad\textbullet\quad Soutenance : 7 janvier 2027}\\[8pt]
+  {\sffamily\large\bfseries\color{ensableu}Année universitaire 2026 -- 2027}
+\end{center}
+\restoregeometry
+\end{titlepage}

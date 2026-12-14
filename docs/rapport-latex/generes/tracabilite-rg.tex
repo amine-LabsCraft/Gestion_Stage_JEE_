@@ -1,0 +1,74 @@
+% Fichier généré par outils/generer_tables.py depuis docs/TRACABILITE.md : ne pas modifier.
+\begin{xltabular}{\linewidth}{@{}l X >{\raggedright\arraybackslash}p{4.1cm} l@{}}
+\caption{Traçabilité des 48 règles de gestion}\label{tab:trace-rg}\\
+\toprule
+\textbf{Réf.} & \textbf{Règle de gestion (énoncé)} & \textbf{Tests} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Règle de gestion (énoncé)} & \textbf{Tests} & \textbf{Statut} \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textcolor{ensableu}{\textbf{RG1--RG6 · Comptes et sécurité}}} \\[2pt]
+RG1 & Une adresse e-mail correspond à un seul compte. Le mot de passe est stocké haché (BCrypt), jamais en clair. & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG2 & Chaque compte possède un seul rôle : ETUDIANT, ENTREPRISE, ENSEIGNANT ou COORDINATEUR. & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG3 & Un compte entreprise peut se connecter dès son inscription, mais ne peut publier aucune offre tant qu’il n’a pas été validé par le coordinateur. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG4 & Un étudiant est rattaché à une filière et à une année d’étude. Son numéro d’étudiant est unique. & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG5 & Un compte désactivé ne peut plus se connecter. Les comptes liés à des candidatures ou conventions sont conservés et peuvent être désactivés. & ApiSecurityIT, CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG6 & Accès limité aux données propres de l’étudiant, de l’entreprise, des encadrements et de la filière du coordinateur. & ApiSecurityIT, ParcoursPfeIT, ListFiltersIT, DossierCoherenceIT & \statut{ok}{Conforme} \\
+\midrule
+\multicolumn{4}{@{}l}{\textcolor{ensableu}{\textbf{RG7--RG14 · Offres}}} \\[2pt]
+RG7 & Une offre est publiée par une seule entreprise et peut s’adresser à une ou plusieurs filières. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG8 & Durée conforme au type et aux fourchettes initiales : initiation 1–2 mois, été 2–3 mois, PFE 4–6 mois. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG9 & Cycle BROUILLON $\rightarrow$ EN\_ATTENTE $\rightarrow$ PUBLIEE $\rightarrow$ CLOTUREE, refus motivé et retour au brouillon possible. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG10 & La date limite de candidature doit être postérieure à la date du jour et antérieure à la date de début du stage. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG11 & Une offre n’est visible des étudiants que si elle est PUBLIEE et que sa date limite n’est pas dépassée. & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG12 & Une offre PUBLIEE ne peut plus être modifiée dans ses éléments essentiels (type, durée, dates). Seules la description complémentaire et la date limite peuvent évoluer. & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG13 & Une offre est clôturée automatiquement lorsque la date limite est dépassée ou lorsque le nombre de candidatures confirmées atteint le nombre de places. & BusinessRulesIT, ParcoursPfeIT & \statut{ok}{Conforme} \\
+RG14 & Une offre ayant reçu au moins une candidature ne peut pas être supprimée : elle est clôturée. & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+\midrule
+\multicolumn{4}{@{}l}{\textcolor{ensableu}{\textbf{RG15--RG24 · Candidatures}}} \\[2pt]
+RG15 & Un étudiant ne peut postuler qu’une seule fois à une même offre. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG16 & Un étudiant ne peut postuler qu’à une offre destinée à sa filière. Les offres de type PFE sont réservées aux étudiants de dernière année. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG17 & Plafond initial de cinq candidatures actives en état SOUMISE, EN\_EXAMEN ou ENTRETIEN. & BusinessRulesIT, DossierPilotageIT & \statut{ok}{Conforme} \\
+RG18 & Cycle SOUMISE $\rightarrow$ EN\_EXAMEN $\rightarrow$ ENTRETIEN $\rightarrow$ ACCEPTEE ou REFUSEE. Retrait possible avant acceptation. Autres transitions interdites sous réserve de RG22. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG19 & Le refus d’une candidature exige un motif, visible de l’étudiant. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG20 & L’entreprise ne peut pas accepter plus de candidatures que le nombre de places de l’offre. & ConcurrencyIT & \statut{ok}{Conforme} \\
+RG21 & L’entretien est futur. L’étudiant est notifié lors de la planification. & Playwright & \statut{ok}{Conforme} \\
+RG22 & Choisir une acceptation avant le délai initial de sept jours, annuler les autres et libérer les places. Les acceptations échues expirent. & BusinessRulesIT, ConcurrencyIT, DiagnosticRegressionIT & \statut{ok}{Conforme} \\
+RG23 & Un étudiant ne peut confirmer qu’un seul stage par type de stage et par année universitaire. & ConcurrencyIT & \statut{ok}{Conforme} \\
+RG24 & Une seule convention est créée à la confirmation et une convention se rattache à une seule candidature confirmée. & ConcurrencyIT & \statut{ok}{Conforme} \\
+\midrule
+\multicolumn{4}{@{}l}{\textcolor{ensableu}{\textbf{RG25--RG32 · Conventions et encadrement}}} \\[2pt]
+RG25 & La convention indique étudiant, entreprise, tuteur, période, sujet et missions. Une gratification implique un montant mensuel strictement positif. & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG26 & Une convention suit le cycle : BROUILLON $\rightarrow$ A\_VALIDER $\rightarrow$ VALIDEE $\rightarrow$ SIGNEE. Elle peut aussi passer à REFUSEE (par le coordinateur, avec motif) ou ANNULEE. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG27 & Une convention doit être VALIDEE avant la date de début du stage. Un stage ne peut pas commencer sans convention SIGNEE. & BusinessRulesIT, ParcoursPfeIT & \statut{ok}{Conforme} \\
+RG28 & Sept jours avant la date de début, une convention non signée déclenche une alerte au coordinateur. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG29 & Une convention SIGNEE n’est plus modifiable : toute modification passe par un avenant. & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG30 & Le PDF de la convention est généré à partir de la version validée. Il porte un numéro unique de la forme CONV-ANNEE-NNNN. & ConcurrencyIT, CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG31 & Un stage dont la convention est SIGNEE a exactement un encadrant pédagogique (enseignant) et un tuteur en entreprise. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG32 & Un enseignant ne peut pas encadrer plus de 8 étudiants par année universitaire. & BusinessRulesIT & \statut{ok}{Conforme} \\
+\midrule
+\multicolumn{4}{@{}l}{\textcolor{ensableu}{\textbf{RG33--RG38 · Suivi et évaluation}}} \\[2pt]
+RG33 & L’étudiant doit déposer un rapport d’avancement au moins tous les 15 jours pendant la durée du stage. En cas de retard, l’étudiant et l’encadrant sont alertés. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG34 & Un rapport d’avancement ne peut être déposé qu’entre la date de début du stage et 15 jours après sa date de fin. & ParcoursPfeIT, YearArchiveIT & \statut{ok}{Conforme} \\
+RG35 & Chaque commentaire de l’encadrant ou du tuteur est horodaté et ne peut pas être supprimé. & ParcoursPfeIT & \statut{ok}{Conforme} \\
+RG36 & L’évaluation du tuteur n’est possible qu’après la date de fin du stage. Il n’y en a qu’une par stage ; chaque critère est noté de 0 à 20. & ParcoursPfeIT & \statut{ok}{Conforme} \\
+RG37 & Seuls les stages de type PFE donnent lieu à une soutenance. Les autres stages sont validés sur la base de l’évaluation du tuteur. & BusinessRulesIT, GradeCalculatorTest, DossierCoherenceIT & \statut{ok}{Conforme} \\
+RG38 & Le rapport final (PDF, 20 Mo maximum) doit être déposé avant de pouvoir programmer la soutenance, qui a lieu après la fin du stage. & ParcoursPfeIT & \statut{ok}{Conforme} \\
+\midrule
+\multicolumn{4}{@{}l}{\textcolor{ensableu}{\textbf{RG39--RG43 · Soutenances et notes}}} \\[2pt]
+RG39 & Le jury comprend exactement trois enseignants distincts, dont l’encadrant de l’étudiant. & ParcoursPfeIT & \statut{ok}{Conforme} \\
+RG40 & Interdire le chevauchement de salle ou de juré. La durée initiale du créneau est de 45 minutes. & ConcurrencyIT & \statut{ok}{Conforme} \\
+RG41 & Note de chaque juré sur 20. Pour un PFE, 60 \% moyenne du jury et 40 \% évaluation tuteur au défaut. Autres types évalués par le tuteur seul. & GradeCalculatorTest, ParcoursPfeIT, DossierCoherenceIT, MinutesRectificationIT & \statut{ok}{Conforme} \\
+RG42 & L’étudiant est déclaré admis si sa note finale est supérieure ou égale à 10. Mention : passable de 10 à moins de 12, assez bien de 12 à moins de 14, bien de 14 à moins de 16, très bien à partir de 16. & GradeCalculatorTest & \statut{ok}{Conforme} \\
+RG43 & Verrouiller les notes à la validation du PV. Une modification ultérieure demande un motif. & ParcoursPfeIT & \statut{ok}{Conforme} \\
+\midrule
+\multicolumn{4}{@{}l}{\textcolor{ensableu}{\textbf{RG44--RG48 · Transversal}}} \\[2pt]
+RG44 & Tout changement d’état important déclenche une notification interne et un courriel aux personnes concernées. & NotificationMailIT, ParcoursPfeIT, MailDispatcherIT & \statut{ok}{Conforme} \\
+RG45 & Historiser chaque validation et refus avec auteur, date et motif. & BusinessRulesIT, ParcoursPfeIT, CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+RG46 & Stocker les valeurs numériques métier dans une table éditable par le coordinateur. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG47 & Le taux de placement rapporte les étudiants avec convention signée aux étudiants de la filière, pour l’année sélectionnée. & BusinessRulesIT & \statut{ok}{Conforme} \\
+RG48 & Après clôture de l’année, les données archivées restent consultables en lecture seule. & YearArchiveIT, ArchivedAccountIT & \statut{ok}{Conforme} \\
+\bottomrule
+\end{xltabular}

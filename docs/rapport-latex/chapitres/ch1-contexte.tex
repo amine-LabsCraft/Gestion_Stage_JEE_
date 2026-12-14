@@ -1,0 +1,118 @@
+\chapter{Contexte général et objectifs du projet}\label{ch:contexte}
+
+\introchapitre{Ce chapitre situe le projet dans son cadre. Il présente l'établissement, analyse la situation actuelle de la gestion des stages et en déduit la problématique. Il fixe ensuite les objectifs de StageENSA et décrit la démarche de travail et la planification adoptées.}
+
+\section{Présentation de l'établissement}
+
+\subsection{L'Université Sultan Moulay Slimane}
+L'Université Sultan Moulay Slimane (USMS), dont le siège est à Béni Mellal, est un établissement public d'enseignement supérieur de la région Béni Mellal-Khénifra. Elle fédère plusieurs facultés et écoles, dont l'École Nationale des Sciences Appliquées de Khouribga.
+
+\subsection{L'ENSA Khouribga}
+L'École Nationale des Sciences Appliquées de Khouribga forme des ingénieurs d'État en cinq ans : deux années préparatoires intégrées puis trois années de cycle ingénieur. Le projet s'inscrit dans le module \emph{Java Enterprise Edition} de la filière IID (4\textsuperscript{e} année), rattachée au Département Mathématiques et Informatique.
+
+Les stages y jalonnent le cursus : stage d'initiation, stage d'été, puis projet de fin d'études en dernière année. Chaque filière est pilotée par un coordinateur, responsable de la validation des offres et des conventions, de l'affectation des encadrants et de l'organisation des soutenances.
+
+\section{Étude de l'existant}
+
+La gestion actuelle des stages repose sur des outils génériques : messagerie, tableurs partagés et documents papier. L'analyse de cette situation met en évidence les difficultés résumées dans le tableau~\ref{tab:existant}.
+
+\begin{table}[H]
+\centering
+\caption{Difficultés de la gestion actuelle des stages}\label{tab:existant}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} X X@{}}
+\toprule
+\textbf{Étape} & \textbf{Situation constatée} & \textbf{Conséquence} \\
+\midrule
+Offres & Diffusées par courriel ou affichage, sans validation formelle & Offres hors filière ou périmées, aucune vue d'ensemble \\
+Candidatures & Envoyées directement aux entreprises & Suivi impossible pour l'école, étudiant sans visibilité \\
+Acceptations & Plusieurs propositions acceptées sans arbitrage & Places bloquées, désistements tardifs \\
+Conventions & Documents Word complétés à la main & Erreurs de saisie, signature après le début du stage \\
+Encadrement & Affectation au cas par cas & Charge déséquilibrée entre enseignants \\
+Soutenances & Planning construit dans un tableur & Conflits de salle ou de jury détectés trop tard \\
+Pilotage & Statistiques recalculées à chaque demande & Taux de placement et retards peu fiables \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Problématique}
+
+\begin{encadre}[title=Problématique]
+Comment concevoir une plateforme unique, sûre et traçable, qui accompagne chaque acteur du stage de la publication d'une offre jusqu'à la note finale ? Elle doit faire respecter automatiquement des règles de gestion nombreuses et interdépendantes, y compris lorsque plusieurs utilisateurs agissent au même instant.
+\end{encadre}
+
+Trois difficultés structurent cette problématique :
+\begin{itemize}
+  \item \textbf{La richesse des règles.} Quarante-huit règles encadrent les statuts, les délais, les quotas, les documents et les calculs de notes. Une transition non prévue suffit à rendre un dossier incohérent.
+  \item \textbf{La concurrence.} Deux étudiants peuvent viser la dernière place d'une offre ; deux coordinateurs peuvent réserver la même salle. L'application doit garantir qu'une seule opération réussit.
+  \item \textbf{Le cloisonnement des données.} Un coordinateur ne doit voir que sa filière, une entreprise que ses offres et un enseignant que ses dossiers. Ce périmètre doit valoir partout, y compris dans les fichiers, les exports et les tableaux de bord.
+\end{itemize}
+
+\section{Objectifs du projet}
+
+L'énoncé fixe neuf objectifs fonctionnels :
+\begin{enumerate}
+  \item gérer les comptes de quatre profils : étudiants, entreprises, enseignants et coordinateurs ;
+  \item permettre aux entreprises de publier des offres de stage et de PFE soumises à validation ;
+  \item permettre aux étudiants de rechercher des offres, de postuler et de suivre leurs candidatures ;
+  \item gérer l'entretien, l'acceptation et la confirmation d'une candidature ;
+  \item établir, valider et générer la convention de stage au format PDF ;
+  \item assurer le suivi du stage : affectation d'un encadrant, rapports d'avancement, évaluation du tuteur ;
+  \item organiser les soutenances : jury, salles, planning sans conflit, notes et note finale ;
+  \item fournir des tableaux de bord et des statistiques de pilotage au coordinateur ;
+  \item concevoir l'application avec les diagrammes UML et un modèle de base de données.
+\end{enumerate}
+
+Ils ont été déclinés en cinq objectifs de qualité qui ont guidé les choix techniques :
+\begin{enumerate}
+  \item rendre chaque changement d'état explicite et contrôlé (offre, candidature, convention, soutenance) ;
+  \item garantir les invariants simultanés : une place n'est jamais attribuée deux fois, un étudiant ne confirme qu'un stage par type et par année, une salle ou un juré n'est jamais réservé deux fois ;
+  \item isoler les données par filière, entreprise et affectation (RG6) ;
+  \item tracer les décisions et leurs motifs, et notifier les personnes concernées dans l'application et par courriel ;
+  \item donner au coordinateur un pilotage chiffré, des exports et une archive en lecture seule.
+\end{enumerate}
+
+\section{Démarche et planification}
+
+\subsection{Démarche dirigée par les exigences}
+Le projet a suivi une démarche itérative en tranches verticales. Chaque tranche livre un parcours complet, de la base de données à l'écran, accompagné de ses tests. Une matrice de traçabilité relie chaque exigence (F ou RG) à une tâche, à un diagramme, à un scénario de recette et à une preuve d'exécution datée. Un statut n'est marqué « conforme » qu'après une exécution réelle ; un code écrit sans test exécuté reste « en cours ».
+
+\subsection{Planification}
+L'énoncé propose cinq phases : conception, socle, offres et candidatures, conventions et suivi, soutenances et finalisation. Elles ont été découpées en onze lots de travail, de P01 à P11 (figure~\ref{fig:gantt}). La date limite de remise des livrables est fixée au 4 janvier 2027 et la soutenance au 7 janvier 2027.
+
+\begin{figure}[H]
+\centering
+\small
+\begin{ganttchart}[
+    hgrid, vgrid,
+    x unit=0.40cm, y unit chart=0.52cm, y unit title=0.6cm,
+    title/.append style={fill=ensableu, draw=ensableu},
+    title label font=\sffamily\scriptsize\color{white},
+    bar/.append style={fill=ensableu!75, draw=ensableu},
+    bar label font=\sffamily\scriptsize,
+    milestone/.append style={fill=ensarouge, draw=ensarouge},
+    milestone label font=\sffamily\scriptsize\bfseries\color{ensarouge},
+    time slot format=isodate]{2026-12-09}{2027-01-07}
+  \gantttitle{Décembre 2026}{23} \gantttitle{Janvier 2027}{7} \\
+  \ganttbar{P01 Conception (D1--D7)}{2026-12-09}{2026-12-11} \\
+  \ganttbar{P02 Socle reproductible}{2026-12-11}{2026-12-13} \\
+  \ganttbar{P03 Comptes et sécurité}{2026-12-12}{2026-12-16} \\
+  \ganttbar{P04 Offres et catalogue}{2026-12-14}{2026-12-18} \\
+  \ganttbar{P05 Candidatures}{2026-12-16}{2026-12-21} \\
+  \ganttbar{P06 Conventions et PDF}{2026-12-18}{2026-12-23} \\
+  \ganttbar{P07 Suivi et évaluation}{2026-12-20}{2026-12-26} \\
+  \ganttbar{P08 Soutenances et PV}{2026-12-22}{2026-12-28} \\
+  \ganttbar{P09 Notifications, pilotage}{2026-12-24}{2026-12-30} \\
+  \ganttbar{P10 Démonstration, recette}{2026-12-28}{2027-01-02} \\
+  \ganttbar{P11 Rapport, livraison}{2027-01-02}{2027-01-04} \\
+  \ganttmilestone{Remise des livrables}{2027-01-04} \\
+  \ganttmilestone{Soutenance}{2027-01-07}
+\end{ganttchart}
+\caption{Planification des lots de travail P01 à P11}\label{fig:gantt}
+\end{figure}
+
+Les lots se chevauchent volontairement : la conception d'un module est affinée pendant que le précédent est testé. En pratique, la conception (P01) et le socle (P02) ont été réalisés au début du mois de décembre. Les lots fonctionnels ont ensuite progressé plus vite que prévu, si bien qu'une recette de finalisation complète a pu être menée dès le 12 décembre 2026, en avance sur le calendrier.
+
+\subsection{Outils de travail}
+Le code est versionné avec Git et publié sur un dépôt GitHub. La modélisation UML est écrite en PlantUML, ce qui permet de versionner les diagrammes comme du code. L'environnement de développement repose sur Docker Compose (MySQL et Mailpit), le Maven Wrapper et npm. Un script PowerShell démarre l'ensemble en une commande.
+
+\conclusionchapitre{Ce chapitre a posé le cadre du projet : un processus aujourd'hui dispersé, une problématique centrée sur les règles de gestion, la concurrence et le cloisonnement, et des objectifs précis. Le chapitre suivant analyse en détail les besoins exprimés dans l'énoncé.}

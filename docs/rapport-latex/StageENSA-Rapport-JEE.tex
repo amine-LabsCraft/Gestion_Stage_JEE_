@@ -1,0 +1,176 @@
+% =====================================================================
+%  StageENSA -- Rapport de projet JEE (format rapport de PFE)
+%  Compilation : tectonic -X compile StageENSA-Rapport-JEE.tex  (ou xelatex, deux passes)
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------------------------------------------------------------------
+% Mise en page, polices et langue
+% ---------------------------------------------------------------------
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.3cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf, BoldFont=*-Bold, Scale=0.80]
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------------
+% Couleurs de l'identité ENSA Khouribga / USMS
+% ---------------------------------------------------------------------
+\usepackage[table]{xcolor}
+\definecolor{ensableu}{HTML}{1D4E9A}
+\definecolor{ensarouge}{HTML}{D7192B}
+\definecolor{usmsbleu}{HTML}{2A8AC0}
+\definecolor{usmsorange}{HTML}{F2A72E}
+\definecolor{gristexte}{HTML}{4A4F57}
+\definecolor{fondcode}{HTML}{F6F8FB}
+\definecolor{statutok}{HTML}{1E7B3C}
+\definecolor{statutattente}{HTML}{B35C00}
+
+% ---------------------------------------------------------------------
+% Paquets
+% ---------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{booktabs,array,multirow,tabularx,longtable,xltabular}
+\usepackage[font=small,labelfont={bf,color=ensableu},labelsep=endash,skip=6pt]{caption}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,calc,fit,backgrounds}
+\usepackage{pgfgantt}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{eso-pic}
+\usepackage[hidelinks,bookmarksnumbered,pdfusetitle]{hyperref}
+\hypersetup{pdftitle={StageENSA -- Rapport de projet JEE},
+  pdfauthor={Amine Ait Ali}, pdfsubject={Plateforme de gestion des stages et des PFE},
+  pdfkeywords={JEE, Spring Boot, React, MySQL, UML, stages, PFE}}
+\usepackage{bookmark}
+
+\renewcommand{\arraystretch}{1.25}
+% Colonnes X alignées à gauche (pas de grands blancs dans les cellules étroites)
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Coupures autorisées dans les identifiants : après « _ », et lignes un peu plus souples
+\DeclareRobustCommand{\_}{\textunderscore\allowbreak}
+\setlength{\emergencystretch}{2.5em}
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------------
+% Titres de chapitres et de sections (style rapport de PFE)
+% ---------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\sffamily\bfseries\color{ensableu}}
+  {\filleft\Large\scshape\color{gristexte}\chaptertitlename\ \raisebox{-2pt}{\Huge\color{ensarouge}\thechapter}}
+  {6pt}
+  {\titlerule[1.2pt]\vspace{8pt}\filright\Huge}
+  [\vspace{2pt}{\color{ensarouge}\titlerule[0.6pt]}]
+\titleformat{name=\chapter,numberless}[display]
+  {\sffamily\bfseries\color{ensableu}}{}{0pt}
+  {\titlerule[1.2pt]\vspace{8pt}\filright\Huge}
+  [\vspace{2pt}{\color{ensarouge}\titlerule[0.6pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{28pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ensableu}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ensableu!85!black}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{gristexte}}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% ---------------------------------------------------------------------
+% En-têtes et pieds de page
+% ---------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\small\sffamily\color{gristexte}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\sffamily\color{ensableu}StageENSA -- Rapport de projet JEE}
+\fancyfoot[L]{\small\sffamily\color{gristexte}ENSA Khouribga -- 2026/2027}
+\fancyfoot[R]{\small\sffamily\color{ensableu}\thepage}
+\renewcommand{\headrule}{{\color{ensableu}\hrule height 0.5pt}}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{{\color{ensableu!40}\hrule height 0.4pt}\vspace{3pt}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[R]{\small\sffamily\color{ensableu}\thepage}\renewcommand{\footrulewidth}{0pt}}
+
+% ---------------------------------------------------------------------
+% Code source
+% ---------------------------------------------------------------------
+\lstdefinestyle{stage}{
+  basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  backgroundcolor=\color{fondcode}, frame=leftline, framerule=2.5pt, rulecolor=\color{ensableu},
+  xleftmargin=8pt, framexleftmargin=6pt, aboveskip=8pt, belowskip=8pt,
+  numbers=left, numberstyle=\tiny\color{gristexte}, numbersep=6pt,
+  keywordstyle=\color{ensableu}\bfseries, commentstyle=\color{statutok}\itshape,
+  stringstyle=\color{ensarouge!80!black}, showstringspaces=false, breaklines=true,
+  breakatwhitespace=true, tabsize=4, captionpos=b,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {ç}{{\c c}}1 {É}{{\'E}}1
+           {ô}{{\^o}}1 {û}{{\^u}}1 {î}{{\^i}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {’}{{'}}1 {…}{{...}}3
+}
+\lstdefinelanguage{JavaModerne}[]{Java}{morekeywords={var,record,switch,case,yield,sealed,permits}}
+\lstset{style=stage}
+\renewcommand{\lstlistingname}{Extrait}
+\renewcommand{\lstlistlistingname}{Liste des extraits de code}
+
+% ---------------------------------------------------------------------
+% Macros du rapport
+% ---------------------------------------------------------------------
+\newcommand{\statut}[2]{{\small\sffamily\bfseries\color{statut#1}#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Auteur}{Amine \textsc{Ait Ali}}
+\newcommand{\Encadrant}{Pr. Noreddine \textsc{Gherabi}}
+\newtcolorbox{encadre}[1][]{enhanced, colback=ensableu!4, colframe=ensableu, boxrule=0.6pt,
+  arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt, fonttitle=\sffamily\bfseries, #1}
+\newtcolorbox{alerte}[1][]{enhanced, colback=usmsorange!8, colframe=usmsorange!90!black,
+  boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt, fonttitle=\sffamily\bfseries, #1}
+\newcommand{\introchapitre}[1]{\begin{encadre}[title=Introduction]#1\end{encadre}}
+\newcommand{\conclusionchapitre}[1]{\vspace{6pt}\begin{encadre}[title=Conclusion]#1\end{encadre}}
+
+\input{generes/compteurs}
+
+% =====================================================================
+\begin{document}
+
+\input{pages/garde}
+
+\pagenumbering{roman}
+\input{pages/preliminaires}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\lstlistoflistings
+\input{pages/abreviations}
+
+\cleardoublepage
+\pagenumbering{arabic}
+\input{chapitres/introduction}
+\input{chapitres/ch1-contexte}
+\input{chapitres/ch2-analyse}
+\input{chapitres/ch3-conception}
+\input{chapitres/ch4-architecture}
+\input{chapitres/ch5-realisation}
+\input{chapitres/ch6-tests}
+\input{chapitres/conclusion}
+
+\input{pages/references}
+
+\appendix
+\addtocontents{toc}{\protect\vspace{6pt}\protect\textbf{\sffamily Annexes}\par}
+\input{annexes/a-tracabilite}
+\input{annexes/b-installation}
+\input{annexes/c-demonstration}
+
+\end{document}

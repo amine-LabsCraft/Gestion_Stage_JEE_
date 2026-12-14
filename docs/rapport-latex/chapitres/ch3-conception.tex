@@ -1,0 +1,216 @@
+\chapter{Conception}\label{ch:conception}
+
+\introchapitre{La conception a été réalisée avant tout développement, comme l'exige l'énoncé. Ce chapitre présente et commente les diagrammes imposés D1 à D5 (le cas d'utilisation D1 figure au chapitre~\ref{ch:analyse}) ainsi que le modèle relationnel D6. Il justifie les choix de modélisation (héritage, énumérations, tables d'association, historique) et se termine par la traçabilité des règles de gestion et les hypothèses soumises à l'encadrant.}
+
+\section{Démarche de modélisation}
+
+Les diagrammes sont écrits en \textbf{PlantUML} (\code{docs/uml/*.puml}) et rendus en SVG. Ce format textuel présente trois avantages : il se versionne avec le code, il se relit en revue comme une modification ordinaire, et il garde les diagrammes synchronisés avec l'implémentation. Le tableau~\ref{tab:diagrammes} récapitule les diagrammes produits.
+
+\begin{table}[H]
+\centering
+\caption{Diagrammes produits et contenu attendu par l'énoncé}\label{tab:diagrammes}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}p{4.4cm} X@{}}
+\toprule
+\textbf{Réf.} & \textbf{Diagramme} & \textbf{Contenu} \\
+\midrule
+D1 & Cas d'utilisation & Les cinq acteurs de la plateforme (figure~\ref{fig:d1}) \\
+D2 & Classes & Classes, attributs typés, énumérations, cardinalités, compositions, méthodes métier \\
+D3 & Séquences (3) & S1 confirmation, S2 convention et PDF, S3 planification sans conflit \\
+D4 & Activité & Processus PFE complet, de l'offre à la note finale, avec ses décisions \\
+D5 & États-transitions (3) & Cycles de vie de l'offre, de la candidature et de la convention \\
+D6 & Modèle relationnel & Complément : tables MySQL, clés et contraintes \\
+D7 & Composants & Complément : architecture applicative (chapitre~\ref{ch:architecture}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Diagramme de classes (D2)}
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{uml/D2-classes.pdf}
+\caption{D2 -- Diagramme de classes du domaine}\label{fig:d2}
+\end{figure}
+\end{landscape}
+
+Le diagramme de classes (figure~\ref{fig:d2}) organise le domaine autour de quatre agrégats : le \emph{compte} et ses profils, l'\emph{offre}, la \emph{candidature} et la \emph{convention}. La convention porte à son tour l'encadrement, les rapports, l'évaluation et la soutenance.
+
+\subsection{Justification des choix de conception}
+
+\paragraph{Composition plutôt qu'héritage pour les utilisateurs.}
+Un \code{Compte} porte l'authentification (e-mail, mot de passe haché, rôle, état actif). Les profils \code{Etudiant}, \code{Enseignant}, \code{Coordinateur} et \code{CompteEntreprise} lui sont rattachés par composition (multiplicité \code{0..1}). Une hiérarchie d'héritage \code{Utilisateur} $\rightarrow$ \code{Etudiant}, etc. a été écartée pour trois raisons :
+\begin{itemize}
+  \item les profils n'ont presque aucun attribut commun au-delà de ceux du compte ;
+  \item l'authentification ne doit dépendre que du compte, quel que soit le profil ;
+  \item un même compte d'entreprise peut jouer plusieurs rôles, responsable ou tuteur, sans changer de classe.
+\end{itemize}
+La composition évite aussi les jointures polymorphes de JPA (\code{InheritanceType.JOINED}) sur la table la plus sollicitée.
+
+\paragraph{Énumérations pour les statuts et les types.}
+Chaque cycle de vie est une énumération : \code{OfferStatus} (BROUILLON, EN\_ATTENTE, PUBLIEE, REFUSEE, CLOTUREE), \code{ApplicationStatus} (neuf états), \code{AgreementStatus} (BROUILLON, A\_VALIDER, VALIDEE, SIGNEE, REFUSEE, ANNULEE), ainsi que \code{OfferType} (STAGE\_INITIATION, STAGE\_ETE, PFE) et \code{Role}. Les transitions autorisées sont codées dans l'énumération elle-même (méthode \code{canMoveTo}), si bien que toute transition non prévue par les règles est refusée par construction. En base, ces valeurs sont stockées en \code{VARCHAR} protégé par une contrainte \code{CHECK} : la base refuse aussi une valeur inconnue.
+
+\paragraph{Tables d'association explicites.}
+Les associations plusieurs-à-plusieurs deviennent des tables dédiées lorsqu'elles portent une information propre :
+\begin{itemize}
+  \item \code{offer\_program} (offre $\times$ filière) matérialise les filières ciblées ; \code{offer\_review} y ajoute la décision de chaque coordinateur, par filière et par tour de soumission, avec un motif obligatoire en cas de refus (contrainte \code{CHECK}) ;
+  \item \code{offer\_skill} associe les compétences demandées ;
+  \item \code{jury\_member} porte le rôle du membre (PRESIDENT, ENCADRANT, MEMBRE), tandis que sa note est conservée dans \code{jury\_grade} ;
+  \item \code{enrollment} rattache un étudiant à une filière \emph{pour une année donnée}, ce qui permet à l'étudiant de changer de filière ou de niveau d'une année sur l'autre sans réécrire l'historique.
+\end{itemize}
+
+\paragraph{Gestion de l'historique.}
+L'historique suit trois principes complémentaires :
+\begin{itemize}
+  \item un journal \code{audit\_event} en \emph{ajout seul} enregistre chaque décision avec son auteur, son motif, son année et sa filière (F7.5) ;
+  \item les documents engageants sont \emph{versionnés} plutôt que modifiés : PV en versions successives, avenants autonomes et convention validée figée dans un instantané PDF ;
+  \item les paramètres (délais, pondérations, seuils) sont \emph{versionnés par année} et figés sur le dossier au moment où ils l'engagent (RG46).
+\end{itemize}
+Une année archivée reste consultable en lecture seule (RG48).
+
+\section{Modèle relationnel (D6)}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{uml/D6-modele-relationnel.pdf}
+\caption{D6 -- Modèle relationnel (complément)}\label{fig:d6}
+\end{figure}
+
+Le schéma livré compte \textbf{38 tables}, créées par la migration Flyway \code{V1\_\_schema.sql} et complétées par les données de référence de \code{V2}. Les invariants qui doivent tenir sous concurrence sont portés par la base elle-même :
+\begin{itemize}
+  \item des \textbf{unicités} : une candidature par étudiant et par offre, un numéro de convention unique, une réservation de salle par soutenance (\code{uq\_room\_booking\_defense}), un enseignant par créneau (\code{uq\_teacher\_booking}), une notification par événement et par destinataire ;
+  \item une \textbf{unicité conditionnelle} grâce à la colonne générée \code{confirmed\_guard}, qui interdit deux candidatures confirmées du même type pour un même étudiant et une même année (RG23) ;
+  \item des \textbf{contrôles} : \code{CHECK (ends\_at > starts\_at)} sur les réservations, montant de gratification strictement positif, statuts du courriel sortant ;
+  \item des \textbf{clés étrangères} en \code{ON DELETE RESTRICT} vers les dossiers historiques : une invalidation métier s'exprime par un état et une entrée de journal, jamais par une suppression.
+\end{itemize}
+
+\section{Diagrammes de séquence (D3)}
+
+\subsection{S1 -- Candidature, acceptation et confirmation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{uml/D3-S1-confirmation.pdf}
+\caption{D3 S1 -- Confirmation d'une candidature et création de la convention}\label{fig:d3s1}
+\end{figure}
+
+La confirmation (figure~\ref{fig:d3s1}) est l'opération la plus sensible du placement. Dans une seule transaction, le service :
+\begin{enumerate}
+  \item verrouille l'année (non archivée), puis la ligne de l'étudiant ;
+  \item verrouille les offres concernées par ordre croissant d'identifiant ;
+  \item vérifie qu'aucun stage du même type n'est déjà confirmé ;
+  \item confirme la candidature et annule les autres acceptations en cours ;
+  \item crée une seule convention à l'état brouillon et notifie les entreprises concernées.
+\end{enumerate}
+L'ordre fixe des verrous empêche les interblocages entre deux confirmations simultanées.
+
+\subsection{S2 -- Validation d'une convention et génération du PDF}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.55\textheight,keepaspectratio]{uml/D3-S2-convention.pdf}
+\caption{D3 S2 -- Validation d'une convention et génération du PDF}\label{fig:d3s2}
+\end{figure}
+
+À la validation (figure~\ref{fig:d3s2}), le service réserve le numéro \code{CONV-AAAA-nnnn}, fige les champs dans un instantané et compose le PDF à partir de cet instantané. Si la génération échoue, la transaction est annulée en entier : aucun numéro n'est consommé et le dossier reste à l'état A\_VALIDER. Le téléchargement lit ensuite le PDF enregistré, jamais une nouvelle génération.
+
+\subsection{S3 -- Planification d'une soutenance}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{uml/D3-S3-planification.pdf}
+\caption{D3 S3 -- Planification d'une soutenance avec contrôle des conflits}\label{fig:d3s3}
+\end{figure}
+
+La planification (figure~\ref{fig:d3s3}) prend ses verrous dans un ordre global : convention, soutenance, salles puis jurés, triés par identifiant. Elle recherche ensuite les chevauchements en intervalles demi-ouverts $[d\acute{e}but, fin)$ : deux créneaux adjacents sont permis, tout recouvrement est refusé. En cas de conflit, la transaction est annulée et l'API renvoie la liste des ressources en cause.
+
+\section{Diagramme d'activité du PFE (D4)}
+
+\begin{figure}[p]
+\centering
+\includegraphics[height=0.88\textheight,width=\linewidth,keepaspectratio]{uml/D4-activite-PFE.pdf}
+\caption{D4 -- Processus complet d'un PFE, de l'offre à la note finale}\label{fig:d4}
+\end{figure}
+
+Le diagramme d'activité (figure~\ref{fig:d4}) décrit le parcours complet d'un PFE en couloirs par acteur. Il fait apparaître les décisions imposées par l'énoncé : offre validée ou refusée, candidature acceptée ou refusée, convention signée ou non. Il montre aussi les boucles de correction : une offre ou une convention refusée revient à son auteur avec un motif, puis ouvre un nouveau tour de soumission (RG26).
+
+\section{Diagrammes d'états-transitions (D5)}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{uml/D5-offre.pdf}
+\caption{D5 -- Cycle de vie d'une offre}\label{fig:d5offre}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{uml/D5-candidature.pdf}
+\caption{D5 -- Cycle de vie d'une candidature}\label{fig:d5cand}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.40\textheight,keepaspectratio]{uml/D5-convention.pdf}
+\caption{D5 -- Cycle de vie d'une convention}\label{fig:d5conv}
+\end{figure}
+
+Les transitions des diagrammes D5 sont exactement celles du code. Par exemple, la méthode \code{canMoveTo} de \code{ApplicationStatus} n'autorise le refus qu'après un entretien (\code{ENTRETIEN} $\rightarrow$ \code{REFUSEE}). Les états \code{CONFIRMEE}, \code{ANNULEE} et \code{EXPIREE} sont les seules issues d'une candidature \code{ACCEPTEE}. Une acceptation est échue dès que son échéance est atteinte, que la tâche planifiée soit déjà passée ou non (RG22).
+
+\section{Traçabilité des règles de gestion}
+
+La matrice complète, en annexe~\ref{an:tracabilite}, relie chacune des 48 règles à sa page de l'énoncé, à la tâche, au diagramme, au scénario de recette, aux tests et à un statut. Le tableau~\ref{tab:trace-synthese} en donne la synthèse par domaine.
+
+\begin{xltabular}{\linewidth}{@{}l >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.2cm} X >{\raggedright\arraybackslash}p{1.6cm}@{}}
+\caption{Synthèse de la traçabilité des règles de gestion}\label{tab:trace-synthese}\\
+\toprule
+\textbf{Règles} & \textbf{Domaine} & \textbf{Diagrammes} & \textbf{Composants et tests} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Règles} & \textbf{Domaine} & \textbf{Diagrammes} & \textbf{Composants et tests} & \textbf{Statut} \\
+\midrule
+\endhead
+\small RG1--6 & \small Comptes, accès par filière & \small D1, D2, D6 & \small \code{AccountService}, \code{Security\-Config} ; ApiSecurityIT, CatalogAccountsAgreementIT, ListFiltersIT & \statut{ok}{6/6} \\
+\small RG7--14 & \small Offres & \small D5 offre, D4 & \small \code{OfferService}, \code{OfferQueries} ; BusinessRulesIT, ParcoursPfeIT & \statut{ok}{8/8} \\
+\small RG15--24 & \small Candidatures et confirmation & \small D3 S1, D5 cand. & \small \code{ApplicationService} ; ConcurrencyIT, DossierPilotageIT, DiagnosticRegressionIT & \statut{ok}{10/10} \\
+\small RG25--32 & \small Convention, PDF, encadrement & \small D3 S2, D5 conv. & \small \code{AgreementService}, \code{PdfService}, \code{SupervisionService} ; ConcurrencyIT & \statut{ok}{8/8} \\
+\small RG33--38 & \small Rapports, évaluation & \small D4 & \small \code{InternshipService}, \code{ScheduledJobs} ; ParcoursPfeIT, YearArchiveIT & \statut{ok}{6/6} \\
+\small RG39--43 & \small Jury, créneaux, notes, PV & \small D3 S3, D4 & \small \code{DefenseService}, \code{GradeCalculator} ; GradeCalculatorTest, MinutesRectificationIT & \statut{ok}{5/5} \\
+\small RG44--48 & \small Notifications, historique, paramètres, archivage & \small D2, D6, D7 & \small \code{MailDispatcher}, \code{ParameterService}, \code{YearAdminService} ; NotificationMailIT, MailDispatcherIT, ArchivedAccountIT & \statut{ok}{5/5} \\
+\bottomrule
+\end{xltabular}
+
+\section{Hypothèses et interprétations}
+
+Certaines règles admettent plusieurs lectures. Pour chacune, une interprétation réversible a été retenue, documentée dans l'architecture et soumise à l'encadrant. Le tableau~\ref{tab:hypotheses} présente les principales.
+
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm} X@{}}
+\caption{Principales interprétations retenues}\label{tab:hypotheses}\\
+\toprule
+\textbf{Règles} & \textbf{Interprétation de travail} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Règles} & \textbf{Interprétation de travail} \\
+\midrule
+\endhead
+RG6, RG7, RG9 & Une offre multi-filière n'est publiée qu'après la validation de chacune de ses filières, avec une décision tracée par coordinateur. \\
+RG18, RG22, RG23 & \code{CONFIRMEE}, \code{ANNULEE} et \code{EXPIREE} sont les issues de \code{ACCEPTEE}. Le délai de confirmation court depuis chaque acceptation, y compris une proposition unique. \\
+RG26 & Corriger une convention refusée la remet à l'état brouillon et ouvre un nouveau tour de soumission numéroté. \\
+RG40 & Tout chevauchement est un conflit ; une indisponibilité déclarée d'un enseignant suit le même contrôle qu'une réservation. \\
+RG41 & Note PFE = 60\,\% de la moyenne du jury + 40\,\% de la note du tuteur, en calcul décimal exact ; l'arrondi à deux décimales ne sert qu'à l'affichage. \\
+RG37, RG42 & Le président du jury est un juré distinct de l'encadrant ; la soutenance n'est planifiable qu'après la fin du stage et le dépôt du rapport final. \\
+RG46 & Les paramètres sont versionnés par année ; une modification ne s'applique qu'aux nouveaux engagements. \\
+RG48 & Une année archivée reste en lecture seule, y compris pour les tâches planifiées. \\
+F7.3 & Taux de placement = inscrits ayant une convention signée / inscrits de la filière et de l'année ; « Non calculable » si aucun inscrit. \\
+\bottomrule
+\end{xltabular}
+
+Trois points attendent une décision explicite de l'encadrant :
+\begin{itemize}
+  \item \textbf{F1.5} : extension de l'édition du profil aux rôles autres qu'étudiant ;
+  \item \textbf{D09} : barème appliqué à une rectification de PV, actuellement celui en vigueur lors de la première validation ;
+  \item \textbf{D11} : possibilité de remplacer un stage dont la convention a été annulée, actuellement refusée selon la lecture littérale de RG23.
+\end{itemize}
+
+\conclusionchapitre{La conception fixe un modèle de domaine fondé sur la composition, des cycles de vie explicites et des invariants portés par la base de données. Chaque règle est reliée à son diagramme et à ses tests. Le chapitre suivant décrit l'architecture qui met en œuvre ce modèle.}

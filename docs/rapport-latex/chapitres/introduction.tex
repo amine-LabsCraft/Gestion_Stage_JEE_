@@ -1,0 +1,34 @@
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{}
+
+Le stage est un moment charnière de la formation d'un ingénieur. Il confronte l'élève au monde professionnel, valide des compétences et, pour le projet de fin d'études, conditionne l'obtention du diplôme. Pour une école comme l'ENSA Khouribga, cette étape représente un volume administratif considérable : des centaines d'étudiants, des dizaines d'entreprises partenaires, des conventions à établir et à signer, des encadrants à affecter, des rapports à suivre, puis des soutenances à organiser sans conflit de salle ni de jury.
+
+Ce processus repose encore souvent sur des échanges de courriels, des tableurs partagés et des documents papier. Les offres sont dispersées et l'étudiant ne sait pas toujours où en est sa candidature. Les conventions sont signées tardivement, parfois après le début du stage. Le coordinateur de filière, enfin, manque d'une vue consolidée pour piloter l'encadrement, anticiper les retards et produire les statistiques demandées.
+
+Le mini-projet du module JEE propose de répondre à ce besoin par la conception et la réalisation de \textbf{StageENSA}, une plateforme web qui centralise le cycle de vie complet d'un stage : de la publication d'une offre par une entreprise jusqu'au procès-verbal de soutenance et à la note finale. L'énoncé insiste sur un point : la difficulté du sujet ne tient pas à un algorithme complexe, mais à la \emph{richesse des règles de gestion}. Les statuts, les contrôles et les contraintes doivent être modélisés avec rigueur avant d'être programmés.
+
+Ce travail a donc été mené selon une démarche \emph{dirigée par les exigences}. Chacune des 36 fonctionnalités (F1.1 à F7.5) et des 48 règles de gestion (RG1 à RG48) de l'énoncé a été reliée à un élément de conception, à un composant du code et à une preuve d'exécution. Les invariants les plus sensibles sont ceux que plusieurs utilisateurs peuvent menacer simultanément : la dernière place d'une offre, la confirmation unique d'un stage, la réservation d'une salle ou d'un juré. Ils sont garantis par la base de données et vérifiés par des tests sur un vrai serveur MySQL.
+
+\section*{Organisation du rapport}
+Le rapport suit le plan imposé par l'énoncé (livrable 2), présenté sous la forme d'un rapport de projet de fin d'études. Le tableau~\ref{tab:plan} établit la correspondance.
+
+\begin{table}[H]
+\centering
+\caption{Correspondance entre le plan imposé et les chapitres du rapport}\label{tab:plan}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.2cm} X@{}}
+\toprule
+\textbf{Partie imposée par l'énoncé} & \textbf{Emplacement dans ce rapport} \\
+\midrule
+1. Introduction et objectifs & Introduction générale et chapitre~\ref{ch:contexte} \\
+2. Analyse des besoins (acteurs, Fx.y) & Chapitre~\ref{ch:analyse} \\
+3. Conception : D1 à D5 commentés, choix justifiés, traçabilité des RG & Chapitre~\ref{ch:conception} et annexe~\ref{an:tracabilite} \\
+4. Architecture et technologies & Chapitre~\ref{ch:architecture} \\
+5. Réalisation : captures commentées, extraits de code & Chapitre~\ref{ch:realisation} \\
+6. Tests réalisés et résultats & Chapitre~\ref{ch:tests} \\
+7. Conclusion et perspectives & Conclusion générale \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le \textbf{premier chapitre} présente l'établissement d'accueil, la problématique, les objectifs et la démarche suivie. Le \textbf{deuxième} analyse les besoins : acteurs, fonctionnalités par module, règles de gestion et exigences non fonctionnelles. Le \textbf{troisième} détaille la conception UML : diagrammes D1 à D5, compléments D6 et D7, justification des choix de modélisation et traçabilité des règles. Le \textbf{quatrième} décrit l'architecture logicielle et les technologies retenues. Le \textbf{cinquième} illustre la réalisation par des captures d'écran commentées et des extraits de code. Le \textbf{sixième} rend compte de la stratégie de test et des résultats obtenus. Une conclusion générale dresse le bilan et ouvre des perspectives. Les annexes rassemblent la matrice de traçabilité complète, le guide d'installation et le déroulé de démonstration.

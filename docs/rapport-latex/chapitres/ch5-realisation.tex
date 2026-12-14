@@ -1,0 +1,308 @@
+\chapter{Réalisation}\label{ch:realisation}
+
+\introchapitre{Ce chapitre présente l'application réalisée. Les captures d'écran, prises par la suite Playwright sur la base de démonstration fictive, illustrent le parcours de chaque profil. Les extraits de code montrent comment les règles de gestion les plus sensibles sont mises en œuvre dans la couche service et dans la base. Le chapitre se termine par les documents PDF générés et le jeu de démonstration.}
+
+\section{Accès à la plateforme}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/01-connexion.png}
+\caption{Écran de connexion et accès aux inscriptions}\label{fig:connexion}
+\end{figure}
+
+L'écran de connexion (figure~\ref{fig:connexion}) ouvre les deux parcours d'inscription : celui de l'étudiant (F1.1), avec son numéro, sa filière et son année, et celui de l'entreprise (F1.2). Une entreprise peut se connecter dès son inscription, mais ne peut publier aucune offre tant que le coordinateur ne l'a pas validée (RG3). Après authentification, chaque profil arrive sur son propre espace ; une route réservée à un autre rôle affiche « Page introuvable » et l'API répond par un refus (403).
+
+\section{Parcours de l'étudiant}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/02-etudiant-dossier.png}
+\caption{Tableau de bord de l'étudiant (F7.2)}\label{fig:dossier}
+\end{figure}
+
+Le \textbf{tableau de bord} (figure~\ref{fig:dossier}) présente une frise du parcours avec une seule étape courante. Il distingue le quota de candidatures actives (RG17, « 1 candidature active sur 5 ») des propositions à confirmer, listées avec leur échéance réelle et l'action « Comparer mes propositions ». Le délai de confirmation est lu dans les paramètres de l'année.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/03-etudiant-catalogue.png}
+\caption{Catalogue des offres et filtres (F2.4)}\label{fig:catalogue}
+\end{figure}
+
+Le \textbf{catalogue} (figure~\ref{fig:catalogue}) n'affiche que les offres publiées de la filière de l'étudiant dont la date limite n'est pas dépassée (RG13). Les filtres (type, ville, secteur, recherche) sont conservés dans l'adresse : un lien partagé, le retour arrière ou la pagination restituent la même recherche. Le nombre de résultats est annoncé aux lecteurs d'écran.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/04-etudiant-candidatures.png}
+\caption{Suivi des candidatures et propositions à confirmer (F3.2, F3.5)}\label{fig:candidatures}
+\end{figure}
+
+L'écran \textbf{Mes candidatures} (figure~\ref{fig:candidatures}) regroupe en tête les propositions acceptées, avec leur échéance au format civil (« Échéance le 17 décembre 2026, 13 h »). Il liste ensuite chaque candidature avec son état, la suite attendue et les pièces déposées (CV et lettre au format PDF). Une candidature encore à l'état envoyé peut être retirée.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/05-etudiant-confirmation.png}
+\caption{Confirmation d'un stage (F3.6, RG22, RG23)}\label{fig:confirmation}
+\end{figure}
+
+La \textbf{confirmation} (figure~\ref{fig:confirmation}) se fait dans une boîte de dialogue qui annonce les acceptations qui seront annulées. Le choix est ainsi explicite avant l'opération atomique décrite dans l'extrait~\ref{lst:confirm}.
+
+\begin{lstlisting}[language=JavaModerne, caption={Confirmation atomique d'une candidature -- \code{ApplicationService.confirm} (extrait)}, label=lst:confirm]
+public Confirmation confirm(Actor actor, long applicationId) {
+    actor.require(Role.ETUDIANT);
+    Application target = owned(actor, applicationId);      // RG6 : propriété
+    years.lockForMutation(target.getYearId());             // année non archivée (RG48)
+    lockStudent(actor.id());                               // SELECT ... FOR UPDATE
+    em.refresh(target);
+    if (target.getStatus() == ApplicationStatus.CONFIRMEE) {
+        Agreement existing = agreements.findByApplicationId(applicationId).orElseThrow();
+        return new Confirmation(existing.getId(), List.of(), true);   // idempotent
+    }
+    // Verrouillage des offres concernées dans un ordre fixe : aucun interblocage
+    TreeSet<Long> offerIds = new TreeSet<>();
+    offerIds.add(target.getOfferId());
+    accepted.forEach(a -> offerIds.add(a.getOfferId()));
+    for (Long id : offerIds) { offers.lockById(id).orElseThrow(); }
+    // RG23 : un seul stage confirmé par type et par année
+    if (alreadyConfirmed > 0) {
+        throw BusinessException.conflict("TYPE_ALREADY_CONFIRMED", "...");
+    }
+    target.confirm(now);
+    for (Application other : accepted) {              // RG22 : les autres acceptations
+        if (other.isExpiredAt(now)) { expireOne(other, now); continue; }
+        other.cancel(now);                            // place libérée, entreprise notifiée
+    }
+    ...                                               // convention brouillon (F4.1), audit
+}
+\end{lstlisting}
+
+Deux confirmations simultanées du même étudiant sont sérialisées par le verrou de sa ligne \code{student}. La contrainte d'unicité conditionnelle (\code{confirmed\_guard}) constitue un second rempart : si une écriture concurrente passait malgré tout, la base la refuserait et le service la traduirait par le même code métier.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[b]{0.30\linewidth}
+  \centering\includegraphics[width=\linewidth]{captures/06-mobile-etudiant-dossier.png}
+  \caption{Dossier étudiant sur mobile (375 px)}\label{fig:mobile-etu}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.30\linewidth}
+  \centering\includegraphics[width=\linewidth]{captures/15-mobile-coordination.png}
+  \caption{Pilotage sur mobile (375 px)}\label{fig:mobile-coord}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.34\linewidth}
+  \small
+  L'interface est \textbf{adaptative}. Sur un écran de 375 pixels, la navigation se replie dans un menu, les filtres se regroupent sous un bouton et les tableaux deviennent des listes. Aucun défilement horizontal de la page n'apparaît sur les 22 écrans contrôlés, de 320 à 1440 pixels de large.
+  \vspace{1.2cm}
+\end{minipage}
+\end{figure}
+
+\section{Parcours de l'entreprise}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/07-entreprise-offres.png}
+\caption{Gestion des offres par l'entreprise (F2.1, F2.2)}\label{fig:offres}
+\end{figure}
+
+L'entreprise suit ses offres par état : brouillon, en validation, publiée, refusée ou clôturée (figure~\ref{fig:offres}). Pour chaque offre, elle voit les places réservées, le nombre de candidatures à traiter et la date limite. Une offre refusée revient avec le motif du coordinateur et peut être corrigée puis soumise à nouveau.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth,height=0.5\textheight,keepaspectratio]{captures/08-entreprise-convention.png}
+\caption{Convention à compléter par l'entreprise (F4.2)}\label{fig:convention}
+\end{figure}
+
+La convention brouillon est créée automatiquement à la confirmation (F4.1). L'entreprise y désigne le tuteur et renseigne le sujet, les missions et la gratification (figure~\ref{fig:convention}). Un champ manquant est refusé, avec un récapitulatif d'erreurs relié aux champs concernés (RG25). La soumission transmet la convention au coordinateur de la filière.
+
+\section{Parcours de l'enseignant}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/09-enseignant-jurys.png}
+\caption{Jurys de l'enseignant et saisie des notes (F6.5)}\label{fig:jurys}
+\end{figure}
+
+L'enseignant retrouve ses encadrements, ses jurys et ses indisponibilités. L'écran \textbf{Mes jurys} (figure~\ref{fig:jurys}) n'affiche que les soutenances où il siège (RG6) : rôle, état de préparation, créneau, salle et note. Il peut modifier sa note jusqu'à la validation du procès-verbal, qui la verrouille ensuite (RG43).
+
+\section{Parcours du coordinateur}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,height=0.62\textheight,keepaspectratio]{captures/10-coordination-pilotage.png}
+\caption{Tableau de bord de pilotage du coordinateur (F7.3)}\label{fig:pilotage}
+\end{figure}
+
+Le \textbf{pilotage} (figure~\ref{fig:pilotage}) place en tête les dossiers à traiter, chacun avec une action vers la liste concernée. Il présente ensuite plusieurs indicateurs, tous calculés par des requêtes SQL d'agrégation sur le même périmètre (année et filières choisies) :
+\begin{itemize}
+  \item les offres publiées, réparties par secteur et par ville ;
+  \item le taux de placement par filière ;
+  \item la charge des encadrants.
+\end{itemize}
+Les exports CSV reprennent exactement ce périmètre. Une année archivée est signalée en lecture seule.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/11-coordination-validations.png}
+\caption{File des validations (F1.6, F2.3, F4.3)}\label{fig:validations}
+\end{figure}
+
+Les \textbf{validations} (figure~\ref{fig:validations}) regroupent les comptes d'entreprise, les offres et les conventions en attente. Chaque décision est motivée, notifiée et journalisée (RG45). La file est paginée côté serveur et son total est identique au compteur du tableau de bord.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/12-coordination-soutenances.png}
+\caption{Préparation et planification des soutenances (F6.2, F6.3)}\label{fig:soutenances}
+\end{figure}
+
+L'écran des \textbf{soutenances} (figure~\ref{fig:soutenances}) affiche l'état de préparation de chaque PFE, calculé par le serveur avec la même règle que la planification (\code{DefenseReadiness}). Les dossiers sont prêts à planifier, bloqués par un prérequis manquant (encadrant, jury ou rapport final) ou déjà planifiés. Un conflit de créneau est rejeté par le contrôle de l'extrait~\ref{lst:conflit}, et l'écran en explique la cause, par exemple : « Salle A101 de 09 h à 09 h 45 ; Pr. Rachid El Fassi siège dans un autre jury ».
+
+\begin{lstlisting}[language=JavaModerne, caption={Détection des conflits de salle et de jury (RG40) -- \code{DefenseService.requireFree}}, label=lst:conflit]
+private void requireFree(long defenseId, Long roomId, Instant start, Instant end,
+                         Collection<Long> teachers) {
+    List<String> conflicts = new ArrayList<>();
+    if (roomId != null) {        // intervalles demi-ouverts : début < fin' ET fin > début'
+        conflicts.addAll(jdbc.queryForList("""
+            SELECT CONCAT('SALLE#', b.room_id) FROM room_booking b
+            WHERE b.room_id = ? AND b.starts_at < ? AND b.ends_at > ? AND b.defense_id <> ?""",
+            String.class, roomId, Sql.utc(end), Sql.utc(start), defenseId));
+    }
+    // Même recherche pour les jurés et leurs indisponibilités déclarées (teacher_booking)
+    ...
+    if (!conflicts.isEmpty()) {
+        throw BusinessException.conflict("DEFENSE_BOOKING_CONFLICT",
+            "Créneau indisponible : salle ou juré déjà réservé sur cette période (RG40).",
+            Map.of("conflicts", conflicts.stream().distinct().toList()));
+    }
+}
+\end{lstlisting}
+
+Cette recherche n'intervient qu'après le verrouillage des salles et des jurés par identifiants triés. Deux planifications concurrentes sur la même ressource sont donc sérialisées, et la seconde voit la réservation de la première.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth,height=0.5\textheight,keepaspectratio]{captures/13-coordination-pv.png}
+\caption{Procès-verbal de soutenance et calcul de la note (F6.5, RG41--RG43)}\label{fig:pv}
+\end{figure}
+
+Le \textbf{procès-verbal} (figure~\ref{fig:pv}) réunit les notes du jury, leur moyenne (60\,\%), la note du tuteur (40\,\%), la note finale et la mention. Le calcul est fait en décimal exact (extrait~\ref{lst:note}). Une demande de rectification motivée reste en attente de la décision du coordinateur ; elle produit alors une nouvelle version du PV.
+
+\begin{lstlisting}[language=JavaModerne, caption={Calcul de la note finale d'un PFE (RG41) -- \code{GradeCalculator.pfe}}, label=lst:note]
+public static Result pfe(List<BigDecimal> juryGrades, BigDecimal tutorGrade,
+                         int juryWeight, int tutorWeight, Thresholds t) {
+    if (juryWeight + tutorWeight != 100) {
+        throw new IllegalArgumentException("Les pondérations doivent totaliser 100");
+    }
+    BigDecimal jury = mean(juryGrades);
+    BigDecimal exact = jury.multiply(BigDecimal.valueOf(juryWeight), MC)
+            .add(tutorGrade.multiply(BigDecimal.valueOf(tutorWeight), MC), MC)
+            .divide(HUNDRED, MC);              // pondérations paramétrées par année (RG46)
+    return result(jury, tutorGrade, exact, t); // mention décidée sur la valeur exacte
+}
+\end{lstlisting}
+
+Par exemple, avec des notes de jury de 14, 16 et 18 et une note de tuteur de 15, on obtient $0{,}6 \times 16 + 0{,}4 \times 15 = \mathbf{15{,}60}$, soit la mention \emph{Bien}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{captures/14-coordination-historique.png}
+\caption{Historique des décisions de la filière (F7.5, RG45)}\label{fig:historique}
+\end{figure}
+
+L'\textbf{historique} (figure~\ref{fig:historique}) liste, du plus récent au plus ancien, les décisions et changements d'état des filières du coordinateur : date, auteur et rôle, code d'action, objet, motif. Il se filtre par année et par code d'action.
+
+\section{Mise en œuvre des règles transverses}
+
+\subsection{Cycle de vie codé dans l'énumération}
+
+\begin{lstlisting}[language=JavaModerne, caption={Transitions autorisées d'une candidature (RG18) -- \code{ApplicationStatus}}, label=lst:etats]
+public enum ApplicationStatus {
+    SOUMISE, EN_EXAMEN, ENTRETIEN, ACCEPTEE, REFUSEE, RETIREE, CONFIRMEE, ANNULEE, EXPIREE;
+
+    /** Statuts comptés dans le plafond de candidatures actives (RG17). */
+    public static final Set<ApplicationStatus> ACTIVE = EnumSet.of(SOUMISE, EN_EXAMEN, ENTRETIEN);
+
+    /** Transitions autorisées ; toute autre est interdite (RG18). */
+    public boolean canMoveTo(ApplicationStatus next) {
+        return switch (this) {
+            case SOUMISE   -> next == EN_EXAMEN || next == RETIREE;
+            case EN_EXAMEN -> next == ENTRETIEN || next == RETIREE;
+            case ENTRETIEN -> next == ENTRETIEN || next == ACCEPTEE || next == REFUSEE
+                              || next == RETIREE;
+            case ACCEPTEE  -> next == CONFIRMEE || next == ANNULEE || next == EXPIREE;
+            default        -> false;
+        };
+    }
+}
+\end{lstlisting}
+
+La même définition de « candidature active » sert au contrôle du service, au compteur du tableau de bord et à l'export CSV : les trois chiffres ne peuvent donc pas diverger.
+
+\subsection{Cloisonnement dans les requêtes (RG6)}
+
+\begin{lstlisting}[language=JavaModerne, caption={Périmètre appliqué en SQL à la liste des soutenances -- \code{DefenseQueries.list}}, label=lst:rg6]
+if (actor.role() == Role.COORDINATEUR) {
+    Set<Long> programs = scopes.coordinatorPrograms(actor.id());
+    if (programs.isEmpty()) {
+        return List.of();                                  // hors périmètre : liste vide
+    }
+    sql.append(" AND g.program_id IN (").append(Sql.placeholders(programs)).append(")");
+    args.addAll(programs);
+} else if (actor.role() == Role.ENSEIGNANT) {
+    sql.append(" AND jm.teacher_id IS NOT NULL");          // seulement ses jurys
+} else if (actor.role() == Role.ETUDIANT) {
+    sql.append(" AND g.student_id = ?");                   // seulement son dossier
+    args.add(actor.id());
+} else {
+    return List.of();                                      // entreprise : aucun accès
+}
+\end{lstlisting}
+
+Le même principe s'applique aux fichiers, aux exports, aux tableaux de bord et à l'historique. Le filtre n'est jamais délégué à l'interface : une requête forgée à la main ne renvoie que les données autorisées.
+
+\section{Documents générés}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+  \centering\fbox{\includegraphics[width=0.95\linewidth,page=1]{exemples/convention-exemple.pdf}}
+  \caption{Convention générée (page 1)}\label{fig:pdf-convention}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+  \centering\fbox{\includegraphics[width=0.95\linewidth,page=1]{exemples/pv-exemple.pdf}}
+  \caption{Procès-verbal de soutenance}\label{fig:pdf-pv}
+\end{minipage}
+\end{figure}
+
+À la validation, la convention est composée avec OpenPDF à partir de l'instantané validé (figure~\ref{fig:pdf-convention}). Elle comprend :
+\begin{itemize}
+  \item un en-tête de l'établissement et un cartouche portant le numéro \code{CONV-AAAA-nnnn} ;
+  \item les parties « entre les soussignés » ;
+  \item sept articles : objet, période et lieu, missions, encadrement, gratification, statut du stagiaire, avenant ;
+  \item la mention « Fait à Khouribga, le \ldots{} » et des cadres de signature nommés.
+\end{itemize}
+Chaque page porte « Page $x$ / $y$ ». Le procès-verbal (figure~\ref{fig:pdf-pv}) partage le même en-tête. Il présente les notes du jury en tableau et le résultat (note finale, mention, décision) dans un encadré. Les deux exemples ont été générés sur des données fictives.
+
+\section{Jeu de données de démonstration}
+
+Le profil \code{demo} recrée la base \code{stageensa\_demo} et rejoue un historique fictif \textbf{par les services métier}, et non par des insertions SQL directes. Chaque donnée de démonstration respecte donc les mêmes règles que les données réelles. Une horloge de démonstration fixe les instants simulés pendant la génération, sans jamais dépasser l'heure réelle, puis revient à l'heure du système. Le générateur refuse de s'exécuter sur une base dont le nom ne se termine pas par \code{\_demo}.
+
+\begin{table}[H]
+\centering
+\caption{Volumes du jeu de démonstration comparés au minimum de l'énoncé}\label{tab:demo}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Élément} & \textbf{Minimum exigé} & \textbf{Jeu livré} \\
+\midrule
+Étudiants & 30 & \textbf{42} \\
+Entreprises & 10 & \textbf{12} (dont 10 validées) \\
+Offres & 25 & \textbf{28} \\
+Candidatures & 60 & \textbf{71} \\
+Conventions & -- & 18 \\
+Soutenances & -- & 10 \\
+Comptes (tous profils) & -- & 74 \\
+Années universitaires & -- & 2 (dont 2025--2026 archivée) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La génération complète prend de 15 à 20 secondes. Relancée plus de dix fois, elle a produit à chaque exécution des volumes identiques, contrôlés en SQL.
+
+\conclusionchapitre{Les quatre profils disposent de parcours complets, accessibles et adaptés au mobile. Les règles de gestion sont visibles à l'écran (échéances, motifs, blocages expliqués) et garanties dans le code (transitions codées, verrous ordonnés, périmètre SQL). Le chapitre suivant présente les tests qui le démontrent.}

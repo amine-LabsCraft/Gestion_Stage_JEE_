@@ -1,0 +1,210 @@
+\chapter{Tests et validation}\label{ch:tests}
+
+\introchapitre{Une règle de gestion n'est considérée comme réalisée qu'une fois prouvée par une exécution. Ce chapitre présente la stratégie de test, l'environnement de recette, puis les résultats par niveau : tests du backend sur MySQL, tests de composants, scénarios de bout en bout, concurrence, performance et accessibilité. Il se termine par les défauts découverts et corrigés, et par les limites qui subsistent.}
+
+\section{Stratégie de test}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+  \fill[ensableu!80] (0,0) -- (9,0) -- (7.2,1.3) -- (1.8,1.3) -- cycle;
+  \fill[ensableu!55] (1.8,1.4) -- (7.2,1.4) -- (5.85,2.4) -- (3.15,2.4) -- cycle;
+  \fill[ensarouge!70] (3.15,2.5) -- (5.85,2.5) -- (4.5,3.5) -- cycle;
+  \node[white, align=center] at (4.5,0.62) {\textbf{Backend : JUnit 5 sur MySQL réel}\\ 73 tests (règles, sécurité, concurrence, PDF, CSV)};
+  \node[white, align=center] at (4.5,1.88) {\textbf{Composants : Vitest}\\ 18 tests};
+  \node[white, align=center] at (4.5,2.95) {\textbf{E2E}\\ 30};
+  \node[anchor=west, text width=5.2cm, color=gristexte] at (9.4,2.95) {Playwright dans le navigateur, axe-core (WCAG 2.1 AA), captures};
+  \node[anchor=west, text width=5.2cm, color=gristexte] at (9.4,1.88) {Testing Library : focus, filtres, affichage du dossier};
+  \node[anchor=west, text width=5.2cm, color=gristexte] at (9.4,0.62) {Transactions concurrentes, agrégations SQL, courriels capturés par Mailpit};
+\end{tikzpicture}
+\caption{Pyramide des tests de StageENSA}\label{fig:pyramide}
+\end{figure}
+
+Les choix de test découlent des risques identifiés au chapitre~\ref{ch:contexte} :
+\begin{itemize}
+  \item \textbf{Base réelle plutôt que simulée.} Les verrous, les contraintes conditionnelles et les agrégations ne se comportent fidèlement que sur le vrai moteur. Les tests d'intégration s'exécutent donc sur une base MySQL 8.4 jetable (\code{stageensa\_test}), réinitialisée par Flyway avant chaque suite.
+  \item \textbf{Vraie concurrence.} Les scénarios concurrents lancent deux transactions réelles dans deux fils d'exécution synchronisés, puis vérifient qu'une seule réussit.
+  \item \textbf{Courriels capturés.} Les envois passent par un vrai serveur SMTP de développement (Mailpit), interrogé par son API pour vérifier destinataires et contenus.
+  \item \textbf{Parcours dans le navigateur.} Playwright pilote Microsoft Edge sur l'application démarrée, avec la base de démonstration ; les effets des scénarios d'écriture sont contrôlés en SQL.
+  \item \textbf{Données fictives uniquement}, jamais de données personnelles réelles.
+\end{itemize}
+
+\section{Environnement de recette}
+
+\begin{table}[H]
+\centering
+\caption{Environnement de recette}\label{tab:env-recette}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+\toprule
+Système & Windows 11 Pro, processeur i7-13620H, 16 Go de mémoire \\
+Java & JDK 21.0.13 (Microsoft Build of OpenJDK), Maven Wrapper \\
+Base & MySQL 8.4 LTS sous Docker Compose ; isolation READ COMMITTED, UTC \\
+Courriel & Mailpit (SMTP de développement) \\
+Frontend & Node 22, npm, Vite 8 \\
+Navigateur & Microsoft Edge pour Playwright \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tests du backend}
+
+La commande \code{./mvnw -B -ntp clean verify} compile le projet et exécute l'ensemble des tests unitaires et d'intégration. La dernière exécution, le 12 décembre 2026 sur un MySQL 8.4 et un Mailpit jetables, s'est terminée par \textbf{BUILD SUCCESS : 73 tests, 0 échec, 0 ignoré}, en 1 min 23 s.
+
+\begin{xltabular}{\linewidth}{@{}l r X@{}}
+\caption{Détail des tests du backend (exécution du 12 décembre 2026)}\label{tab:tests-backend}\\
+\toprule
+\textbf{Classe de test} & \textbf{Tests} & \textbf{Objet} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Classe de test} & \textbf{Tests} & \textbf{Objet} \\
+\midrule
+\endhead
+ApiSecurityIT & 7 & Codes HTTP selon la session et le rôle, CSRF, révocation immédiate, cloisonnement par filière et par entreprise, dépôts PDF, neutralisation des formules dans les CSV, documentation publique, droits sur les routes de l'assistant \\
+BusinessRulesIT & 6 & Règles de gestion transverses : transitions, quotas, délais, paramètres \\
+CatalogAccountsAgreementIT & 4 & Inscription, e-mail unique et BCrypt, catalogue, convention \\
+ConcurrencyIT & 5 & Confirmations et acceptations concurrentes, numéro de convention, réservations de salle et de juré \\
+DiagnosticRegressionIT & 11 & Non-régression des écarts D01 à D12 \\
+DossierCoherenceIT & 4 & Cohérence entre dossier étudiant, file de validation et tableau de bord \\
+DossierPilotageIT & 2 & Agrégations du pilotage et taux de placement \\
+ListFiltersIT & 1 & Filtres et pagination des listes côté serveur \\
+MailDispatcherIT & 5 & File de courriels : réservation atomique, reprise, échec observable \\
+NotificationMailIT & 3 & Notifications et courriels reçus par Mailpit \\
+MinutesRectificationIT & 1 & Rectification du PV avec le barème engagé \\
+ArchivedAccountIT & 1 & Compte présent dans une année archivée \\
+YearArchiveIT & 1 & Année archivée en lecture seule, y compris pour les tâches \\
+ParcoursPfeIT & 1 & Parcours PFE complet, de l'offre au PV \\
+EndpointSmokeIT & 1 & Toutes les routes répondent sans erreur 5xx \\
+GradeCalculatorTest & 15 & Moyennes, pondérations, arrondis et mentions aux seuils \\
+CsvTest & 3 & Échappement des séparateurs et des formules \\
+PdfServiceTest & 2 & Contenu et accents des PDF générés \\
+\midrule
+\textbf{Total} & \textbf{73} & \textbf{0 échec, 0 ignoré} \\
+\bottomrule
+\end{xltabular}
+
+\section{Tests du frontend et de bout en bout}
+
+\begin{table}[H]
+\centering
+\caption{Résultats des tests du frontend et des parcours}\label{tab:tests-front}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{4.4cm} X@{}}
+\toprule
+\textbf{Suite} & \textbf{Commande} & \textbf{Résultat} \\
+\midrule
+Qualité statique & \code{npm run lint}, \code{npm run typecheck} & 0 avertissement ESLint (règles d'accessibilité jsx-a11y comprises) ; TypeScript strict sans erreur \\
+Composants & \code{npm test} (Vitest) & \textbf{18 tests réussis} : focus du catalogue, dossier à deux stages, résultat hors PFE\ldots \\
+Build & \code{npm run build} & Paquet JavaScript de 438 ko (126 ko compressé) \\
+Bout en bout & \code{npm run test:e2e} avec écritures et captures & \textbf{30 tests réussis} : 21 parcours et affichages, 8 scénarios d'écriture contrôlés en SQL, 1 scénario de génération des 15 captures \\
+Dépendances & \code{npm audit} & 0 vulnérabilité connue \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les parcours de lecture couvrent les quatre profils sur 22 écrans, à 1440 et à 375 pixels, sans erreur serveur ni débordement horizontal. Les scénarios d'écriture rejouent notamment :
+\begin{itemize}
+  \item le moment 1 complet de la démonstration ;
+  \item une offre créée puis refusée avec motif ;
+  \item une inscription, le dépôt d'un CV et une candidature ;
+  \item le refus d'un entretien déjà passé ;
+  \item la signature d'une convention et le commentaire d'un rapport.
+\end{itemize}
+
+\section{Scénarios critiques de concurrence}
+
+\begin{table}[H]
+\centering
+\caption{Scénarios critiques vérifiés sur MySQL}\label{tab:concurrence}
+\begin{tabularx}{\linewidth}{@{}X >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+\textbf{Scénario} & \textbf{Résultat attendu et constaté} \\
+\midrule
+Deux confirmations simultanées du même étudiant & Une seule réussit ; une seule convention créée \\
+Deux acceptations simultanées sur la dernière place & Une seule réussit ; l'autre est refusée \\
+Deux validations simultanées de conventions & Numéros \code{CONV-AAAA-nnnn} distincts \\
+Deux réservations simultanées d'une salle ou d'un juré & Une seule réussit ; conflit 409 explicite \\
+Tâches planifiées exécutées plusieurs fois & Aucune notification en double \\
+Échec SMTP puis reprise & Courriel envoyé une fois la reprise effectuée \\
+Écriture sur une année archivée & Refus 409 \code{YEAR\_ARCHIVED} \\
+Taux de placement sans inscrit & « Non calculable » au lieu d'une division par zéro \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Performance}
+
+Le scénario REC-02 enrichit la base de démonstration à 542 étudiants et 2\,071 candidatures fictifs. Chaque liste principale reçoit 20 requêtes de préchauffage, puis 200 requêtes mesurées. Pour une cible de 500 ms, le 95\textsuperscript{e} centile reste compris entre 16 et 28 ms sur les douze listes.
+
+\begin{table}[H]
+\centering
+\caption{Temps de réponse au 95\textsuperscript{e} centile (scénario REC-02)}\label{tab:perf}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Liste} & \textbf{p95} \\
+\midrule
+Tableau de bord du coordinateur & 28 ms \\
+Export CSV & 26 ms \\
+Comptes & 24 ms \\
+Catalogue des offres & 24 ms \\
+Candidatures reçues par l'entreprise & 23 ms \\
+Ensemble des douze listes & 16 à 28 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les réponses restent filtrées par filière pendant la mesure : la coordinatrice des filières IID et GI voit 229 étudiants, et non la totalité.
+
+\section{Accessibilité}
+
+L'audit automatique axe-core, intégré aux parcours Playwright, ne relève \textbf{aucune violation WCAG 2.1 AA} sur les pages et les règles testées. Les tests vérifient aussi :
+\begin{itemize}
+  \item la navigation au clavier, dont le lien d'évitement vers le contenu ;
+  \item le maintien du focus après une recherche ;
+  \item l'annonce du nombre de résultats aux lecteurs d'écran.
+\end{itemize}
+Un contrôle complémentaire de 13 écrans sur quatre largeurs, de 320 à 1440 pixels, confirme l'absence de défilement horizontal de la page.
+
+\section{Défauts découverts et corrigés}
+
+La recette a joué son rôle : elle a révélé des défauts, qui ont été reproduits, corrigés puis couverts par un test de non-régression. Le diagnostic du 12 décembre 2026 a ainsi identifié douze écarts, notés D01 à D12. Onze sont corrigés :
+\begin{itemize}
+  \item la réservation atomique de la file de courriels ;
+  \item une file de validation paginée côté serveur et alignée sur le pilotage ;
+  \item l'expiration unifiée des acceptations ;
+  \item le résultat d'un stage hors PFE, issu de l'évaluation du tuteur ;
+  \item l'accès aux deux stages d'une même année ;
+  \item les convocations révisées après un changement de salle ou d'entretien ;
+  \item la cohérence du jury après un changement d'encadrant ;
+  \item le refus d'un avenant qui dépasserait la date de soutenance ;
+  \item la rectification du PV avec le barème engagé ;
+  \item l'interdiction de supprimer un compte présent dans une année archivée.
+\end{itemize}
+Le douzième, D11 (remplacement d'un stage dont la convention est annulée), relève d'une interprétation de RG23 et attend la décision de l'encadrant.
+
+Une difficulté d'environnement mérite aussi d'être signalée. Avec le JDK 21.0.8, dont la base de fuseaux horaires date de 2025, Casablanca était placée à UTC+01 en décembre 2026, alors que Windows et le navigateur appliquaient UTC+00. Un créneau calculé à 10 h s'affichait donc à 9 h. Le passage au JDK 21.0.13, et à sa base de fuseaux de 2026, a aligné les deux ; toutes les suites ont été rejouées sur ce JDK, désormais prérequis.
+
+\section{Bilan de conformité}
+
+\begin{table}[H]
+\centering
+\caption{Bilan de conformité à l'issue de la recette}\label{tab:bilan}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Exigences} & \textbf{Total} & \textbf{Conformes} & \textbf{À clarifier} \\
+\midrule
+Fonctionnalités (F1.1 -- F7.5) & 36 & \statut{ok}{\nbFonctionsConformes} & \statut{attente}{1 (F1.5)} \\
+Règles de gestion (RG1 -- RG48) & 48 & \statut{ok}{\nbReglesConformes} & 0 \\
+Livrables obligatoires & 2 & \statut{ok}{2} & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{alerte}[title=Limites constatées]
+\begin{itemize}[leftmargin=*]
+  \item Seule l'instance MySQL 8.4 LTS sous Docker a été vérifiée ; une installation MySQL native d'une autre version n'a pas été testée.
+  \item Les interprétations du chapitre~\ref{ch:conception} (F1.5, D09, D11) attendent la validation de l'encadrant ; une décision différente impliquerait la mise à jour de la conception, du code et des tests concernés.
+  \item Les mesures de performance ont été réalisées sur un poste de développement et non sur un serveur de production.
+\end{itemize}
+\end{alerte}
+
+\conclusionchapitre{Tous les tests automatisés sont au vert : 73 tests backend, 18 tests de composants et 30 scénarios de bout en bout. Les invariants concurrents tiennent sur le vrai moteur de base de données, les temps de réponse restent très en deçà de la cible et l'audit d'accessibilité ne relève aucune violation. Les points ouverts sont identifiés et documentés.}

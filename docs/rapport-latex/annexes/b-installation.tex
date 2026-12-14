@@ -1,0 +1,71 @@
+\chapter{Guide d'installation et d'exécution}\label{an:installation}
+
+Cette annexe résume le fichier \code{README.md} (livrable 1) et le guide d'exploitation \code{docs/RUNBOOK.md}. Les commandes se lancent depuis la racine du projet, dans PowerShell sous Windows.
+
+\section{Prérequis}
+
+\begin{table}[H]
+\centering
+\caption{Prérequis logiciels}\label{tab:prerequis}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Outil} & \textbf{Version} & \textbf{Rôle} \\
+\midrule
+JDK & 21.0.13 ou plus récent & Compilation et exécution du backend (base de fuseaux 2026) \\
+Node.js & 22.12 ou plus récent & Interface React et tests Playwright \\
+Docker Desktop & moteur démarré & MySQL 8.4 et Mailpit \\
+Navigateur & Edge ou Chrome & Utilisation et tests de bout en bout \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Lancement en une commande}
+
+\begin{lstlisting}[numbers=none, caption={Lancement automatique avec le jeu de démonstration}]
+.\docs\start-stageensa.ps1 -Seed     # démarre MySQL, Mailpit, l'API et l'interface
+.\docs\start-stageensa.ps1 -Status   # état des services
+.\docs\start-stageensa.ps1 -Stop     # arrêt (les données sont conservées)
+\end{lstlisting}
+
+Le script vérifie les prérequis et crée le fichier \code{.env} s'il manque, avec des secrets aléatoires jamais affichés. Il démarre ensuite les conteneurs, crée la base de démonstration et compile l'application si nécessaire. Il lance l'API et l'interface, attend qu'elles répondent, puis ouvre le navigateur.
+
+\section{Lancement manuel}
+
+\begin{lstlisting}[numbers=none, caption={Lancement manuel pas à pas}]
+node scripts/init-env.mjs                  # 1. secrets locaux dans .env
+docker compose up -d --wait                # 2. MySQL 8.4 et Mailpit
+
+cd backend                                 # 3. API (terminal 1)
+.\mvnw.cmd -B -ntp clean verify            #    compilation et 73 tests
+$env:SPRING_PROFILES_ACTIVE='demo'; $env:STAGEENSA_DB_NAME='stageensa_demo'
+$env:STAGEENSA_DEMO_SEED='true'; java -jar target\stageensa-1.0.0.jar
+
+cd frontend                                # 4. interface (terminal 2)
+npm ci; npm run dev
+\end{lstlisting}
+
+\section{Adresses utiles}
+
+\begin{table}[H]
+\centering
+\caption{Services disponibles après le lancement}\label{tab:adresses}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Service} & \textbf{Adresse} \\
+\midrule
+Application & \url{http://127.0.0.1:5173} \\
+API (santé) & \url{http://127.0.0.1:8080/actuator/health} \\
+Swagger UI & \url{http://127.0.0.1:8080/api/v1/docs} \\
+Contrat OpenAPI & \url{http://127.0.0.1:8080/api/v1/openapi} \\
+Courriels capturés (Mailpit) & \url{http://127.0.0.1:8025} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exécution des tests}
+
+\begin{lstlisting}[numbers=none, caption={Commandes de test}]
+cd backend;  .\mvnw.cmd -B -ntp clean verify                 # 73 tests sur MySQL
+cd frontend; npm run lint; npm run typecheck; npm test; npm run build
+$env:STAGEENSA_E2E_WRITE='1'; $env:STAGEENSA_CAPTURES='1'; npm run test:e2e
+\end{lstlisting}

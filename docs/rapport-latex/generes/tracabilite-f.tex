@@ -1,0 +1,49 @@
+% Fichier généré par outils/generer_tables.py depuis docs/TRACABILITE.md : ne pas modifier.
+\begin{xltabular}{\linewidth}{@{}l c >{\raggedright\arraybackslash}p{4.2cm} X l@{}}
+\caption{Traçabilité des 36 fonctionnalités}\label{tab:trace-f}\\
+\toprule
+\textbf{Réf.} & \textbf{Page} & \textbf{Tâche, diagramme, scénario} & \textbf{Preuves automatisées} & \textbf{Statut} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Réf.} & \textbf{Page} & \textbf{Tâche, diagramme, scénario} & \textbf{Preuves automatisées} & \textbf{Statut} \\
+\midrule
+\endhead
+F1.1 & 4 & P03, D1, D2 · ACC-01 & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+F1.2 & 4 & P03, D1, D2 · ACC-01 & BusinessRulesIT & \statut{ok}{Conforme} \\
+F1.3 & 4 & P03, D1, D2 · ACC-01 & Playwright & \statut{ok}{Conforme} \\
+F1.4 & 4 & P03, D1, D2 · ACC-02 & ApiSecurityIT & \statut{ok}{Conforme} \\
+F1.5 & 4 & P03, D1, D2 · ACC-01 & ApiSecurityIT & \statut{attente}{À clarifier} \\
+F1.6 & 4 & P03, D1, D2 · ACC-02 & BusinessRulesIT & \statut{ok}{Conforme} \\
+F1.7 & 4 & P03, D1, D2 · ACC-02 & ApiSecurityIT & \statut{ok}{Conforme} \\
+F2.1 & 4 & P04, D2, D5 offre · OFF-02 & BusinessRulesIT, CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+F2.2 & 4 & P04, D2, D5 offre · OFF-01 & BusinessRulesIT & \statut{ok}{Conforme} \\
+F2.3 & 4 & P04, D2, D5 offre · OFF-01 & BusinessRulesIT & \statut{ok}{Conforme} \\
+F2.4 & 4 & P04, D2, D5 offre · OFF-01 & CatalogAccountsAgreementIT & \statut{ok}{Conforme} \\
+F3.1 & 4 & P05, D3 S1, D5 candidature · CAN-01 & ApiSecurityIT & \statut{ok}{Conforme} \\
+F3.2 & 4 & P05, D3 S1, D5 candidature · CAN-01 & CatalogAccountsAgreementIT, EndpointSmokeIT & \statut{ok}{Conforme} \\
+F3.3 & 4 & P05, D3 S1, D5 candidature · CAN-01 & BusinessRulesIT, ConcurrencyIT & \statut{ok}{Conforme} \\
+F3.4 & 4 & P05, D3 S1, D5 candidature · CAN-01 & BusinessRulesIT & \statut{ok}{Conforme} \\
+F3.5 & 4 & P05, D3 S1, D5 candidature · CAN-01 & CatalogAccountsAgreementIT, BusinessRulesIT & \statut{ok}{Conforme} \\
+F3.6 & 4 & P05, D3 S1, D5 candidature · CAN-02 & ConcurrencyIT, DiagnosticRegressionIT & \statut{ok}{Conforme} \\
+F4.1 & 4 & P05, D3 S2, D5 convention · CAN-02 & ConcurrencyIT, ParcoursPfeIT & \statut{ok}{Conforme} \\
+F4.2 & 4 & P06, D3 S2, D5 convention · CON-01 & CatalogAccountsAgreementIT, BusinessRulesIT & \statut{ok}{Conforme} \\
+F4.3 & 4 & P06, D3 S2, D5 convention · CON-01 & BusinessRulesIT, ParcoursPfeIT & \statut{ok}{Conforme} \\
+F4.4 & 4 & P06, D3 S2, D5 convention · CON-01 & CatalogAccountsAgreementIT, ConcurrencyIT & \statut{ok}{Conforme} \\
+F4.5 & 4 & P06, D3 S2, D5 convention · CON-02 & ParcoursPfeIT, BusinessRulesIT & \statut{ok}{Conforme} \\
+F5.1 & 5 & P06, D1, D2 · SUI-01 & BusinessRulesIT & \statut{ok}{Conforme} \\
+F5.2 & 5 & P07, D1, D2 · SUI-01 & ParcoursPfeIT, BusinessRulesIT & \statut{ok}{Conforme} \\
+F5.3 & 5 & P07, D1, D2 · SUI-01 & ParcoursPfeIT & \statut{ok}{Conforme} \\
+F5.4 & 5 & P07, D1, D2 · SUI-02 & ParcoursPfeIT & \statut{ok}{Conforme} \\
+F6.1 & 5 & P07, D2, D3 S3, D4 · SUI-02 & ParcoursPfeIT, ConcurrencyIT & \statut{ok}{Conforme} \\
+F6.2 & 5 & P08, D2, D3 S3, D4 · SOU-01 & ParcoursPfeIT & \statut{ok}{Conforme} \\
+F6.3 & 5 & P08, D2, D3 S3, D4 · SOU-01 & ConcurrencyIT, ParcoursPfeIT & \statut{ok}{Conforme} \\
+F6.4 & 5 & P08, D2, D3 S3, D4 · TRA-01 & ParcoursPfeIT & \statut{ok}{Conforme} \\
+F6.5 & 5 & P08, D2, D3 S3, D4 · SOU-02 & ParcoursPfeIT, GradeCalculatorTest & \statut{ok}{Conforme} \\
+F7.1 & 5 & P09, D1, D2, D7 · TRA-01 & NotificationMailIT, DossierCoherenceIT & \statut{ok}{Conforme} \\
+F7.2 & 5 & P09, D1, D2, D7 · REC-01 & ParcoursPfeIT, BusinessRulesIT, DossierPilotageIT & \statut{ok}{Conforme} \\
+F7.3 & 5 & P09, D1, D2, D7 · TRA-02 & BusinessRulesIT, EndpointSmokeIT, DossierPilotageIT & \statut{ok}{Conforme} \\
+F7.4 & 5 & P09, D1, D2, D7 · TRA-02 & ApiSecurityIT, CsvTest, EndpointSmokeIT, DossierPilotageIT & \statut{ok}{Conforme} \\
+F7.5 & 5 & P09, D1, D2, D7 · TRA-01 & CatalogAccountsAgreementIT, EndpointSmokeIT & \statut{ok}{Conforme} \\
+\bottomrule
+\end{xltabular}

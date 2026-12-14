@@ -1,0 +1,42 @@
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+\markboth{Conclusion générale et perspectives}{}
+
+\section*{Bilan}
+
+Ce projet avait pour objectif de concevoir et de réaliser StageENSA, une plateforme qui centralise le cycle de vie complet d'un stage à l'ENSA Khouribga, de la publication d'une offre jusqu'à la note finale. L'énoncé en faisait d'abord un exercice de conception : la difficulté résidait dans la richesse des règles de gestion bien plus que dans un algorithme.
+
+La démarche suivie a placé ces règles au centre. La conception UML (diagrammes D1 à D5, complétés par le modèle relationnel D6 et les composants D7) a précédé le développement. Une matrice de traçabilité a relié chaque fonctionnalité et chaque règle à son diagramme, à son code et à ses tests. Les choix de conception ont été justifiés : composition plutôt qu'héritage pour les profils, énumérations porteuses des transitions, tables d'association explicites, historique en ajout seul et documents versionnés.
+
+Sur le plan technique, l'application repose sur un monolithe modulaire Spring Boot~3.5 et Java~21, une interface React~19 en TypeScript et une base MySQL~8.4 versionnée par Flyway. Les invariants les plus sensibles, que plusieurs utilisateurs peuvent menacer au même instant, sont tenus par un protocole de verrous ordonnés et par des contraintes en base. Le cloisonnement des données par filière, entreprise et affectation est appliqué jusque dans les requêtes SQL, les fichiers et les exports.
+
+Les résultats sont mesurés et non supposés :
+\begin{itemize}
+  \item \textbf{\nbFonctionsConformes{} fonctionnalités sur 36} et \textbf{\nbReglesConformes{} règles sur 48} sont conformes et prouvées par exécution ;
+  \item \textbf{73 tests backend} sur MySQL réel, \textbf{18 tests de composants} et \textbf{30 scénarios de bout en bout} sont au vert ;
+  \item l'audit d'accessibilité ne relève \textbf{aucune violation WCAG~2.1~AA} sur les pages testées ;
+  \item les listes principales répondent en moins de \textbf{30 ms} au 95\textsuperscript{e} centile, sur un volume plus de dix fois supérieur au jeu de démonstration ;
+  \item le jeu de démonstration, entièrement fictif, dépasse les volumes exigés et se régénère à l'identique en moins de vingt secondes.
+\end{itemize}
+
+Au-delà du résultat, ce projet a été l'occasion de mettre en pratique des compétences essentielles de l'ingénieur logiciel :
+\begin{itemize}
+  \item modéliser un domaine métier dense ;
+  \item raisonner sur la concurrence et les transactions ;
+  \item sécuriser une application web ;
+  \item faire de la preuve par le test une discipline quotidienne.
+\end{itemize}
+
+\section*{Perspectives}
+
+Plusieurs prolongements permettraient de faire évoluer la plateforme vers un usage en production :
+\begin{itemize}
+  \item \textbf{Authentification unique} de l'établissement, pour éviter la gestion de mots de passe propres à l'application ;
+  \item \textbf{Signature électronique} de la convention, à la place du dépôt d'un PDF signé et numérisé ;
+  \item \textbf{Export Excel natif}, en complément du CSV ;
+  \item \textbf{Tableau de bord consolidé pour l'enseignant} : charge d'encadrement, rapports en attente, soutenances à venir ;
+  \item \textbf{Déploiement conteneurisé} sur un serveur de l'école, avec HTTPS, sauvegardes chiffrées et supervision ;
+  \item \textbf{Assistant documentaire} : l'extension optionnelle déjà réalisée pourrait être évaluée auprès des étudiants, sous réserve d'un cadre clair sur les données transmises au service de modèle de langage.
+\end{itemize}
+
+Enfin, trois interprétations de l'énoncé (F1.5, D09 et D11) ont été soumises à l'encadrant. Chacune a été implémentée de manière réversible : la décision retenue pourra être appliquée rapidement, accompagnée des tests correspondants.

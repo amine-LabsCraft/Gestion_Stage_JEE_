@@ -19,7 +19,7 @@ Ce dossier regroupe la conception, le rapport, les preuves de recette et l'explo
 | **Livrable 1** · Code source du backend Spring Boot | [`backend/`](../backend) |
 | **Livrable 1** · Jeu de données de démonstration (au moins 30 étudiants, 10 entreprises, 25 offres, 60 candidatures) | Profil `demo` (`backend/.../demo/DemoSeeder.java`) : 42 étudiants, 12 entreprises, 28 offres, 71 candidatures. Volumes mesurés en SQL dans [validation/RECETTE-2026-12-12.md](validation/RECETTE-2026-12-12.md). Contenu dans [DEMONSTRATION.md](DEMONSTRATION.md). |
 | **Livrable 1** · README avec les instructions d'installation et d'exécution | [README racine](../README.md), complété par [RUNBOOK.md](RUNBOOK.md) et le [script de lancement](start-stageensa.ps1) |
-| **Livrable 2** · Rapport technique en 7 parties | [RAPPORT.md](RAPPORT.md) (détail ci-dessous) |
+| **Livrable 2** · Rapport technique en 7 parties | [Rapport PDF mis en forme](rapport-latex/StageENSA-Rapport-JEE.pdf) (LaTeX, format rapport de PFE, [sources](rapport-latex/README.md)) et sa version de travail [RAPPORT.md](RAPPORT.md) (détail ci-dessous) |
 | Conception · Diagrammes D1 à D5 (et compléments D6, D7, cités pour la phase 2) | [uml/](uml/README.md) : 11 sources PlantUML et leurs rendus SVG |
 | Conception · Tableau de traçabilité des règles de gestion | [TRACABILITE.md](TRACABILITE.md) : 36 F et 48 RG, avec statut et preuve |
 | Technologies recommandées · Swagger / OpenAPI, Postman | Swagger UI servie par l'API, contrat exporté dans [api/openapi.json](api/README.md), importable dans Postman |
@@ -44,7 +44,8 @@ Ce dossier regroupe la conception, le rapport, les preuves de recette et l'explo
 | [README.md](README.md) | Cet index | Livrable (navigation) |
 | [RUNBOOK.md](RUNBOOK.md) | Lancement automatique et manuel, tests, arrêt, dépannage, variables | Livrable (exploitation) |
 | [start-stageensa.ps1](start-stageensa.ps1), [start-stageensa.cmd](start-stageensa.cmd), [stop-stageensa.cmd](stop-stageensa.cmd) | Lancement et arrêt de l'ensemble. Journaux dans `.run/`. | Outil |
-| [RAPPORT.md](RAPPORT.md) | Rapport technique en 7 chapitres | **Livrable 2** |
+| [rapport-latex/](rapport-latex/README.md) | Rapport final en LaTeX et son PDF ([StageENSA-Rapport-JEE.pdf](rapport-latex/StageENSA-Rapport-JEE.pdf)) : page de garde USMS / ENSA, résumé, abstract, 6 chapitres, annexes | **Livrable 2** (version remise) |
+| [RAPPORT.md](RAPPORT.md) | Rapport technique en 7 chapitres, version Markdown de travail | Livrable 2 (source) |
 | [TRACABILITE.md](TRACABILITE.md) | Matrice F et RG, avec conception, tests, preuve et statut | Conception, chapitre 3 du rapport |
 | [DEMONSTRATION.md](DEMONSTRATION.md) | Jeu fictif, comptes, déroulé en six moments, recettes constatées | Démonstration du 7 janvier 2027 |
 | [uml/](uml/README.md) | D1 à D7 en PlantUML et leurs rendus SVG | Conception |
