@@ -18,10 +18,12 @@ export default defineConfig({
     timezoneId: 'Africa/Casablanca',
     trace: 'retain-on-failure',
   },
-  webServer: process.env.STAGEENSA_E2E_URL ? undefined : {
-    command: 'npm run dev',
-    url: 'http://127.0.0.1:5173',
-    reuseExistingServer: true,
-    timeout: 60_000,
-  },
+  webServer: process.env.STAGEENSA_E2E_URL
+    ? undefined
+    : {
+        command: 'npm run dev',
+        url: 'http://127.0.0.1:5173',
+        reuseExistingServer: true,
+        timeout: 60_000,
+      },
 });
