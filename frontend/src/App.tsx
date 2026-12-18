@@ -27,7 +27,7 @@ import { StudentApplicationsPage } from './features/student/Applications';
 import { CatalogPageView } from './features/student/Catalog';
 import { DossierPage } from './features/student/Dossier';
 import { OfferViewPage } from './features/student/OfferView';
-import { ProfilePage } from './features/student/Profile';
+import { AccountProfile, ForgotPage, PasswordPage } from './features/auth/Passwords';
 import { homeOf, useSession } from './session/session';
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -82,6 +82,15 @@ export function App() {
           </GuestOnly>
         }
       />
+      <Route
+        path="/mot-de-passe-oublie"
+        element={
+          <GuestOnly>
+            <ForgotPage />
+          </GuestOnly>
+        }
+      />
+      <Route path="/mot-de-passe" element={<PasswordPage />} />
       <Route
         path="/inscription/etudiant"
         element={
@@ -166,14 +175,7 @@ export function App() {
             </Only>
           }
         />
-        <Route
-          path="profil"
-          element={
-            <Only roles={S}>
-              <ProfilePage />
-            </Only>
-          }
-        />
+        <Route path="profil" element={<AccountProfile />} />
 
         <Route
           path="entreprise"

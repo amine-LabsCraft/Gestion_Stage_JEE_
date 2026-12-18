@@ -1,3 +1,4 @@
+import { ResendInvitation } from '../auth/ResendInvitation';
 import { type FormEvent, useState } from 'react';
 import { api } from '../../api/client';
 import type { MemberRow } from '../../api/types';
@@ -11,15 +12,15 @@ export function MembersPage() {
   const state = useLoad(() => api.get<MemberRow[]>('/company/members'), []);
   const submit = useSubmit();
   const announce = useAnnounce();
-  const [v, setV] = useState({ fullName: '', email: '', jobTitle: '', password: '' });
+  const [v, setV] = useState({ fullName: '', email: '', jobTitle: '' });
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     void submit.run(
       () => api.post('/company/members', v),
       () => {
-        announce('Tuteur ajouté.');
-        setV({ fullName: '', email: '', jobTitle: '', password: '' });
+        announce('Tuteur ajouté. Invitation envoyée.');
+        setV({ fullName: '', email: '', jobTitle: '' });
         state.reload();
       },
     );
@@ -51,6 +52,10 @@ export function MembersPage() {
                     <p>
                       {m.jobTitle ?? '—'} · {m.email}
                     </p>
+                    {m.invitationPending && <Tag tone="wait">Invitation en attente</Tag>}
+                    {m.invitationPending && me.company?.manager && (
+                      <ResendInvitation path={`/company/members/${m.id}`} name={m.fullName} />
+                    )}
                   </div>
                 ))
               )
@@ -70,23 +75,7 @@ export function MembersPage() {
             <Field form="tutor" name="jobTitle" label="Fonction" error={submit.error}>
               {(p) => <input {...p} value={v.jobTitle} onChange={set('jobTitle')} />}
             </Field>
-            <Field
-              form="tutor"
-              name="password"
-              label="Mot de passe initial"
-              hint="Entre 8 et 72 caractères, à transmettre au tuteur."
-              error={submit.error}
-            >
-              {(p) => (
-                <input
-                  {...p}
-                  type="password"
-                  autoComplete="new-password"
-                  value={v.password}
-                  onChange={set('password')}
-                />
-              )}
-            </Field>
+            <p className="muted">Le tuteur recevra un lien valable 72 heures pour choisir son mot de passe.</p>
             <div className="actions">
               <button className="action" type="submit" disabled={submit.pending}>
                 Ajouter

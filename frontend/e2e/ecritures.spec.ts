@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ACCOUNTS, demoPassword, login } from './demo';
+import { completeInvitation, latestMail } from './invitation';
 
 /**
  * Parcours d'écriture par l'interface sur la base de démonstration. Ils modifient les données fictives :
@@ -103,15 +104,24 @@ test('offre créée par formulaire, refusée avec motif, motif visible par l’e
   await expect(page.getByText('Motif du refus : Préciser le jeu de données et l’encadrement technique.')).toBeVisible();
 });
 
-test('comptes : création d’un enseignant, désactivation puis réactivation d’un étudiant', async ({ page }) => {
+test('comptes : création d’un enseignant, désactivation puis réactivation d’un étudiant', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(100_000);
+  const address = `test.recette${testInfo.repeatEachIndex || ''}@ens.stageensa.example`;
   await login(page, ACCOUNTS.coordinatrice);
   await page.goto('/coordination/comptes');
   await page.getByLabel('Nom complet').fill('Pr. Test Recette');
-  await page.getByLabel('Adresse e-mail').fill('test.recette@ens.stageensa.example');
+  await page.getByLabel('Adresse e-mail').fill(address);
   await page.getByLabel('Département').fill('Informatique');
-  await page.getByLabel('Mot de passe initial').fill(demoPassword());
+  await expect(page.getByLabel('Mot de passe initial')).toHaveCount(0);
+  const previous = await latestMail(page, address);
   await page.getByRole('button', { name: 'Créer' }).click();
-  await expect(page.getByText('test.recette@ens.stageensa.example')).toBeVisible();
+  await expect(page.getByText(address)).toBeVisible();
+  const invitation = page.getByRole('row').filter({ hasText: address });
+  await expect(invitation.getByText('Invitation en attente')).toBeVisible();
+  await expect(invitation.getByRole('button', { name: /Renvoyer/ })).toBeVisible();
+  await completeInvitation(page, address, previous);
 
   await page.getByRole('searchbox', { name: 'Recherche' }).fill('lamia.tounsi');
   await page.getByRole('button', { name: 'Rechercher' }).click();

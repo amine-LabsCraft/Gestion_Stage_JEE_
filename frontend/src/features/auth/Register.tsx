@@ -6,7 +6,7 @@ import type { ProgramView } from '../../api/types';
 import { ErrorSummary, Field, PageIntro } from '../../components/ui';
 import { useLoad, useSubmit } from '../../lib/hooks';
 
-const PASSWORD_HINT = 'Entre 8 et 72 caractères.';
+import { Strength } from './Passwords';
 
 function Done({ text, scene }: { text: string; scene: 'atelier' | 'encadrement' }) {
   return (
@@ -61,15 +61,13 @@ export function RegisterStudentPage() {
           <Field form="reg" name="email" label="Adresse e-mail" error={submit.error} className="wide">
             {(p) => <input {...p} type="email" autoComplete="email" value={v.email} onChange={set('email')} />}
           </Field>
-          <Field
-            form="reg"
-            name="password"
-            label="Mot de passe"
-            hint={PASSWORD_HINT}
-            error={submit.error}
-            className="wide"
-          >
-            {(p) => <PasswordInput {...p} autoComplete="new-password" value={v.password} onChange={set('password')} />}
+          <Field form="reg" name="password" label="Mot de passe" error={submit.error} className="wide">
+            {(p) => (
+              <>
+                <PasswordInput {...p} autoComplete="new-password" value={v.password} onChange={set('password')} />
+                <Strength value={v.password} />
+              </>
+            )}
           </Field>
           <Field form="reg" name="studentNumber" label="Numéro d’étudiant" error={submit.error}>
             {(p) => <input {...p} value={v.studentNumber} onChange={set('studentNumber')} />}
@@ -180,15 +178,13 @@ export function RegisterCompanyPage() {
           <Field form="regc" name="email" label="Adresse e-mail" error={submit.error} className="wide">
             {(p) => <input {...p} type="email" autoComplete="email" value={v.email} onChange={set('email')} />}
           </Field>
-          <Field
-            form="regc"
-            name="password"
-            label="Mot de passe"
-            hint={PASSWORD_HINT}
-            error={submit.error}
-            className="wide"
-          >
-            {(p) => <PasswordInput {...p} autoComplete="new-password" value={v.password} onChange={set('password')} />}
+          <Field form="regc" name="password" label="Mot de passe" error={submit.error} className="wide">
+            {(p) => (
+              <>
+                <PasswordInput {...p} autoComplete="new-password" value={v.password} onChange={set('password')} />
+                <Strength value={v.password} />
+              </>
+            )}
           </Field>
         </div>
         <button className="action" type="submit" disabled={submit.pending}>

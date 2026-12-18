@@ -1,3 +1,4 @@
+import { ResendInvitation } from '../auth/ResendInvitation';
 import { type FormEvent, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, query } from '../../api/client';
@@ -126,10 +127,19 @@ export function AccountsPage() {
                                 <small>Créé le {dateOf(a.createdAt)}</small>
                               </td>
                               <td data-label="État">
-                                {a.active ? <Tag>Actif</Tag> : <Tag tone="danger">Désactivé</Tag>}
+                                {a.invitationPending ? (
+                                  <Tag tone="wait">Invitation en attente</Tag>
+                                ) : a.active ? (
+                                  <Tag>Actif</Tag>
+                                ) : (
+                                  <Tag tone="danger">Désactivé</Tag>
+                                )}
                               </td>
                               <td>
                                 <div className="actions" style={{ marginTop: 0 }}>
+                                  {a.invitationPending && (
+                                    <ResendInvitation path={`/coordination/teachers/${a.id}`} name={a.fullName} />
+                                  )}
                                   {a.active ? (
                                     <button
                                       type="button"
@@ -286,15 +296,15 @@ export function AccountsPage() {
 function TeacherForm({ onDone }: { onDone: () => void }) {
   const submit = useSubmit();
   const announce = useAnnounce();
-  const [v, setV] = useState({ fullName: '', email: '', department: '', password: '' });
+  const [v, setV] = useState({ fullName: '', email: '', department: '' });
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     void submit.run(
       () => api.post('/coordination/teachers', v),
       () => {
-        announce('Compte enseignant créé.');
-        setV({ fullName: '', email: '', department: '', password: '' });
+        announce('Compte enseignant créé. Invitation envoyée.');
+        setV({ fullName: '', email: '', department: '' });
         onDone();
       },
     );
@@ -312,17 +322,7 @@ function TeacherForm({ onDone }: { onDone: () => void }) {
       <Field form="teacher" name="department" label="Département" error={submit.error}>
         {(p) => <input {...p} value={v.department} onChange={set('department')} />}
       </Field>
-      <Field
-        form="teacher"
-        name="password"
-        label="Mot de passe initial"
-        hint="Entre 8 et 72 caractères."
-        error={submit.error}
-      >
-        {(p) => (
-          <input {...p} type="password" autoComplete="new-password" value={v.password} onChange={set('password')} />
-        )}
-      </Field>
+      <p className="muted">L’enseignant recevra un lien valable 72 heures pour choisir son mot de passe.</p>
       <div className="actions">
         <button className="action" type="submit" disabled={submit.pending}>
           Créer

@@ -40,3 +40,7 @@ En audit, classer les défauts par effet observable. Vérifier que les journaux 
 ## Socle C0
 
 Voir [recette Windows](docs/lot-0/RECETTE.md). Conserver les violations historiques de backend/src/test/resources/architecture en lecture seule. Un changement de référence est à justifier par un écart supprimé. Seuils de couverture vérifiés à chaque verify. Vitest produit le rapport V8 via npm run coverage.
+
+### Invitation
+
+Les tests de cycle de vie nécessitent STAGEENSA_MAIL_KEY, la base jetable suffixée _test et Mailpit isolé. Consulter [la recette](docs/lot-0/RECETTE.md). Les captures C1 sont pilotées par STAGEENSA_VISUAL_DIR. Mettre les traces Playwright à off pour les parcours contenant des secrets. Ne pas exporter de trace incluant des données de connexion.

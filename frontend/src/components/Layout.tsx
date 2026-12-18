@@ -105,6 +105,7 @@ export function Layout() {
   const links = (NAV[me.role ?? ''] ?? []).filter(
     ([path]) => path !== '/entreprise/candidatures' || me.company?.manager,
   );
+  if (me.role !== 'ETUDIANT') links.push(['/profil', 'Mon profil', CircleUserRound]);
   const scope = me.company
     ? me.company.name
     : me.student

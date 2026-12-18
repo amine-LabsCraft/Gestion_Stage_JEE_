@@ -16,7 +16,8 @@ export default defineConfig({
     channel: process.env.STAGEENSA_BROWSER || 'msedge',
     locale: 'fr-FR',
     timezoneId: 'Africa/Casablanca',
-    trace: 'retain-on-failure',
+    // Les traces réseau et DOM peuvent conserver les secrets reçus par Mailpit ou saisis.
+    trace: 'off',
   },
   webServer: process.env.STAGEENSA_E2E_URL
     ? undefined

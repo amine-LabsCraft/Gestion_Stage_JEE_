@@ -8,16 +8,22 @@ export STAGEENSA_DB_NAME=stageensa_ci_demo
 export STAGEENSA_DB_PORT=3307 STAGEENSA_DEMO_SEED=true STAGEENSA_E2E_WRITE=1
 export STAGEENSA_APP_URL=http://127.0.0.1:5173 STAGEENSA_E2E_URL=http://127.0.0.1:5173
 export STAGEENSA_BROWSER=chrome
+export STAGEENSA_CAPTURES=1
+export STAGEENSA_CAPTURES_DIR="$RUNNER_TEMP/rapport"
+export STAGEENSA_VISUAL_DIR="$RUNNER_TEMP/visuel"
 docker compose -p stageensa-ci up -d --wait
 trap 'docker compose -p stageensa-ci down -v' EXIT
-(cd backend && bash mvnw -B -ntp spring-boot:run -Dspring-boot.run.profiles=demo) &
+(cd backend && bash mvnw -B -ntp spring-boot:run -Dspring-boot.run.profiles=demo) > "$RUNNER_TEMP/backend.log" 2>&1 &
+app=$!
 cd frontend
 npm ci
 npm run dev &
 for i in {1..120}; do
-  if curl -fsS http://127.0.0.1:5173/api/v1/session/csrf -o /dev/null; then break; fi
+  kill -0 "$app"
+  if grep -q 'Démo : base' "$RUNNER_TEMP/backend.log" && curl -fsS http://127.0.0.1:5173/api/v1/session/csrf -o /dev/null; then break; fi
   sleep 2
 done
+grep -q 'Démo : base' "$RUNNER_TEMP/backend.log"
 curl -fsS http://127.0.0.1:5173/api/v1/session/csrf -o /dev/null
 npm run test:e2e -- --trace off
 npx --yes --package=@lhci/cli@0.18.0 lhci autorun --config=../lighthouserc.json

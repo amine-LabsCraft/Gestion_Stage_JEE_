@@ -507,6 +507,7 @@ export interface NotificationView {
   readAt: string | null;
 }
 export interface AccountRow {
+  invitationPending: boolean;
   id: number;
   email: string;
   fullName: string;
@@ -542,6 +543,7 @@ export interface MemberRow {
   manager: boolean;
   jobTitle: string | null;
   active: boolean;
+  invitationPending: boolean;
 }
 export interface AuditView {
   id: number;

@@ -60,6 +60,7 @@ export function LoginPage() {
             />
           )}
         </Field>
+        <Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
         <button className="action" type="submit" disabled={submit.pending}>
           {submit.pending ? 'Connexion…' : 'Se connecter'}
         </button>
