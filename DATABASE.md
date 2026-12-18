@@ -30,3 +30,9 @@ Calcul SQL du taux de placement via inscriptions de l’année sélectionnée et
 ## Données et exploitation
 
 Activer le jeu fictif via un profil de démonstration explicite. Minimum 30 étudiants, 10 entreprises, 25 offres et 60 candidatures, avec distributions d’états plausibles, pièces PDF fictives et créneaux de démonstration. Générer les dates par rapport à une horloge de démo documentée. Ajouter au moins un dossier signé, un dossier en attente, un PFE prêt pour la soutenance, une année archivée et un projet sans soutenance. Déclencher les e-mails de démo sur SMTP local. Le script de chargement doit être relançable. Tester sauvegarde et restauration sans écraser une base existante.
+
+## Migration V3 · accès au compte
+
+account.credentials_version (défaut 0) et password_changed_at (nullable) préservent les comptes précédents. account_token porte le SHA-256 en ascii_bin unique et deux index pour la limitation par compte et usage et l'expiration. L'ordre des verrous est compte puis jetons puis file. Le premier id INVITATION identifie le créateur historique, même si le lien est périmé. Ne pas le purger tant que l'invitation reste en attente. Le SQL du renvoi joint les deux inscriptions de coordination ou les deux appartenances d'entreprise.
+
+mail_outbox accepte un notification_id nul uniquement pour une enveloppe sensible rattachée à un account_token_id unique. La colonne `sensitive` doit être délimitée dans MySQL 8.4. Le corps contient le nonce et le texte chiffré authentifié. L'identifiant du jeton en base et le destinataire sont authentifiés comme données associées. Le marqueur d'effacement remplace l'enveloppe lors de la finalisation de l'envoi, d'une révocation ou de la première maintenance après expiration. Aucun changement de V1 ou V2.

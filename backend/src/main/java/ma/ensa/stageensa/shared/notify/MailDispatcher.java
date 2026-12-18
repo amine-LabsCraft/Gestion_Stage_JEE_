@@ -46,7 +46,7 @@ public class MailDispatcher {
         this.properties = properties;
     }
 
-    record Pending(long id, String to, String subject, String body, int attempts) {
+    record Pending(long id, String to, String subject, String body, int attempts, Long tokenId) {
     }
 
     public record DispatchResult(int sent, int failed) {
@@ -54,10 +54,16 @@ public class MailDispatcher {
 
     public DispatchResult dispatchDue() {
         Instant now = time.now();
+        jdbc.update("""
+                UPDATE mail_outbox m JOIN account_token t ON t.id = m.account_token_id
+                SET m.body = '[contenu sensible effacé]', m.status = 'ECHEC', m.last_error = 'Lien périmé'
+                WHERE m.`sensitive` = 1 AND m.status <> 'ENVOYE' AND m.body <> '[contenu sensible effacé]'
+                AND (t.expires_at <= ? OR t.used_at IS NOT NULL)""", Sql.utc(now));
         List<Pending> due = jdbc.query("""
-                SELECT id, recipient_email, subject, body, attempts FROM mail_outbox
+                SELECT id, recipient_email, subject, body, attempts, account_token_id FROM mail_outbox
                 WHERE status = 'EN_ATTENTE' AND next_attempt_at <= ? ORDER BY next_attempt_at, id LIMIT ?""",
-                (rs, i) -> new Pending(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5)),
+                (rs, i) -> new Pending(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5),
+                        Sql.longOrNull(rs, "account_token_id")),
                 Sql.utc(now), properties.mail().batchSize());
         int max = properties.mail().maxAttempts();
         int sent = 0;
@@ -84,10 +90,12 @@ public class MailDispatcher {
                 message.setFrom(properties.mail().from());
                 message.setTo(p.to());
                 message.setSubject(p.subject());
-                message.setText(p.body() + "\n\nOuvrir StageENSA : " + properties.mail().appUrl()
+                String body = content(p);
+                message.setText(body + "\n\nOuvrir StageENSA : " + properties.mail().appUrl()
                         + "\n\nMessage automatique de la plateforme StageENSA.");
                 sender.send(message);
-                if (jdbc.update("UPDATE mail_outbox SET status = 'ENVOYE', sent_at = ?, last_error = NULL "
+                if (jdbc.update("UPDATE mail_outbox SET status = 'ENVOYE', sent_at = ?, last_error = NULL, "
+                        + "body = IF(`sensitive`, '[contenu sensible effacé]', body) "
                         + "WHERE id = ? AND status = 'EN_ATTENTE' AND attempts = ?", Sql.utc(time.now()), p.id(), token) == 1) {
                     sent++;
                 } else {
@@ -106,5 +114,16 @@ public class MailDispatcher {
             }
         }
         return new DispatchResult(sent, failed);
+    }
+
+    private String content(Pending p) {
+        if (p.tokenId() == null) {
+            return p.body();
+        }
+        try {
+            return SensitiveMail.open(properties.mail().key(), p.to(), p.tokenId(), p.body());
+        } catch (IllegalStateException | IllegalArgumentException ex) {
+            throw new org.springframework.mail.MailPreparationException("Courriel protégé illisible.");
+        }
     }
 }
