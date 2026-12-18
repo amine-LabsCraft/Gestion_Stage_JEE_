@@ -88,7 +88,8 @@ public class AccountQueries {
     }
 
     public record AccountRow(long id, String email, String fullName, String role, boolean active, Instant createdAt,
-                             String detail, String programCode, Long companyId, String companyStatus) {
+                             String detail, String programCode, Long companyId, String companyStatus,
+                             boolean invitationPending) {
     }
 
     public record AccountPage(List<AccountRow> items, int page, int size, long total) {
@@ -137,17 +138,25 @@ public class AccountQueries {
         List<Object> pageArgs = new ArrayList<>(args);
         pageArgs.add(size);
         pageArgs.add(page * size);
+        pageArgs.addFirst(actor.id());
         List<AccountRow> items = jdbc.query("""
                 SELECT a.id, a.email, a.full_name, a.role, a.active, a.created_at,
                        CASE a.role WHEN 'ETUDIANT' THEN CONCAT(CONVERT(s.student_number USING utf8mb4), ' · niveau ', CAST(e.level AS CHAR))
                                    WHEN 'ENTREPRISE' THEN CONCAT(c.name, IF(m.is_manager = 1, ' · responsable', ' · tuteur'))
                                    WHEN 'ENSEIGNANT' THEN t.department END AS detail,
-                       p.code, c.id AS company_id, c.validation_status""" + from + where
+                       p.code, c.id AS company_id, c.validation_status,
+                       (a.active = 1 AND a.role = 'ENSEIGNANT' AND a.password_changed_at IS NULL AND EXISTS (
+                          SELECT 1 FROM account_token t0
+                          JOIN coordinator_program origin ON origin.account_id = t0.created_by
+                          JOIN coordinator_program caller ON caller.program_id = origin.program_id
+                          WHERE caller.account_id = ? AND t0.id = (
+                             SELECT MIN(x.id) FROM account_token x WHERE x.account_id = a.id
+                             AND x.purpose = 'INVITATION'))) AS invitation_pending""" + from + where
                 + " ORDER BY a.role, a.full_name, a.id LIMIT ? OFFSET ?",
                 (rs, i) -> new AccountRow(rs.getLong("id"), rs.getString("email"), rs.getString("full_name"),
                         rs.getString("role"), rs.getBoolean("active"), Sql.instant(rs, "created_at"),
                         rs.getString("detail"), rs.getString("code"), Sql.longOrNull(rs, "company_id"),
-                        rs.getString("validation_status")),
+                        rs.getString("validation_status"), rs.getBoolean("invitation_pending")),
                 pageArgs.toArray());
         return new AccountPage(items, page, size, total == null ? 0 : total);
     }
@@ -169,15 +178,19 @@ public class AccountQueries {
                         rs.getString(9)), status, status);
     }
 
-    public record MemberRow(long id, String fullName, String email, boolean manager, String jobTitle, boolean active) {
+    public record MemberRow(long id, String fullName, String email, boolean manager, String jobTitle, boolean active,
+                            boolean invitationPending) {
     }
 
     public List<MemberRow> members(long companyId) {
         return jdbc.query("""
-                SELECT a.id, a.full_name, a.email, m.is_manager, m.job_title, a.active FROM company_member m
+                SELECT a.id, a.full_name, a.email, m.is_manager, m.job_title, a.active,
+                       (a.active = 1 AND a.password_changed_at IS NULL AND EXISTS (
+                         SELECT 1 FROM account_token t WHERE t.account_id = a.id AND t.purpose = 'INVITATION'))
+                FROM company_member m
                 JOIN account a ON a.id = m.account_id WHERE m.company_id = ? ORDER BY m.is_manager DESC, a.full_name""",
                 (rs, i) -> new MemberRow(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getBoolean(4),
-                        rs.getString(5), rs.getBoolean(6)), companyId);
+                        rs.getString(5), rs.getBoolean(6), rs.getBoolean(7)), companyId);
     }
 
     public record TeacherLoad(long id, String fullName, String email, String department, boolean active, int supervised,

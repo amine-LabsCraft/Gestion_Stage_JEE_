@@ -121,3 +121,12 @@ Statuts admis : Conforme, Partiellement conforme, Non conforme, Non vérifié, �
 ## Évolution C0
 
 ArchitectureTest, JaCoCo, SpotBugs, FindSecBugs, Spotless, contrôles front et CI sont des vérifications transverses. Aucun changement des exigences PDF ou des décisions réservées. Voir [le plan](lot-0/PLAN.md).
+
+## Évolution C1
+
+| PDF | Réalisation | Contrôle |
+|---|---|---|
+| p. 4 F1.3, F1.4, F1.7 et p. 6 RG1, RG5, RG6 | AccountService, PasswordService, TokenService, ActiveAccountFilter, V3 et écrans d'accès. Le lien et la récupération complètent l'énoncé. | PasswordLifecycleIT, politique et jetons Mockito, ecritures.spec.ts, Passwords.test.tsx |
+| p. 8 RG45, RG48 | Audit transactionnel et opérations limitées au compte global | Audit des événements et tests d'archive historiques |
+
+Aucun arbitrage sur F1.5, D09 ou D11.

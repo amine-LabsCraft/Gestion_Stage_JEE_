@@ -1,6 +1,6 @@
 # Contrat OpenAPI
 
-[`openapi.json`](openapi.json) est la description OpenAPI 3.1 générée par springdoc à partir des contrôleurs Spring. Elle a été exportée le 12 décembre 2026 depuis l'application lancée en profil `demo` : 80 chemins et 90 opérations, routes de l'assistant comprises. Seul le serveur déclaré a été remplacé par `http://127.0.0.1:8080`. Le PDF recommande Swagger/OpenAPI et Postman pour la documentation et les tests d'API.
+[`openapi.json`](openapi.json) est la description OpenAPI 3.1 générée par springdoc à partir des contrôleurs Spring. L'export C1 en profil `demo` contient 86 chemins et 96 opérations, routes de l'assistant comprises. Seul le serveur déclaré a été remplacé par `http://127.0.0.1:8080`. Voir [la comparaison avec main](../lot-0/OASDIFF.md). Le PDF recommande Swagger/OpenAPI et Postman pour la documentation et les tests d'API.
 
 | Usage | Comment faire |
 | --- | --- |

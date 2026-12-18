@@ -47,3 +47,20 @@ Les téléversements utilisent `multipart/form-data`, limites par type, validati
 ## Contrat automatisé · C0
 
 Le socle ne change aucune route. Spectral contrôle le contrat et oasdiff le compare à origin/main. Toute exception exige une déclaration nominative et un contrôle spécifique dans scripts/contrat.mjs.
+
+## Évolutions · C1
+
+Ruptures déclarées par l'architecte, **TeacherCreation.password** et **TutorCreation.password** sont retirés. L'appelant fournit uniquement fullName, email et department ou jobTitle selon le rôle. Les identifiants et codes de création existants restent inchangés. AccountRow et MemberRow ajoutent invitationPending. Les créations de comptes et les changements de mot de passe appliquent la politique de robustesse. Les secrets existants demeurent valides à la connexion.
+
+Toutes les mutations exigent le cookie de session le cas échéant et le CSRF habituel, y compris les appels publics. Ne mettre aucune valeur sensible en query string, dans les exemples ou dans le journal HTTP.
+
+| Méthode et chemin sous /api/v1 | Corps | Accès et résultat |
+|---|---|---|
+| POST /session/password/forgot | email | Public, adresse syntaxiquement valide. 202 vide indépendant de l'existence et de l'état. Trois émissions par heure glissante par compte. |
+| POST /session/password/check | token | Public. 200 avec purpose et maskedEmail. 410 TOKEN_INVALID pour un lien absent, périmé, utilisé ou inconnu. |
+| POST /session/password/set | token, newPassword | Public. 204, ou 410 TOKEN_INVALID. N'ouvre aucune session. |
+| PUT /me/password | currentPassword, newPassword | Compte connecté. 204 et rotation de la session ou 400 CURRENT_PASSWORD_INVALID. |
+| POST /coordination/teachers/{id}/invitation | aucun | Coordination partageant une filière avec le créateur initial. 204. |
+| POST /company/members/{id}/invitation | aucun | Responsable de l'entreprise du tuteur. 204. |
+
+401 sans session requise, 403 pour CSRF ou rôle et 404 si l'invitation n'est pas accessible ou plus en attente. Une politique refusée retourne 400, avec PASSWORD_TOO_SHORT, PASSWORD_TOO_LONG, PASSWORD_TOO_WEAK ou PASSWORD_PERSONAL. Les erreurs suivent application/problem+json. Un changement incrémente la version, invalide tous les liens et les autres sessions à leur prochain accès. Le contrat est généré via springdoc. [Rapport des différences](docs/lot-0/OASDIFF.md).
