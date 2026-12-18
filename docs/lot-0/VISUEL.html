@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StageENSA · Invitation et accès au compte</title>
+<style>
+*{box-sizing:border-box}
+body{font:1rem/1.55 system-ui,sans-serif;color:#162b43;background:#f5f7f9;margin:0 auto;width:min(96%,1720px);padding:32px 0}
+h1{font-size:clamp(1.65rem,3vw,2.3rem);line-height:1.2;margin:8px 0 16px;letter-spacing:-.03em}
+header,form{max-width:84ch}p{margin:.25rem 0 .85rem}strong,a{color:#00675d}
+form,main{display:flex;flex-wrap:wrap;gap:1rem}form{margin:1.5rem 0}label{font-weight:600}
+select{display:block;font:inherit;margin-top:.3rem;max-width:100%;color:inherit;padding:.65rem;border:1px solid #93a4b7;border-radius:6px;background:white}
+figure{flex:1 1 420px;min-width:0;margin:0;text-align:center}figcaption{font-size:1.1rem;font-weight:650;margin:0 0 .65rem}
+img{max-width:100%;height:auto;box-shadow:0 0 0 1px #cdd8e1;vertical-align:top}a:focus-visible,select:focus-visible{outline:3px solid #00766e;outline-offset:4px}
+</style>
+<header><strong>StageENSA · Lot 0 / C1</strong>
+<h1>Invitation et accès au compte</h1>
+<p>Six écrans comparés à la version C0 et trois nouveaux écrans. Ouvrir une image pour l’examiner en taille réelle.</p>
+<p>Le navigateur simule les préférences claire et sombre. Le site conserve sa palette claire dans les deux cas. Les captures utilisent des données de démonstration.</p></header>
+<form>
+<label>Écran<select id="screen"></select></label>
+<label>Largeur<select id="width"><option value="360">360 px</option><option value="1440">1 440 px</option></select></label>
+<label>Préférence système<select id="mode"><option value="light">Claire</option><option value="dark">Sombre</option></select></label>
+</form>
+<main aria-live="polite"></main>
+<script>
+const screens={
+  "connexion": "Connexion",
+  "oubli": "Mot de passe oublié",
+  "invitation": "Définir le mot de passe",
+  "lien-invalide": "Lien invalide",
+  "inscription-etudiant": "Inscription étudiante",
+  "inscription-entreprise": "Inscription entreprise",
+  "comptes": "Comptes enseignants",
+  "equipe": "Équipe entreprise",
+  "profil": "Profil et sécurité"
+};
+const paths={
+  "avant-comptes-1440-dark": "captures/avant-comptes-1440-dark.png",
+  "avant-comptes-1440-light": "captures/avant-comptes-1440-dark.png",
+  "avant-comptes-360-dark": "captures/avant-comptes-360-dark.png",
+  "avant-comptes-360-light": "captures/avant-comptes-360-dark.png",
+  "avant-connexion-1440-dark": "captures/avant-connexion-1440-dark.png",
+  "avant-connexion-1440-light": "captures/avant-connexion-1440-light.png",
+  "avant-connexion-360-dark": "captures/avant-connexion-360-dark.png",
+  "avant-connexion-360-light": "captures/avant-connexion-360-dark.png",
+  "avant-equipe-1440-dark": "captures/avant-equipe-1440-dark.png",
+  "avant-equipe-1440-light": "captures/avant-equipe-1440-dark.png",
+  "avant-equipe-360-dark": "captures/avant-equipe-360-dark.png",
+  "avant-equipe-360-light": "captures/avant-equipe-360-dark.png",
+  "avant-inscription-entreprise-1440-dark": "captures/avant-inscription-entreprise-1440-dark.png",
+  "avant-inscription-entreprise-1440-light": "captures/avant-inscription-entreprise-1440-dark.png",
+  "avant-inscription-entreprise-360-dark": "captures/avant-inscription-entreprise-360-dark.png",
+  "avant-inscription-entreprise-360-light": "captures/avant-inscription-entreprise-360-light.png",
+  "avant-inscription-etudiant-1440-dark": "captures/avant-inscription-etudiant-1440-dark.png",
+  "avant-inscription-etudiant-1440-light": "captures/avant-inscription-etudiant-1440-dark.png",
+  "avant-inscription-etudiant-360-dark": "captures/avant-inscription-etudiant-360-dark.png",
+  "avant-inscription-etudiant-360-light": "captures/avant-inscription-etudiant-360-dark.png",
+  "avant-profil-1440-dark": "captures/avant-profil-1440-dark.png",
+  "avant-profil-1440-light": "captures/avant-profil-1440-dark.png",
+  "avant-profil-360-dark": "captures/avant-profil-360-dark.png",
+  "avant-profil-360-light": "captures/avant-profil-360-dark.png",
+  "apres-comptes-1440-dark": "captures/apres-comptes-1440-dark.png",
+  "apres-comptes-1440-light": "captures/apres-comptes-1440-dark.png",
+  "apres-comptes-360-dark": "captures/apres-comptes-360-dark.png",
+  "apres-comptes-360-light": "captures/apres-comptes-360-dark.png",
+  "apres-connexion-1440-dark": "captures/apres-connexion-1440-dark.png",
+  "apres-connexion-1440-light": "captures/apres-connexion-1440-dark.png",
+  "apres-connexion-360-dark": "captures/apres-connexion-360-dark.png",
+  "apres-connexion-360-light": "captures/apres-connexion-360-dark.png",
+  "apres-equipe-1440-dark": "captures/apres-equipe-1440-dark.png",
+  "apres-equipe-1440-light": "captures/apres-equipe-1440-dark.png",
+  "apres-equipe-360-dark": "captures/apres-equipe-360-dark.png",
+  "apres-equipe-360-light": "captures/apres-equipe-360-dark.png",
+  "apres-inscription-entreprise-1440-dark": "captures/apres-inscription-entreprise-1440-dark.png",
+  "apres-inscription-entreprise-1440-light": "captures/apres-inscription-entreprise-1440-dark.png",
+  "apres-inscription-entreprise-360-dark": "captures/apres-inscription-entreprise-360-dark.png",
+  "apres-inscription-entreprise-360-light": "captures/apres-inscription-entreprise-360-dark.png",
+  "apres-inscription-etudiant-1440-dark": "captures/apres-inscription-etudiant-1440-dark.png",
+  "apres-inscription-etudiant-1440-light": "captures/apres-inscription-etudiant-1440-dark.png",
+  "apres-inscription-etudiant-360-dark": "captures/apres-inscription-etudiant-360-dark.png",
+  "apres-inscription-etudiant-360-light": "captures/apres-inscription-etudiant-360-dark.png",
+  "apres-invitation-1440-dark": "captures/apres-invitation-1440-dark.png",
+  "apres-invitation-1440-light": "captures/apres-invitation-1440-light.png",
+  "apres-invitation-360-dark": "captures/apres-invitation-360-dark.png",
+  "apres-invitation-360-light": "captures/apres-invitation-360-dark.png",
+  "apres-lien-invalide-1440-dark": "captures/apres-lien-invalide-1440-dark.png",
+  "apres-lien-invalide-1440-light": "captures/apres-lien-invalide-1440-dark.png",
+  "apres-lien-invalide-360-dark": "captures/apres-lien-invalide-360-dark.png",
+  "apres-lien-invalide-360-light": "captures/apres-lien-invalide-360-dark.png",
+  "apres-oubli-1440-dark": "captures/apres-oubli-1440-dark.png",
+  "apres-oubli-1440-light": "captures/apres-oubli-1440-dark.png",
+  "apres-oubli-360-dark": "captures/apres-oubli-360-dark.png",
+  "apres-oubli-360-light": "captures/apres-oubli-360-dark.png",
+  "apres-profil-1440-dark": "captures/apres-profil-1440-dark.png",
+  "apres-profil-1440-light": "captures/apres-profil-1440-dark.png",
+  "apres-profil-360-dark": "captures/apres-profil-360-dark.png",
+  "apres-profil-360-light": "captures/apres-profil-360-dark.png"
+};
+const [view,width,mode]=document.querySelectorAll('select');
+for(const [key,label] of Object.entries(screens))view.add(new Option(label,key));
+function refresh(){
+  const main=document.querySelector('main');
+  const id=[view.value,width.value,mode.value].join('-');
+  const previous=paths['avant-'+id];
+  main.replaceChildren();
+  for(const [caption,url] of [['Avant · C0',previous],[previous?'Après · C1':'Nouvel écran · C1',paths['apres-'+id]]]){
+    if(!url)continue;
+    const figure=document.createElement('figure'),link=document.createElement('a'),image=new Image();
+    figure.appendChild(document.createElement('figcaption')).textContent=caption;
+    image.alt=caption+' · '+screens[view.value]+' · '+width.value+' px';image.src=url;
+    link.href=url;link.target='_blank';link.rel='noopener';link.append(image);
+    figure.append(link);main.append(figure);
+  }
+}
+document.querySelector('form').addEventListener('change',refresh);refresh();
+</script></html>
