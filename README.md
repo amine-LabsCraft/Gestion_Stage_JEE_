@@ -571,3 +571,7 @@ Projet réalisé en binôme à l’**ENSA Khouribga** dans le cadre du module JE
 ## Travaux locaux du lot 0
 
 Voir [audit et décisions](docs/lot-0/AUDIT.md), [plan](docs/lot-0/PLAN.md) et [commandes de vérification](docs/lot-0/RECETTE.md). Les contrôles Java et de formatage nécessitent la référence Git origin/main et un clone avec son historique.
+
+## Invitation et sécurité
+
+La variable backend **STAGEENSA_MAIL_KEY** est obligatoire au démarrage. Pour une première installation, `node scripts/init-env.mjs` la génère. Pour une installation existante, configurer une clé dédiée stable de 32 octets en Base64 comme indiqué dans le [guide d'exploitation](docs/RUNBOOK.md). Le script préserve la configuration existante. Un enseignant ou un tuteur choisit son mot de passe depuis le lien reçu dans Mailpit. Validité de 72 heures pour une invitation, une heure pour un oubli. Chaque rôle dispose de la rubrique Sécurité dans Mon profil. Les comptes prédéfinis de démonstration conservent le mot de passe de démo. Voir aussi les [contrats](API.md).

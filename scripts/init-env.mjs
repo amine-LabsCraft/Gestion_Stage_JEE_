@@ -20,6 +20,7 @@ const secretKeys = new Set([
 const secret = () => randomBytes(18).toString('base64url');
 const lines = readFileSync(join(root, '.env.example'), 'utf8').split(/\r?\n/).map((line) => {
   const match = /^([A-Z0-9_]+)=(.*)$/.exec(line);
+  if (line === 'STAGEENSA_MAIL_KEY=') return 'STAGEENSA_MAIL_KEY=' + randomBytes(32).toString('base64');
   if (match && secretKeys.has(match[1]) && match[2] === '') return `${match[1]}=${secret()}`;
   return line;
 });

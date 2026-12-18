@@ -53,6 +53,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json}
       - run: npm ci
+      - run: node --test ../scripts/init-env.test.mjs
       - run: npm run format:check && npm run lint && npm run typecheck
       - run: npm run coverage && npm run build && npm run size-limit
       - run: npm run knip
@@ -85,7 +86,7 @@ jobs:
         run: |
           git show origin/main:docs/api/openapi.json > base.json
           node scripts/contrat.mjs base.json
-          docker run --rm -v "$PWD:/work:ro" tufin/oasdiff:1.46.0 breaking /work/base.json /work/docs/api/openapi.json --fail-on ERR
+          docker run --rm -v "$PWD:/work:ro" tufin/oasdiff:1.46.0 breaking /work/base.json /work/docs/api/openapi.json --fail-on WARN
   e2e:
     if: github.ref == 'refs/heads/main' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
