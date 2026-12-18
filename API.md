@@ -43,3 +43,7 @@ Documentation : Swagger UI est désormais lisible sans session. `GET /api/v1/doc
 Nouveaux codes `409` : `ACCOUNT_ARCHIVED` (suppression d’un compte présent dans une année archivée ; la désactivation reste possible, RG48), `JURY_SUPERVISOR_MISSING` (nouvel encadrant absent du jury ou président, RG39), `MINUTES_LOCKED` et `GRADES_ENTERED` (changement d’encadrant ou avenant après notes ou PV), `DEFENSE_BEFORE_END` et `EVALUATION_BEFORE_END` (avenant qui repousserait la fin au-delà de la soutenance ou de l’évaluation, RG36, RG38).
 
 Les téléversements utilisent `multipart/form-data`, limites par type, validation du contenu et noms de téléchargement reconstruits. Les CSV utilisent un encodage UTF-8, échappent séparateurs et guillemets, neutralisent le déclenchement de formules et respectent le même périmètre que le tableau. Les PDF contrôlent autorisation et version, et sont servis en téléchargement.
+
+## Contrat automatisé · C0
+
+Le socle ne change aucune route. Spectral contrôle le contrat et oasdiff le compare à origin/main. Toute exception exige une déclaration nominative et un contrôle spécifique dans scripts/contrat.mjs.

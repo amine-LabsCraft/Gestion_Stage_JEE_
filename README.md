@@ -567,3 +567,7 @@ Projet réalisé en binôme à l’**ENSA Khouribga** dans le cadre du module JE
 - **Amine Ait Ali**
 
 
+
+## Travaux locaux du lot 0
+
+Voir [audit et décisions](docs/lot-0/AUDIT.md), [plan](docs/lot-0/PLAN.md) et [commandes de vérification](docs/lot-0/RECETTE.md). Les contrôles Java et de formatage nécessitent la référence Git origin/main et un clone avec son historique.

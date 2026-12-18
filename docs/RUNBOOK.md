@@ -247,3 +247,7 @@ Les valeurs se trouvent dans `.env`. [`.env.example`](../.env.example) en donne 
 | Amorçage et démonstration | `STAGEENSA_BOOTSTRAP_COORDINATOR_EMAIL`, `STAGEENSA_BOOTSTRAP_COORDINATOR_PASSWORD`, `STAGEENSA_BOOTSTRAP_COORDINATOR_NAME`, `STAGEENSA_DEMO_PASSWORD`, `STAGEENSA_DEMO_SEED` |
 | Frontend et tests | `STAGEENSA_API`, `STAGEENSA_E2E_URL`, `STAGEENSA_E2E_WRITE`, `STAGEENSA_CAPTURES`, `STAGEENSA_CAPTURES_DIR`, `STAGEENSA_BROWSER`, `STAGEENSA_E2E_RAG`, `STAGEENSA_MAILPIT_API`, `STAGEENSA_TEST_DB_*` |
 | Assistant | `STAGEENSA_RAG_PYTHON`, `STAGEENSA_RAG_DIR`. Les clés NVIDIA sont dans `backend/rag/.env`. |
+
+## Vérification C0
+
+Les commandes et l'isolation de MySQL figurent dans [la recette](lot-0/RECETTE.md). Ne jamais pointer les tests ni le seed vers une base de travail. Configurer CI_MYSQL_PASSWORD comme secret Actions dédié au service MySQL jetable, sans valeur publiée. Le contrôle de contrats exige l'historique de main. Aucune publication dans le workflow.

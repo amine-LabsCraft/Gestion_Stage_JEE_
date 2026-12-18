@@ -1,0 +1,6 @@
+#
+#Fri Dec 18 17:16:31 WET 2026
+no\ classes\ that\ have\ simple\ name\ containing\ 'Controller'\ should\ depend\ on\ classes\ that\ are\ assignable\ to\ org.springframework.jdbc.core.JdbcTemplate\ or\ should\ depend\ on\ classes\ that\ have\ simple\ name\ ending\ with\ 'Repository'=26a20249-ab3a-45e0-bc0c-887b7565a382
+no\ classes\ that\ reside\ in\ a\ package\ '..shared..'\ should\ depend\ on\ classes\ that\ have\ name\ matching\ 'ma[.]ensa[.]stageensa[.](?\!shared[.]).*'=508c8b8a-e3cf-4c8c-bb60-af36fd95b083
+no\ classes\ that\ reside\ outside\ of\ package\ '..shared.time..'\ should\ call\ method\ Instant.now()\ or\ should\ call\ method\ LocalDate.now()\ or\ should\ call\ method\ LocalDateTime.now()\ or\ should\ call\ method\ Clock.systemDefaultZone()=eb0f64a1-bd42-4204-9bfc-420cf5b88585
+slices\ matching\ 'ma.ensa.stageensa.(*)..'\ should\ be\ free\ of\ cycles=0158eaf9-f8bb-4fb5-ae6f-28a0278965b8

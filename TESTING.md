@@ -36,3 +36,7 @@ Les noms de scénarios ci-dessous désignent des tests à implémenter si la pre
 | REC-02 · Installation et performance | Nouvelle base avec migrations et démo, redémarrage, parcours E2E. Mesurer p95 des listes principales avec 500 étudiants fictifs et 2 000 candidatures. Cible de projet p95 ≤ 500 ms sur environnement local après préchauffage. Rejouable : `docs/validation/rec02-volume.sql` sur `stageensa_demo` fraîche, backend démo sans seed, puis `docs/validation/rec02-mesure.sh` ; relancer le seed ensuite. Relever matériel, requêtes, jeu et résultats. |
 
 En audit, classer les défauts par effet observable. Vérifier que les journaux excluent secrets et pièces, que les autorisations couvrent les exports, que les migrations se font sur une base vide et qu’une restauration de test fonctionne. Attacher des extraits de commandes et des captures contenant des données synthétiques. Pour les valeurs limites temporelles, renseigner instant, fuseau, durée de transaction et comportement exact attendu.
+
+## Socle C0
+
+Voir [recette Windows](docs/lot-0/RECETTE.md). Conserver les violations historiques de backend/src/test/resources/architecture en lecture seule. Un changement de référence est à justifier par un écart supprimé. Seuils de couverture vérifiés à chaque verify. Vitest produit le rapport V8 via npm run coverage.

@@ -1,0 +1,8 @@
+pre-commit:
+  commands:
+    secrets:
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+commit-msg:
+  commands:
+    convention:
+      run: cd frontend && node node_modules/@commitlint/cli/cli.js --edit "{1}"

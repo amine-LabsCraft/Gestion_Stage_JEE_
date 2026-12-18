@@ -1,0 +1,99 @@
+name: Vérification
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '12 2 * * *'
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: stageensa_test
+          MYSQL_USER: verifier
+          MYSQL_PASSWORD: ${{ secrets.CI_MYSQL_PASSWORD }}
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+        ports: ["3307:3306"]
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=3s --health-retries=30
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports: ["1025:1025", "8025:8025"]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21', cache: maven}
+      - name: Contrôles Java et MySQL
+        working-directory: backend
+        env:
+          STAGEENSA_TEST_DB_USER: verifier
+          STAGEENSA_TEST_DB_PASSWORD: ${{ secrets.CI_MYSQL_PASSWORD }}
+        run: |
+          export STAGEENSA_MAIL_KEY="$(openssl rand -base64 32)"
+          bash mvnw -B -ntp clean verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-java
+          path: |
+            backend/target/surefire-reports/TEST-*.xml
+            backend/target/site/jacoco/
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: npm ci
+      - run: npm run format:check && npm run lint && npm run typecheck
+      - run: npm run coverage && npm run build && npm run size-limit
+      - run: npm run knip
+  securite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Secrets
+        run: docker run --rm -v "$PWD:/src:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /src --redact
+      - name: Analyse statique
+        run: docker run --rm -v "$PWD:/src:ro" semgrep/semgrep:1.190.0 semgrep scan --error --config p/java --config p/react --config p/owasp-top-ten
+      - run: npm --prefix frontend audit --audit-level=high
+      - run: docker run --rm -v "$PWD:/src:ro" aquasec/trivy:0.77.0 fs --exit-code 1 --severity CRITICAL --ignore-unfixed /src
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21', cache: maven}
+      - working-directory: backend
+        run: bash mvnw -B -ntp org.owasp:dependency-check-maven:13.1.0:check -DfailBuildOnCVSS=7
+      - run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm --prefix frontend ci
+      - run: frontend/node_modules/.bin/spectral lint docs/api/openapi.json
+      - name: Comparer au contrat publié
+        run: |
+          git show origin/main:docs/api/openapi.json > base.json
+          node scripts/contrat.mjs base.json
+          docker run --rm -v "$PWD:/work:ro" tufin/oasdiff:1.46.0 breaking /work/base.json /work/docs/api/openapi.json --fail-on ERR
+  e2e:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Parcours de démonstration
+        run: bash scripts/recette-ci.sh

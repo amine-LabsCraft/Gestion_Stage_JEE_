@@ -117,3 +117,7 @@ Statuts admis : Conforme, Partiellement conforme, Non conforme, Non vérifié, �
 | Exécution | README racine, [RUNBOOK](RUNBOOK.md) et [script de lancement](start-stageensa.ps1), testé le 2026-12-12 sur une base jetable |
 | Documentation d’API (Swagger/OpenAPI, recommandée) | `/api/v1/openapi` et `/api/v1/docs`, copie dans [api/openapi.json](api/README.md) |
 | Extension LLM (recommandée, hors F et RG) | Assistant Passage : [backend/rag/README.md](../backend/rag/README.md), preuves dans [validation/VERIFICATION-PASSAGE.md](validation/VERIFICATION-PASSAGE.md) |
+
+## Évolution C0
+
+ArchitectureTest, JaCoCo, SpotBugs, FindSecBugs, Spotless, contrôles front et CI sont des vérifications transverses. Aucun changement des exigences PDF ou des décisions réservées. Voir [le plan](lot-0/PLAN.md).

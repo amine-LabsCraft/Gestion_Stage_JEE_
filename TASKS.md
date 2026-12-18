@@ -65,3 +65,7 @@ Points restant à vérifier pour P02 (mis à jour le 2026-12-10) : instance MySQ
 ## Vérification complémentaire du 12 décembre 2026
 
 L’assistant Passage est intégré. Les tests de désactivation et de filtre de filière attendent maintenant la bonne ligne et la sélection effective. La recette sur MySQL 8.4 jetable a validé 72 tests Java, 18 Vitest, 9 Python et 34 Playwright. Les arbitrages F1.5, D09 et D11 restent ouverts. Les [preuves et limites](docs/validation/VERIFICATION-PASSAGE.md) incluent les lectures sous charge et la comparaison des captures.
+
+## Évolutions · lot 0
+
+C0 introduit les contrôles de qualité et le témoin négatif. Voir [audit](docs/lot-0/AUDIT.md), [plan](docs/lot-0/PLAN.md) et [preuves](docs/lot-0/RECETTE.md). C2 à C12 restent à traiter. F1.5, D09 et D11 sont réservées à l'encadrant.

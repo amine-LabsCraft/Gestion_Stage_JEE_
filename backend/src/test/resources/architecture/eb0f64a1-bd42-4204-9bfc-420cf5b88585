@@ -1,0 +1,3 @@
+Method <ma.ensa.stageensa.demo.DemoClock.instant()> calls method <java.time.Instant.now()> in (DemoClock.java:30)
+Method <ma.ensa.stageensa.demo.DemoSeeder.accept(long, int)> calls method <java.time.Instant.now()> in (DemoSeeder.java:760)
+Method <ma.ensa.stageensa.demo.DemoSeeder.at(int, int, int)> calls method <java.time.Instant.now()> in (DemoSeeder.java:909)
