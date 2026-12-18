@@ -69,3 +69,9 @@ L’assistant Passage est intégré. Les tests de désactivation et de filtre de
 ## Évolutions · lot 0
 
 C0 introduit les contrôles de qualité et le témoin négatif. Voir [audit](docs/lot-0/AUDIT.md), [plan](docs/lot-0/PLAN.md) et [preuves](docs/lot-0/RECETTE.md). C2 à C12 restent à traiter. F1.5, D09 et D11 sont réservées à l'encadrant.
+
+### C1 · cycle du mot de passe
+
+Voir [spécification](docs/specs/invitation.md), [recette](docs/lot-0/RECETTE.md) et [contrats](API.md). Point suivant prévu C2, limitation de la connexion. L'oubli C1 dispose de sa propre limite d'émission. Les arbitrages relatifs à F1.5, D09 et D11 restent ouverts.
+
+Vérifications locales de C0 et C1 réussies sur MySQL et Mailpit. La dernière suite compte 98 tests Java, 25 Vitest, 2 tests du générateur local et 34 parcours Chrome. [Comparaison des écrans](docs/lot-0/VISUEL.html). Restent à vérifier la CI hébergée et la recette de fin de lot. Consulter les avertissements dans le rapport avant de clore le lot.

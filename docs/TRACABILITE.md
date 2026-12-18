@@ -130,3 +130,5 @@ ArchitectureTest, JaCoCo, SpotBugs, FindSecBugs, Spotless, contrôles front et C
 | p. 8 RG45, RG48 | Audit transactionnel et opérations limitées au compte global | Audit des événements et tests d'archive historiques |
 
 Aucun arbitrage sur F1.5, D09 ou D11.
+
+Recette C1 sur MySQL 8.4.13 et Mailpit. Les 15 scénarios PasswordLifecycleIT passent, dont les deux renvois hors périmètre et la double consommation. Les 7 tests de Passwords et les 34 parcours navigateur passent. [Sorties, couverture, limites et relecture](lot-0/RECETTE.md) et [captures aux deux largeurs](lot-0/VISUEL.html).
