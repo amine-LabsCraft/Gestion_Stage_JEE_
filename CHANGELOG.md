@@ -14,7 +14,7 @@
 
 - Catalogue : le champ de recherche reste accordé à l'adresse quand on revient en arrière juste après avoir retiré un critère.
 - Tomcat 10.1.63 et Swagger UI 5.36.0, pour des correctifs de sécurité publiés après Spring Boot 3.5.16.
-- Workflow GitHub utilisable sans secret. Deux failles de Spring MVC sans correctif en 6.2, dans des fonctions non utilisées, sont acceptées jusqu'au 31 mars 2027 ([détail](docs/RUNBOOK.md#11-contrôles-de-qualité-et-intégration-continue)).
+- Workflow GitHub utilisable sans secret. L'analyse OWASP, informative, tourne la nuit ; Trivy bloque les failles critiques à chaque envoi. Deux failles de Spring MVC sans correctif en 6.2, dans des fonctions non utilisées, sont acceptées jusqu'au 31 mars 2027 ([détail](docs/RUNBOOK.md#11-contrôles-de-qualité-et-intégration-continue)).
 
 ### Documentation
 
