@@ -365,4 +365,6 @@ Ne jamais afficher le contenu des lignes ni des courriels dans la console.
 
 Le workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) rejoue ces contrôles à chaque envoi sur GitHub, sans rien publier. Aucun secret n'est à configurer : la base MySQL du workflow est jetable et son mot de passe est tiré au hasard à chaque exécution.
 
+**Exceptions de sécurité.** Trivy bloque toute vulnérabilité critique qui a un correctif. Deux failles de `spring-webmvc` 6.2.19 sont acceptées jusqu'au 31 mars 2027 dans [`.trivyignore.yaml`](../.trivyignore.yaml) : `CVE-2026-47884` (`XsltView`) et `CVE-2026-47890` (fragments de vue envoyés par SSE). StageENSA n'utilise aucune de ces fonctions et la série 6.2 n'a pas de correctif public : il faut Spring 7, donc Spring Boot 4. Avant l'échéance, migrer ou réexaminer ces exceptions. Ne pas ajouter de vue XSLT ni de fragments SSE d'ici là.
+
 Ne jamais diriger les tests ni le seed vers une base de travail.

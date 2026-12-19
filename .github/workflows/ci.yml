@@ -82,7 +82,7 @@ jobs:
         run: bash mvnw -B -ntp dependency:resolve
       - name: Vulnérabilités critiques
         # Le cache Maven évite les requêtes de Trivy vers Maven Central, limitées en nombre (429).
-        run: docker run --rm -v "$PWD:/src:ro" -v "$HOME/.m2:/root/.m2:ro" aquasec/trivy:0.77.0 fs --exit-code 1 --severity CRITICAL --ignore-unfixed /src
+        run: docker run --rm -v "$PWD:/src:ro" -v "$HOME/.m2:/root/.m2:ro" aquasec/trivy:0.77.0 fs --ignorefile /src/.trivyignore.yaml --exit-code 1 --severity CRITICAL --ignore-unfixed /src
       - working-directory: backend
         run: bash mvnw -B -ntp org.owasp:dependency-check-maven:13.1.0:check -DfailBuildOnCVSS=7
       - run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12
