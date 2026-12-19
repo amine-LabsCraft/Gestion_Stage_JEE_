@@ -1,0 +1,8 @@
+# La démonstration locale ne doit pas écouter le réseau par défaut.
+server:
+  address: 127.0.0.1
+
+# Une installation antérieure à C1 peut utiliser la clé locale protégée par Windows.
+stageensa:
+  mail:
+    key: ${STAGEENSA_MAIL_KEY:${STAGEENSA_DEMO_MAIL_FALLBACK:}}
