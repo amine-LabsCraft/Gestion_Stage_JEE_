@@ -26,5 +26,13 @@ done
 grep -q 'Démo : base' "$RUNNER_TEMP/backend.log"
 curl -fsS http://127.0.0.1:5173/api/v1/session/csrf -o /dev/null
 npm run test:e2e -- --trace off
+# Performance et sécurité web : mesurer la version compilée, pas le serveur de développement.
+npm run build
+npm run preview &
+for _ in {1..30}; do
+  if curl -fsS http://127.0.0.1:4173/api/v1/session/csrf -o /dev/null; then break; fi
+  sleep 1
+done
+curl -fsS http://127.0.0.1:4173/api/v1/session/csrf -o /dev/null
 npx --yes --package=@lhci/cli@0.18.0 lhci autorun --config=../lighthouserc.json
-docker run --rm --network host ghcr.io/zaproxy/zaproxy:2.17.1 zap-baseline.py -t http://127.0.0.1:5173 -I
+docker run --rm --network host ghcr.io/zaproxy/zaproxy:2.17.1 zap-baseline.py -t http://127.0.0.1:4173 -I

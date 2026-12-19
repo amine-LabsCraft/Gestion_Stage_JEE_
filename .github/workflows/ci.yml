@@ -42,7 +42,8 @@ jobs:
         env:
           STAGEENSA_TEST_DB_USER: verifier
         run: |
-          export STAGEENSA_MAIL_KEY="$(openssl rand -base64 32)"
+          STAGEENSA_MAIL_KEY="$(openssl rand -base64 32)"
+          export STAGEENSA_MAIL_KEY
           bash mvnw -B -ntp clean verify
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
