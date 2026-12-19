@@ -524,7 +524,7 @@ flowchart LR
 
 `clean verify` vide la base `stageensa_test` et reconstruit `backend/target` : arrêter d’abord l’application avec `-Stop`. Les parcours d’écriture demandent `STAGEENSA_E2E_WRITE=1` et une base de démonstration jetable. Les scénarios et les variables sont dans [`TESTING.md`](TESTING.md).
 
-Le dossier [`.github/workflows`](.github/workflows/ci.yml) décrit la vérification automatique (backend, frontend, sécurité, contrat d’API). Le travail backend a besoin du secret GitHub `CI_MYSQL_PASSWORD`.
+Le dossier [`.github/workflows`](.github/workflows/ci.yml) décrit la vérification automatique (backend, frontend, sécurité, contrat d’API). Aucun secret GitHub n’est à configurer.
 
 Principes suivis :
 

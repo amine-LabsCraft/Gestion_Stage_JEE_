@@ -6,12 +6,20 @@ describe('format', () => {
     expect(civil(null)).toBe('—');
   });
 
-  it('convertit une heure saisie à Casablanca (UTC+1) en instant UTC et inversement', () => {
-    const iso = casablancaToIso('2027-06-20T10:00');
-    expect(iso).toBe('2027-06-20T09:00:00.000Z');
-    expect(isoToCasablanca(iso)).toBe('2027-06-20T10:00');
-    expect(hour(iso)).toBe('10\u00a0h');
-    expect(hour('2027-06-20T09:30:00Z')).toBe('10\u00a0h\u00a030');
+  it('convertit une heure saisie à Casablanca en instant UTC et inversement', () => {
+    // Dates passées (été, puis ramadan) : même décalage dans toutes les versions de la base des fuseaux.
+    for (const [day, utc] of [
+      ['2026-06-20', '09'],
+      ['2026-03-01', '10'],
+    ]) {
+      const iso = casablancaToIso(`${day}T10:00`);
+      expect(iso).toBe(`${day}T${utc}:00:00.000Z`);
+      expect(isoToCasablanca(iso)).toBe(`${day}T10:00`);
+      expect(hour(iso)).toBe('10\u00a0h');
+      expect(hour(`${day}T${utc}:30:00Z`)).toBe('10\u00a0h\u00a030');
+    }
+    // Date future : le décalage peut changer, pas l’heure saisie.
+    expect(isoToCasablanca(casablancaToIso('2027-06-20T10:00'))).toBe('2027-06-20T10:00');
   });
 
   it('formate notes et taux selon l’usage français', () => {

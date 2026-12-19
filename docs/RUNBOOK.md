@@ -363,6 +363,6 @@ Ne jamais afficher le contenu des lignes ni des courriels dans la console.
 
 `clean verify` contrôle aussi l'architecture (ArchUnit), la couverture (JaCoCo), le format (Spotless) et les défauts connus (SpotBugs). Côté interface, `npm run format:check`, `npm run coverage`, `npm run size-limit` et `npm run knip` complètent les tests. Les commandes exactes et leurs résultats sont dans la [recette du lot 0](lot-0/RECETTE.md).
 
-Le workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) rejoue ces contrôles à chaque envoi sur GitHub, sans rien publier. Il attend un secret Actions nommé `CI_MYSQL_PASSWORD`, réservé à la base jetable du workflow. Sans ce secret, le travail « backend » échoue.
+Le workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) rejoue ces contrôles à chaque envoi sur GitHub, sans rien publier. Aucun secret n'est à configurer : la base MySQL du workflow est jetable et son mot de passe est tiré au hasard à chaque exécution.
 
 Ne jamais diriger les tests ni le seed vers une base de travail.
