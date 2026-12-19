@@ -11,7 +11,9 @@ Ce guide sert à répéter et à dérouler la démonstration. Il donne la prépa
 
 ## Préparer la base de démonstration
 
-**Avant de projeter**, lancer `.\docs\start-stageensa.ps1` depuis la racine. La fenêtre indique les adresses et affiche « Pour commencer » avec un accès vérifié par type, puis la liste des comptes fictifs et leurs contextes. Le jeu initial contient 2 comptes de coordination, 8 enseignants, 12 responsables d’entreprise, 10 tuteurs et 42 étudiants. Le navigateur ouvre http://127.0.0.1:5173.
+**En privé**, lancer `.\docs\start-stageensa.ps1` depuis la racine. La fenêtre indique les adresses et affiche « Pour commencer » avec un accès vérifié par type, puis la liste des comptes fictifs et leurs contextes. Le jeu initial contient 2 comptes de coordination, 8 enseignants, 12 responsables d’entreprise, 10 tuteurs et 42 étudiants. Le navigateur ouvre http://127.0.0.1:5173.
+
+Vérifier les cinq mentions « connexion vérifiée ». Chacune confirme une connexion suivie d’une déconnexion. Les autres comptes sont présentés à partir de l’annuaire local. Si un groupe affiche un échec, contrôler l’environnement utilisé au lancement avant toute remise à zéro. Voir les [sorties masquées de la recette](validation/LANCEUR.md).
 
 Utiliser `.\docs\start-stageensa.ps1 -Accounts` dans un terminal privé pour revoir les accès. Pour une projection, utiliser un nouveau terminal avec `.\docs\start-stageensa.ps1 -HideAccounts`. Cette option ne retire pas le contenu déjà affiché dans une autre fenêtre. La liste est un instantané du démarrage. Un mot de passe modifié reste personnel.
 

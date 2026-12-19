@@ -51,7 +51,7 @@ Le script [`docs/start-stageensa.ps1`](start-stageensa.ps1) enchaîne les étape
 
 Les journaux et les PID vont dans `.run/`, ignoré par Git. Une seconde exécution reconnaît l'instance du même dossier par ses processus, leurs dates de lancement, leurs commandes, les ports et les réponses HTTP. Une autre application sur le port reste intacte. Pour changer de profil, reconstruire ou recréer la base, arrêter d'abord l'instance avec `-Stop`.
 
-Démonstration, avec un jeu fictif créé automatiquement si la base est vide :
+Pour une démonstration privée, lancer la commande suivante. L’initialisation automatique exige un schéma Compose sans aucune table. Le [rapport du lanceur](validation/LANCEUR.md) donne les résultats attendus, dont cinq confirmations de connexion et le contrôle du mode projection.
 
 ```powershell
 .\docs\start-stageensa.ps1

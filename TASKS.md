@@ -86,4 +86,4 @@ Vérifications locales de C0 et C1 réussies sur MySQL et Mailpit : 98 tests Jav
 
 ### Lanceur et comptes de démonstration
 
-Le lanceur affiche les comptes fictifs et vérifie une connexion par profil. Avec `DemoAccountsExporterIT`, la suite compte 103 tests Java. Voir le [guide d’exploitation](docs/RUNBOOK.md#2-lancement-automatique-script) et le [journal des modifications](CHANGELOG.md).
+Le lanceur affiche les comptes fictifs et vérifie une connexion et une déconnexion par profil. Sur la révision `1fcabde`, les 103 tests Java, les 26 tests Vitest et les 17 contrôles du lanceur sous PowerShell 5.1 et 7 passent. Voir la [recette et ses limites](docs/validation/LANCEUR.md), le [guide d’exploitation](docs/RUNBOOK.md#2-lancement-automatique-script) et le [journal des modifications](CHANGELOG.md).

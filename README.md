@@ -35,7 +35,9 @@ cd Gestion_Stage_JEE_
 .\docs\start-stageensa.ps1
 ```
 
-Le script crée la configuration locale, démarre la base, l’API et l’interface, affiche les comptes fictifs avec leur mot de passe, puis ouvre http://127.0.0.1:5173. Pour tout arrêter : `.\docs\start-stageensa.ps1 -Stop`. Si Windows bloque le script, double-cliquer sur `docs\start-stageensa.cmd`.
+Le script prépare MySQL et Mailpit, démarre l’API et l’interface, vérifie un accès par profil puis ouvre http://127.0.0.1:5173. Relancer la même commande conserve l’instance prête. Si Windows bloque le script, double-cliquer sur `docs\start-stageensa.cmd`.
+
+**Le mot de passe commun apparaît dans le terminal.** Pour une présentation, utiliser `.\docs\start-stageensa.ps1 -HideAccounts` dès le premier lancement. Dans un terminal privé, `.\docs\start-stageensa.ps1 -Accounts` réaffiche les comptes fictifs. Utiliser `.\docs\start-stageensa.ps1 -Stop` pour arrêter les services en conservant les données. [Recette du lanceur](docs/validation/LANCEUR.md).
 
 ---
 
