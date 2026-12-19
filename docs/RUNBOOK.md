@@ -1,10 +1,20 @@
 # RUNBOOK — Lancer et exploiter StageENSA en local
 
-Ce guide décrit le lancement complet, automatique ou manuel. Il couvre MySQL 8.4, Mailpit, l'API Spring Boot et l'interface React, ainsi que l'assistant optionnel, les tests, l'arrêt et le dépannage.
+Ce guide couvre le lancement, automatique ou manuel, le partage, les tests, l'arrêt et le dépannage de StageENSA : MySQL 8.4, Mailpit, l'API Spring Boot, l'interface React et l'assistant optionnel.
+
+| Je veux… | Aller à |
+| --- | --- |
+| Lancer la démonstration et voir les comptes | `.\docs\start-stageensa.ps1`, [§ 2](#2-lancement-automatique-script) |
+| Partager l'application avec quelqu'un, sans la déployer | [§ 3.5](#35-tout-lancer-en-une-seule-commande-et-partager-le-port-avec-vs-code) |
+| Comprendre ou lancer chaque étape à la main | [§ 3](#3-lancement-manuel-pas-à-pas) |
+| Lancer les tests | [§ 5](#5-tests) |
+| Tout arrêter sans perdre mes données | `.\docs\start-stageensa.ps1 -Stop`, [§ 6](#6-arrêt) |
+| Résoudre une erreur | [§ 8](#8-dépannage) |
+| Ajouter la clé des courriels à un ancien `.env` | [§ 10](#10-clé-des-courriels-et-invitations) |
 
 Toutes les commandes se lancent depuis la **racine du projet** (le dossier qui contient `compose.yaml`), dans PowerShell sous Windows.
 
-Les secrets restent dans le fichier `.env`, qui n'est pas versionné. Ni ce guide ni le script n'affichent son contenu. Toutes les données sont fictives.
+La configuration locale reste hors de Git. En mode démo uniquement, le lanceur affiche le mot de passe commun dans le terminal. Utiliser `-HideAccounts` pour une projection, une capture ou une session enregistrée. Éviter les transcriptions et redirections de sortie en mode normal.
 
 ## 1. Prérequis
 
@@ -24,21 +34,22 @@ Ports utilisés par défaut :
 | 1025 | SMTP Mailpit | `STAGEENSA_SMTP_PORT` |
 | 8025 | Interface Mailpit | `STAGEENSA_MAILPIT_UI_PORT` |
 | 8080 | API | `STAGEENSA_HTTP_PORT` |
-| 5173 | Vite | — |
+| 5173 | Vite (développement) | — |
+| 4173 | Interface compilée, à partager (§ 3.5) | — |
 
 ## 2. Lancement automatique (script)
 
 Le script [`docs/start-stageensa.ps1`](start-stageensa.ps1) enchaîne les étapes suivantes :
 
-1. Vérifier Java, Node, `.env` et les ports.
+1. Vérifier Java, Node et les ports. Créer `.env` s'il manque.
 2. Lancer `docker compose up -d --wait`.
 3. Créer la base de démonstration si besoin.
-4. Compiler le jar s'il manque.
-5. Démarrer l'API et Vite en arrière-plan.
-6. Attendre que l'API soit saine et que le seed soit terminé.
-7. Ouvrir le navigateur.
+4. Reconstruire le JAR s'il manque, s'il est incomplet ou si le POM ou une source de `backend/src/main` est plus récent. Relancer `npm ci` si Vite ou le verrou installé manque ou si `package-lock.json` est plus récent.
+5. Démarrer l'API et Vite en arrière-plan sur la boucle locale.
+6. Attendre la disponibilité HTTP et, en démo, le nouvel annuaire atomique écrit après l'initialisation, y compris avec `-NoSeed`.
+7. Vérifier les cinq connexions et déconnexions, afficher les accès sauf demande de masquage, puis ouvrir le navigateur.
 
-Les journaux et les PID vont dans `.run/`, ignoré par Git.
+Les journaux et les PID vont dans `.run/`, ignoré par Git. Une seconde exécution reconnaît l'instance du même dossier par ses processus, leurs dates de lancement, leurs commandes, les ports et les réponses HTTP. Une autre application sur le port reste intacte. Pour changer de profil, reconstruire ou recréer la base, arrêter d'abord l'instance avec `-Stop`.
 
 Démonstration, avec un jeu fictif créé automatiquement si la base est vide :
 
@@ -46,7 +57,7 @@ Démonstration, avec un jeu fictif créé automatiquement si la base est vide :
 .\docs\start-stageensa.ps1
 ```
 
-Démonstration avec un jeu fictif recréé à neuf (à lancer le matin de la soutenance) :
+**Attention, la commande suivante recrée la base de démonstration et efface les essais.** La réserver à une remise à zéro volontaire.
 
 ```powershell
 .\docs\start-stageensa.ps1 -Seed
@@ -75,8 +86,10 @@ Sans PowerShell ouvert, un double-clic sur `docs\start-stageensa.cmd` ou `docs\s
 | Option | Effet |
 | --- | --- |
 | `-Mode demo` (défaut) ou `dev` | Profil `demo` sur `stageensa_demo`, ou base de travail définie dans `.env` |
-| `-Seed` / `-NoSeed` | Forcer ou interdire la recréation du jeu fictif. Sans option, le seed n'a lieu que si la base de démo est vide. |
-| `-Build` | Recompiler le jar (`mvnw package -DskipTests`) avant le lancement |
+| `-Seed` / `-NoSeed` | Forcer ou interdire la création du jeu. Sans option, seule une première installation Compose sur un schéma sans table est initialisée. Une erreur SQL ou de connexion ne relance jamais le seed. |
+| `-Build` | Forcer la construction du JAR avant démarrage. La recette Maven complète reste indépendante du lancement. |
+| `-Accounts` | Réafficher les accès de l'instance locale de démonstration avec cinq nouvelles vérifications. Aucun service ne redémarre. |
+| `-HideAccounts` | Démarrer ou reprendre la démo sans afficher les identités et sans effectuer les connexions de présentation. |
 | `-ApiPort 8081 -WebPort 5174` | Changer les ports de l'API et de Vite |
 | `-NoDocker` | Utiliser un MySQL déjà démarré (variables `STAGEENSA_DB_*` de l'environnement ou de `.env`) |
 | `-DemoDatabase nom_demo` | Autre base de démonstration. Le nom doit finir par `_demo`. |
@@ -129,7 +142,7 @@ Mode développement, sur la base `stageensa` :
 cd backend; .\mvnw.cmd -B -ntp spring-boot:run
 ```
 
-Les migrations Flyway V1 et V2 s'appliquent au premier démarrage. Si aucun coordinateur n'existe, un compte d'amorçage est créé à partir des variables `STAGEENSA_BOOTSTRAP_COORDINATOR_*`.
+Les migrations Flyway V1 à V3 s'appliquent au premier démarrage. Si aucun coordinateur n'existe, un compte d'amorçage est créé à partir des variables `STAGEENSA_BOOTSTRAP_COORDINATOR_*`.
 
 Mode démonstration avec le jar, comme le jour de la soutenance :
 
@@ -143,8 +156,11 @@ $env:SPRING_PROFILES_ACTIVE='demo'; $env:STAGEENSA_DB_NAME='stageensa_demo'; $en
 - `STAGEENSA_DEMO_SEED='true'` recrée la base `stageensa_demo` (environ 15 à 20 s). La ligne `Démo : base stageensa_demo recréée en … ms (74 comptes, 28 offres, 71 candidatures, 18 conventions)` apparaît dans le journal.
 - Pour conserver les modifications faites pendant la démonstration, relancer avec `'false'`.
 - Ces variables restent posées dans le terminal jusqu'à sa fermeture.
+- L'API refuse de démarrer sans `STAGEENSA_MAIL_KEY`. Un `.env` ancien peut ne pas contenir cette clé : ajouter la clé (§ 10), ou utiliser la commande du § 3.5, qui passe par le lanceur et sa clé de secours.
 
 ### 3.4 Interface React (terminal 2)
+
+Ne pas lancer `npm ci` pendant que l'application tourne. Windows bloque les fichiers utilisés et `node_modules` reste incomplet. Faire d'abord `.\docs\start-stageensa.ps1 -Stop -KeepDocker`.
 
 ```powershell
 cd frontend; npm ci; npm run dev
@@ -160,9 +176,45 @@ cd frontend; npm run build; npm run preview
 
 Le build est servi sur http://127.0.0.1:4173, avec le même proxy.
 
-### 3.5 Se connecter
+### 3.5 Tout lancer en une seule commande et partager le port avec VS Code
 
-Le mot de passe de tous les comptes fictifs est la valeur de `STAGEENSA_DEMO_PASSWORD` dans `.env`. Les adresses et le déroulé par moment figurent dans [DEMONSTRATION.md](DEMONSTRATION.md).
+Cette commande remplace les terminaux 1 et 2. La lancer depuis la racine du projet, dans le terminal de VS Code :
+
+```powershell
+$env:__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS='.devtunnels.ms'; .\docs\start-stageensa.ps1 -Stop -KeepDocker; .\docs\start-stageensa.ps1 -NoBrowser -HideAccounts; if ($?) { npm --prefix frontend run build; if ($?) { .\docs\start-stageensa.ps1 -Accounts; npm --prefix frontend run preview } }
+```
+
+Elle enchaîne les étapes suivantes :
+
+1. Arrêter l'ancienne instance, sans effacer les données.
+2. Démarrer MySQL, Mailpit et l'API en mode démo. Le JAR et `node_modules` sont reconstruits si besoin.
+3. Compiler l'interface.
+4. Afficher tous les comptes fictifs par type, avec leur adresse et leur mot de passe, puis servir l'interface sur http://127.0.0.1:4173. Le terminal reste occupé : le laisser ouvert pendant le partage.
+
+Partager ensuite l'application :
+
+1. Dans VS Code, ouvrir l'onglet **Ports** (à côté de Terminal), puis **Transférer un port** (*Forward a Port*).
+2. Saisir `4173` et se connecter à GitHub ou Microsoft si VS Code le demande.
+3. Clic droit sur la ligne, **Visibilité du port** (*Port Visibility*), puis **Public**. En mode privé, seul votre propre compte peut ouvrir le lien.
+4. Copier l'adresse en `https://…-4173.….devtunnels.ms` et l'envoyer. Une page d'avertissement peut s'afficher à la première visite : choisir de continuer.
+
+À savoir :
+
+- Partager **uniquement le port 4173**. Il donne déjà accès à l'API. Ne pas transférer 5173 (serveur de développement, qui expose les sources), 8080, 3307 ni 8025.
+- En mode public, toute personne qui a le lien atteint la page de connexion. Ne donner que le compte utile, et remettre le port en privé ou arrêter le transfert après la démonstration.
+- L'ordinateur doit rester allumé et connecté. L'adresse ne fonctionne plus quand VS Code est fermé.
+- Les liens contenus dans les courriels pointent vers `127.0.0.1` et restent dans Mailpit : un invité ne peut pas les ouvrir.
+- Après une modification du code, relancer la commande : cette interface compilée ne se met pas à jour toute seule.
+
+Pour arrêter : `Ctrl+C` dans le terminal, puis `.\docs\start-stageensa.ps1 -Stop`.
+
+### 3.6 Se connecter
+
+Le lanceur prend `STAGEENSA_DEMO_PASSWORD` dans le processus puis, à défaut, extrait uniquement cette clé du fichier local. Les authentifications s'effectuent avec des cookies distincts, le jeton CSRF et une déconnexion par profil. Un échec masque la valeur pour le groupe concerné. Vérifier le secret de lancement ou le changement individuel avant d'envisager une remise à zéro. Les comptes désactivés, en attente d'invitation ou identifiés comme personnalisés n'affichent pas de mot de passe.
+
+En profil demo, `STAGEENSA_DEMO_ACCOUNTS_FILE` désigne `.run/comptes-demo.json`. Le lanceur retire l'ancien fichier avant le démarrage. Le serveur écrit les cinq champs de présentation par remplacement atomique, uniquement pour une base terminée par `_demo` et pour le domaine fictif et ses sous-domaines. Sans variable, aucun export. L'annuaire reflète le démarrage courant. Après un changement de compte, faire `-Stop` puis `-NoSeed` pour l'actualiser. Voir [DEMONSTRATION.md](DEMONSTRATION.md).
+
+La clé de courriel configurée dans Spring reste prioritaire. Pour les anciennes installations dépourvues de cette clé, le lanceur de démo fournit une clé de secours aléatoire indépendante, protégée par Windows DPAPI pour l'utilisateur courant dans `.run/courrier-demo.dpapi`. Conserver ce fichier tant que des messages chiffrés avec cette clé sont en attente. Le mode dev demande sa propre configuration. Le lanceur local refuse le mode prod.
 
 | Profil | Adresse |
 | --- | --- |
@@ -189,9 +241,14 @@ Le texte des questions documentaires est envoyé au service NVIDIA : ne pas y sa
 | Frontend | `cd frontend; npm run lint; npm run typecheck; npm test; npm run build` | aucune |
 | Bout en bout, lecture | `cd frontend; npm run test:e2e` | API démo démarrée |
 | Bout en bout, écritures et captures | `$env:STAGEENSA_E2E_WRITE='1'; $env:STAGEENSA_CAPTURES='1'; npm run test:e2e` | `stageensa_demo` fraîchement seedée, à relancer ensuite |
+| Script de lancement | `powershell -ExecutionPolicy Bypass -File scripts\test-start-stageensa.ps1` | aucune |
+| Générateur de `.env` | `node --test scripts/init-env.test.mjs` | aucune |
 | Assistant | `python -m unittest discover -s backend/rag`, puis `$env:STAGEENSA_E2E_RAG='1'; npm run test:e2e -- assistant.spec.ts` | appels réels au service NVIDIA |
 
+Avant `clean verify`, arrêter l'application : `.\docs\start-stageensa.ps1 -Stop -KeepDocker`. Sinon Windows verrouille le JAR et la construction reste incomplète. La commande demande aussi `STAGEENSA_MAIL_KEY` (§ 10) et l'historique Git complet, avec `origin/main`, pour le contrôle de format.
+
 Variables utiles :
+
 - Playwright : `STAGEENSA_DEMO_PASSWORD` est obligatoire. `STAGEENSA_E2E_URL` sert si Vite tourne déjà. `STAGEENSA_BROWSER=chrome` remplace Edge. `STAGEENSA_CAPTURES_DIR` produit les captures dans un dossier séparé.
 - Tests Java : `STAGEENSA_TEST_DB_*` désigne la base de test, `STAGEENSA_MAILPIT_API` l'API de Mailpit.
 
@@ -228,6 +285,10 @@ Les scénarios détaillés sont dans [TESTING.md](../TESTING.md), et les preuves
 | `Communications link failure` dans `.run\backend.log` | MySQL arrêté ou mauvais port | `docker compose ps`. Vérifier `STAGEENSA_DB_PORT` (3307 avec Docker). |
 | `Seed de démonstration refusé : la base « … » ne se termine pas par _demo` | Seed demandé sur une base de travail | Utiliser `stageensa_demo` ou un autre nom en `_demo` |
 | `clean verify` échoue : jar verrouillé | L'API tourne depuis `target\` | Arrêter l'API puis relancer |
+| `npm ci` échoue avec `EPERM … unlink`, puis `vite` est introuvable | L'application tournait pendant l'installation | Fermer les terminaux qui servent l'interface, puis relancer la commande du § 3.5 : elle arrête l'instance et réinstalle les dépendances |
+| `aucun attribut manifest principal` dans `.run\backend.err.log` | JAR incomplet : construit pendant que l'API tournait | Relancer : le script détecte ce JAR et le reconstruit |
+| `Blocked request. This host … is not allowed` sur l'adresse partagée | Interface lancée sans autoriser le domaine du tunnel | Relancer la commande complète du § 3.5 |
+| `STAGEENSA_MAIL_KEY doit contenir 32 octets en Base64` | Clé absente d'un ancien `.env` | Lancer avec le script ou la commande du § 3.5, ou ajouter la clé (§ 10) |
 | Heures de soutenance décalées d'une heure | JDK antérieur à 21.0.13 (base de fuseaux de Casablanca) | Installer JDK 21.0.13 ou plus récent |
 | `403` sur une requête POST faite à la main | Jeton CSRF absent | Lire `/api/v1/session/csrf` et renvoyer l'en-tête `X-XSRF-TOKEN` avec le cookie |
 | « Try it out » dans Swagger renvoie `401` ou `403` | La page est publique, mais les routes métier exigent une session et le jeton CSRF | Se connecter dans l'application, puis ouvrir Swagger par la même origine : http://127.0.0.1:5173/api/v1/docs. Les cookies de session sont alors partagés. |
@@ -242,20 +303,66 @@ Les valeurs se trouvent dans `.env`. [`.env.example`](../.env.example) en donne 
 | Domaine | Variables |
 | --- | --- |
 | Base | `STAGEENSA_DB_HOST`, `STAGEENSA_DB_PORT`, `STAGEENSA_DB_NAME`, `STAGEENSA_DB_USER`, `STAGEENSA_DB_PASSWORD`, `STAGEENSA_MYSQL_PUBLISHED_PORT`, `STAGEENSA_MYSQL_ROOT_PASSWORD`, `STAGEENSA_TEST_DB_NAME`, `STAGEENSA_DEMO_DB_NAME` |
-| Courriel | `STAGEENSA_SMTP_HOST`, `STAGEENSA_SMTP_PORT`, `STAGEENSA_SMTP_USERNAME`, `STAGEENSA_SMTP_PASSWORD`, `STAGEENSA_MAIL_FROM`, `STAGEENSA_MAILPIT_UI_PORT` |
+| Courriel | `STAGEENSA_SMTP_HOST`, `STAGEENSA_SMTP_PORT`, `STAGEENSA_SMTP_USERNAME`, `STAGEENSA_SMTP_PASSWORD`, `STAGEENSA_MAIL_FROM`, `STAGEENSA_MAILPIT_UI_PORT`, `STAGEENSA_MAIL_KEY` (§ 10) |
 | Application | `STAGEENSA_HTTP_PORT`, `STAGEENSA_APP_URL`, `STAGEENSA_ZONE_ID`, `STAGEENSA_JOBS_ENABLED`, `SPRING_PROFILES_ACTIVE` |
-| Amorçage et démonstration | `STAGEENSA_BOOTSTRAP_COORDINATOR_EMAIL`, `STAGEENSA_BOOTSTRAP_COORDINATOR_PASSWORD`, `STAGEENSA_BOOTSTRAP_COORDINATOR_NAME`, `STAGEENSA_DEMO_PASSWORD`, `STAGEENSA_DEMO_SEED` |
-| Frontend et tests | `STAGEENSA_API`, `STAGEENSA_E2E_URL`, `STAGEENSA_E2E_WRITE`, `STAGEENSA_CAPTURES`, `STAGEENSA_CAPTURES_DIR`, `STAGEENSA_BROWSER`, `STAGEENSA_E2E_RAG`, `STAGEENSA_MAILPIT_API`, `STAGEENSA_TEST_DB_*` |
+| Amorçage et démonstration | `STAGEENSA_BOOTSTRAP_COORDINATOR_EMAIL`, `STAGEENSA_BOOTSTRAP_COORDINATOR_PASSWORD`, `STAGEENSA_BOOTSTRAP_COORDINATOR_NAME`, `STAGEENSA_DEMO_PASSWORD`, `STAGEENSA_DEMO_SEED`. Posées par le lanceur : `STAGEENSA_DEMO_ACCOUNTS_FILE`, `STAGEENSA_DEMO_MAIL_FALLBACK` |
+| Frontend et tests | `STAGEENSA_API`, `STAGEENSA_E2E_URL`, `STAGEENSA_E2E_WRITE`, `STAGEENSA_CAPTURES`, `STAGEENSA_CAPTURES_DIR`, `STAGEENSA_BROWSER`, `STAGEENSA_VISUAL_DIR`, `STAGEENSA_E2E_RAG`, `STAGEENSA_MAILPIT_API`, `STAGEENSA_TEST_DB_*` |
 | Assistant | `STAGEENSA_RAG_PYTHON`, `STAGEENSA_RAG_DIR`. Les clés NVIDIA sont dans `backend/rag/.env`. |
 
-## Vérification C0
+## 10. Clé des courriels et invitations
 
-Les commandes et l'isolation de MySQL figurent dans [la recette](lot-0/RECETTE.md). Ne jamais pointer les tests ni le seed vers une base de travail. Configurer CI_MYSQL_PASSWORD comme secret Actions dédié au service MySQL jetable, sans valeur publiée. Le contrôle de contrats exige l'historique de main. Aucune publication dans le workflow.
+Les liens d'invitation et de réinitialisation attendent leur envoi dans la base, chiffrés avec `STAGEENSA_MAIL_KEY`. L'API refuse de démarrer sans cette clé de 32 octets au format Base64.
 
-## Invitations et récupération · C1
+| Situation | Que faire |
+| --- | --- |
+| Nouvelle installation | Rien : `node scripts/init-env.mjs` génère la clé |
+| Ancien `.env` sans clé, démonstration lancée par le script | Rien : le lanceur fournit une clé de secours (§ 3.6) |
+| Ancien `.env` sans clé, lancement manuel ou mode `dev` | Ajouter la clé avec la commande ci-dessous |
 
-Fournir STAGEENSA_MAIL_KEY au processus Java, au format Base64 de 32 octets aléatoires. Garder la même clé sur toutes les instances et au redémarrage tant qu'il reste des enveloppes à traiter. Variable distincte des mots de passe. Pour une session PowerShell locale neuve uniquement, utiliser `$env:STAGEENSA_MAIL_KEY = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`. Ne jamais afficher sa valeur. Définir STAGEENSA_APP_URL sur l'origine de la SPA, sans barre finale, et envoyer uniquement au SMTP local Mailpit. Laisser les tâches activées. Ne pas activer les traces HTTP ou SMTP avec le corps des requêtes.
+À lancer une seule fois, depuis la racine, et uniquement si la clé est absente de `.env`. La valeur n'est pas affichée :
 
-Avant V3, sauvegarder le schéma, vérifier la restauration sur une instance isolée, interrompre les anciens distributeurs et contrôler les files. Vérifier les sommes Flyway puis les comptes préexistants après migration. Le seed demo est destructif, garder STAGEENSA_DEMO_SEED=false pour la montée de version. Pour le retour arrière, arrêter les producteurs et le distributeur, isoler les courriels sensibles encore en attente. Restaurer la sauvegarde V2 sur une instance distincte et vérifier l'intégrité avant de repointer l'ancienne version. Invalider les sessions et les liens en circulation. Ne jamais réécrire les migrations appliquées. Après ouverture en écriture, préférer une correction additive pour conserver les changements de secrets. Le retour arrière n'est pas validé par le seul test de migration.
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Add-Content -LiteralPath .env -Value "`r`nSTAGEENSA_MAIL_KEY=$([Convert]::ToBase64String($b))"
+```
 
-Pour une clé perdue ou compromise, suspendre la distribution, révoquer les liens restants et effacer les enveloppes dans la même transaction. Renouveler la clé côté serveur, relancer les traitements puis renvoyer les invitations autorisées. En cas de doute, ne pas afficher le corps des lignes ni les courriels en console. La file de récupération asynchrone est bornée à 256 demandes et volatile. En cas de saturation ou de redémarrage avant traitement, la personne peut redemander un lien.
+Règles à respecter :
+
+- Garder la même clé au redémarrage et sur toutes les instances tant que des courriels attendent leur envoi.
+- Ne jamais l'afficher, ni la réutiliser comme mot de passe.
+- Régler `STAGEENSA_APP_URL` sur l'adresse de l'interface, sans barre finale : elle sert à construire les liens.
+- Envoyer uniquement vers Mailpit en local, avec `STAGEENSA_JOBS_ENABLED=true`. Ne pas activer de trace HTTP ou SMTP qui contienne le corps des messages.
+
+### Suivre une invitation
+
+1. La coordination crée un enseignant, ou un responsable d'entreprise ajoute un tuteur.
+2. Le titulaire reçoit un lien dans Mailpit, http://127.0.0.1:8025. Il est valable 72 heures et sert une seule fois.
+3. Il choisit son mot de passe, puis se connecte.
+
+Si le lien a expiré, la personne qui a le droit d'inviter peut le renvoyer. Un mot de passe oublié suit le même parcours, avec un lien valable une heure et trois demandes par heure au maximum. Les demandes d'oubli attendent dans une file en mémoire de 256 places : après un redémarrage ou une saturation, refaire la demande.
+
+### Passer une base existante à la migration V3
+
+1. Garder `STAGEENSA_DEMO_SEED=false` : le seed efface la base.
+2. Arrêter les anciennes instances, puis sauvegarder la base.
+3. Restaurer la sauvegarde sur une instance isolée pour la vérifier.
+4. Configurer la clé et démarrer la nouvelle version. Flyway applique V3.
+5. Contrôler l'historique Flyway et la connexion d'un compte antérieur.
+
+Pour revenir en arrière, arrêter l'application, restaurer la sauvegarde V2 sur une instance distincte, la contrôler, puis y connecter l'ancienne version. Invalider les sessions et les liens en circulation. Ne jamais modifier une migration déjà appliquée. Ce retour arrière n'a pas été testé de bout en bout. Si des données ont été écrites depuis la mise à jour, préférer une nouvelle migration corrective.
+
+### Clé perdue ou compromise
+
+1. Suspendre l'envoi des courriels.
+2. Dans une même transaction, révoquer les liens restants et effacer les messages chiffrés en attente.
+3. Changer la clé et redémarrer.
+4. Renvoyer les invitations depuis l'application.
+
+Ne jamais afficher le contenu des lignes ni des courriels dans la console.
+
+## 11. Contrôles de qualité et intégration continue
+
+`clean verify` contrôle aussi l'architecture (ArchUnit), la couverture (JaCoCo), le format (Spotless) et les défauts connus (SpotBugs). Côté interface, `npm run format:check`, `npm run coverage`, `npm run size-limit` et `npm run knip` complètent les tests. Les commandes exactes et leurs résultats sont dans la [recette du lot 0](lot-0/RECETTE.md).
+
+Le workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) rejoue ces contrôles à chaque envoi sur GitHub, sans rien publier. Il attend un secret Actions nommé `CI_MYSQL_PASSWORD`, réservé à la base jetable du workflow. Sans ce secret, le travail « backend » échoue.
+
+Ne jamais diriger les tests ni le seed vers une base de travail.

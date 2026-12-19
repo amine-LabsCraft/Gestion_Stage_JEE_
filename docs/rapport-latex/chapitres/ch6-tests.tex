@@ -10,9 +10,9 @@
   \fill[ensableu!80] (0,0) -- (9,0) -- (7.2,1.3) -- (1.8,1.3) -- cycle;
   \fill[ensableu!55] (1.8,1.4) -- (7.2,1.4) -- (5.85,2.4) -- (3.15,2.4) -- cycle;
   \fill[ensarouge!70] (3.15,2.5) -- (5.85,2.5) -- (4.5,3.5) -- cycle;
-  \node[white, align=center] at (4.5,0.62) {\textbf{Backend : JUnit 5 sur MySQL réel}\\ 73 tests (règles, sécurité, concurrence, PDF, CSV)};
-  \node[white, align=center] at (4.5,1.88) {\textbf{Composants : Vitest}\\ 18 tests};
-  \node[white, align=center] at (4.5,2.95) {\textbf{E2E}\\ 30};
+  \node[white, align=center] at (4.5,0.62) {\textbf{Backend : JUnit 5 sur MySQL réel}\\ 103 tests (règles, sécurité, concurrence, PDF, CSV)};
+  \node[white, align=center] at (4.5,1.88) {\textbf{Composants : Vitest}\\ 25 tests};
+  \node[white, align=center] at (4.5,2.95) {\textbf{E2E}\\ 34};
   \node[anchor=west, text width=5.2cm, color=gristexte] at (9.4,2.95) {Playwright dans le navigateur, axe-core (WCAG 2.1 AA), captures};
   \node[anchor=west, text width=5.2cm, color=gristexte] at (9.4,1.88) {Testing Library : focus, filtres, affichage du dossier};
   \node[anchor=west, text width=5.2cm, color=gristexte] at (9.4,0.62) {Transactions concurrentes, agrégations SQL, courriels capturés par Mailpit};
@@ -48,10 +48,10 @@ Navigateur & Microsoft Edge pour Playwright \\
 
 \section{Tests du backend}
 
-La commande \code{./mvnw -B -ntp clean verify} compile le projet et exécute l'ensemble des tests unitaires et d'intégration. La dernière exécution, le 12 décembre 2026 sur un MySQL 8.4 et un Mailpit jetables, s'est terminée par \textbf{BUILD SUCCESS : 73 tests, 0 échec, 0 ignoré}, en 1 min 23 s.
+La commande \code{./mvnw -B -ntp clean verify} compile le projet et exécute l'ensemble des tests unitaires et d'intégration. La dernière exécution, le 19 décembre 2026 sur un MySQL 8.4 et un Mailpit jetables, s'est terminée par \textbf{BUILD SUCCESS : 103 tests, 0 échec, 0 ignoré}, en 3 min 27 s. La même commande contrôle aussi la couverture (JaCoCo), le format (Spotless) et les défauts connus (SpotBugs).
 
 \begin{xltabular}{\linewidth}{@{}l r X@{}}
-\caption{Détail des tests du backend (exécution du 12 décembre 2026)}\label{tab:tests-backend}\\
+\caption{Détail des tests du backend (exécution du 19 décembre 2026)}\label{tab:tests-backend}\\
 \toprule
 \textbf{Classe de test} & \textbf{Tests} & \textbf{Objet} \\
 \midrule
@@ -75,11 +75,17 @@ ArchivedAccountIT & 1 & Compte présent dans une année archivée \\
 YearArchiveIT & 1 & Année archivée en lecture seule, y compris pour les tâches \\
 ParcoursPfeIT & 1 & Parcours PFE complet, de l'offre au PV \\
 EndpointSmokeIT & 1 & Toutes les routes répondent sans erreur 5xx \\
+PasswordLifecycleIT & 15 & Invitation, oubli et changement de mot de passe : expiration, usage unique, double consommation concurrente, périmètre du renvoi, fermeture des sessions \\
+PasswordPolicyTest & 1 & Robustesse du mot de passe \\
+TokenServiceTest & 2 & Création et empreinte des jetons \\
+MailKeyTest & 1 & Clé de chiffrement absente ou invalide refusée \\
+DemoAccountsExporterIT & 5 & Annuaire des comptes fictifs, réservé aux bases de démonstration \\
+ArchitectureTest & 6 & Règles d'architecture : contrôleurs, horloge, modules, injection \\
 GradeCalculatorTest & 15 & Moyennes, pondérations, arrondis et mentions aux seuils \\
 CsvTest & 3 & Échappement des séparateurs et des formules \\
 PdfServiceTest & 2 & Contenu et accents des PDF générés \\
 \midrule
-\textbf{Total} & \textbf{73} & \textbf{0 échec, 0 ignoré} \\
+\textbf{Total} & \textbf{103} & \textbf{0 échec, 0 ignoré} \\
 \bottomrule
 \end{xltabular}
 
@@ -93,10 +99,10 @@ PdfServiceTest & 2 & Contenu et accents des PDF générés \\
 \textbf{Suite} & \textbf{Commande} & \textbf{Résultat} \\
 \midrule
 Qualité statique & \code{npm run lint}, \code{npm run typecheck} & 0 avertissement ESLint (règles d'accessibilité jsx-a11y comprises) ; TypeScript strict sans erreur \\
-Composants & \code{npm test} (Vitest) & \textbf{18 tests réussis} : focus du catalogue, dossier à deux stages, résultat hors PFE\ldots \\
-Build & \code{npm run build} & Paquet JavaScript de 438 ko (126 ko compressé) \\
-Bout en bout & \code{npm run test:e2e} avec écritures et captures & \textbf{30 tests réussis} : 21 parcours et affichages, 8 scénarios d'écriture contrôlés en SQL, 1 scénario de génération des 15 captures \\
-Dépendances & \code{npm audit} & 0 vulnérabilité connue \\
+Composants & \code{npm test} (Vitest) & \textbf{25 tests réussis} : focus du catalogue, dossier à deux stages, résultat hors PFE, écrans de mot de passe\ldots \\
+Build & \code{npm run build} & Paquet JavaScript de 450 ko (129 ko compressé) \\
+Bout en bout & \code{npm run test:e2e} avec écritures et captures & \textbf{34 tests réussis} lors de la recette du lot 0 : 21 parcours et affichages, 8 scénarios d'écriture, 1 scénario de génération des 15 captures, 4 comparaisons visuelles \\
+Dépendances & \code{npm audit} & Aucune vulnérabilité haute ou critique ; quatre alertes modérées limitées aux outils de développement \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -207,4 +213,4 @@ Livrables obligatoires & 2 & \statut{ok}{2} & 0 \\
 \end{itemize}
 \end{alerte}
 
-\conclusionchapitre{Tous les tests automatisés sont au vert : 73 tests backend, 18 tests de composants et 30 scénarios de bout en bout. Les invariants concurrents tiennent sur le vrai moteur de base de données, les temps de réponse restent très en deçà de la cible et l'audit d'accessibilité ne relève aucune violation. Les points ouverts sont identifiés et documentés.}
+\conclusionchapitre{Tous les tests automatisés sont au vert : 103 tests backend, 25 tests de composants et 34 scénarios de bout en bout. Les invariants concurrents tiennent sur le vrai moteur de base de données, les temps de réponse restent très en deçà de la cible et l'audit d'accessibilité ne relève aucune violation. Les points ouverts sont identifiés et documentés.}

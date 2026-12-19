@@ -1,14 +1,30 @@
 # Journal des modifications
 
-## Non publié · lot 0
+## Non publié
 
-### C0
+### Lancement et comptes de démonstration
+
+- `docs/start-stageensa.ps1` lance tout, vérifie une connexion par profil et affiche les 74 comptes fictifs avec leur mot de passe. `-Accounts` les réaffiche, `-HideAccounts` les masque. `DemoAccountsExporter` fournit la liste, en profil `demo` et sur une base `_demo` seulement.
+- Le jeu fictif n'est créé que sur une base vide. Les essais sont conservés sans `-Seed`.
+- Le script reconstruit un JAR absent, ancien ou incomplet, et réinstalle les dépendances manquantes du frontend.
+- Une [commande unique](docs/RUNBOOK.md#35-tout-lancer-en-une-seule-commande-et-partager-le-port-avec-vs-code) lance le projet et prépare son partage par l'onglet Ports de VS Code.
+- Une clé de courriel de secours, protégée par Windows, permet de lancer la démonstration avec un ancien `.env`.
+
+### Documentation
+
+- README, guide d'exploitation, démonstration et rapport remis en accord avec le code : 39 tables, migrations V1 à V3, 103 tests Java, 25 tests Vitest, invitations et lanceur.
+
+### Lot 0 · C0, contrôles de qualité
 
 Contrôles d'architecture et de couverture, analyse Java, budget du client, formatage des changements, hooks locaux, vérification des contrats et workflows de CI. [Audit initial](docs/lot-0/AUDIT.md).
 
-### C1
+### Lot 0 · C1, invitations et mots de passe
 
 - Les enseignants et tuteurs reçoivent une invitation. Les titulaires peuvent réinitialiser ou changer leur mot de passe. Les autres sessions expirent au prochain appel.
 - Ruptures déclarées pour les clients de création d'enseignants et de tuteurs, qui doivent retirer le champ `password` de leur requête. [Différences OpenAPI](docs/lot-0/OASDIFF.md).
 - Migration additive V3 et nouvelle clé obligatoire `STAGEENSA_MAIL_KEY`. Configurer la clé avant tout démarrage sur une installation existante. Voir le [guide d'exploitation](docs/RUNBOOK.md).
 - [Recette locale et limites](docs/lot-0/RECETTE.md) et [galerie des écrans](docs/lot-0/VISUEL.html).
+
+## Recette du 12 décembre 2026
+
+Version remise à la recette : 36 fonctionnalités et 48 règles suivies, corrections D01 à D12, assistant Passage, rapport technique. Voir le [bilan de recette](docs/validation/RECETTE-2026-12-12.md).

@@ -64,6 +64,7 @@ Backend & Java 21 LTS, Spring Boot 3.5.16 (Web, Security, Data JPA, Validation, 
 Base de données & MySQL 8.4 LTS (InnoDB), Flyway & Verrous de lignes (\texttt{FOR UPDATE}), contraintes et agrégations SQL ; schéma versionné et rejouable \\
 Persistance & Hibernate en mode \code{validate}, JdbcTemplate pour les projections & Le schéma est défini par les migrations, jamais généré ; les lectures agrégées restent en SQL explicite \\
 Authentification & Session Spring Security, cookie HttpOnly, CSRF par cookie \code{XSRF-TOKEN}, BCrypt & Un seul client navigateur sur la même origine ; révocation immédiate d'un compte désactivé \\
+Mots de passe & Invitation et réinitialisation par lien à usage unique ; empreinte SHA-256 du jeton en base, courriel en attente chiffré en AES-GCM & Le titulaire est seul à connaître son mot de passe \\
 Documents & OpenPDF (génération), PDFBox (contrôle des dépôts et des tests) & Bibliothèques libres compatibles Java 21 ; composition côté serveur \\
 Courriels & Spring Mail, file \code{mail\_outbox}, Mailpit en développement & Envoi hors transaction avec reprise ; aucun courriel réel en test \\
 Interface & React 19, TypeScript 6 (mode strict), Vite 8, React Router 7 & Écrans par fonctionnalité, client HTTP commun, typage de bout en bout \\
@@ -77,7 +78,7 @@ Modélisation & PlantUML & Diagrammes versionnés avec le code \\
 \section{Organisation du code}
 
 \subsection{Backend}
-Le backend compte 95 fichiers Java (environ 11\,000 lignes), répartis en un package par fonctionnalité :
+Le backend compte 103 fichiers Java (environ 11\,700 lignes), répartis en un package par fonctionnalité :
 
 \begin{lstlisting}[numbers=none, caption={Organisation des packages du backend}, label=lst:packages]
 ma.ensa.stageensa
@@ -96,7 +97,7 @@ ma.ensa.stageensa
 Le temps n'est jamais lu directement : il passe par une \code{Clock} injectée (\code{SchoolTime}). Les instants sont stockés en UTC et les dates civiles suivent le fuseau \code{Africa/Casablanca}. Ce choix rend les tests et le jeu de démonstration déterministes.
 
 \subsection{Frontend}
-Le frontend compte 43 fichiers TypeScript hors tests (environ 4\,500 lignes). Il repose sur un client HTTP commun, qui gère la session, le jeton CSRF et les erreurs au format \code{application/}\allowbreak\code{problem+json}, et sur des modules par fonctionnalité (\code{features/}\allowbreak\code{student}, \code{company}, \code{coordination}, \code{defenses}, \code{agreements}\ldots). Des composants accessibles partagés complètent l'ensemble. Une quarantaine de routes couvrent les quatre profils ; une route interdite à un rôle affiche « Page introuvable ».
+Le frontend compte 45 fichiers TypeScript hors tests (environ 5\,800 lignes). Il repose sur un client HTTP commun, qui gère la session, le jeton CSRF et les erreurs au format \code{application/}\allowbreak\code{problem+json}, et sur des modules par fonctionnalité (\code{features/}\allowbreak\code{student}, \code{company}, \code{coordination}, \code{defenses}, \code{agreements}\ldots). Des composants accessibles partagés complètent l'ensemble. Une quarantaine de routes couvrent les quatre profils ; une route interdite à un rôle affiche « Page introuvable ».
 
 \section{Mécanismes transverses}
 

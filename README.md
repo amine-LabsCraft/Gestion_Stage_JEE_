@@ -15,8 +15,27 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
   <img alt="MySQL 8.4" src="https://img.shields.io/badge/MySQL-8.4%20LTS-4479A1">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-73%20JUnit%20%C2%B7%2018%20Vitest%20%C2%B7%2030%20Playwright%20%2B%204%20RAG-success">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-103%20JUnit%20%C2%B7%2025%20Vitest%20%C2%B7%2034%20Playwright-success">
 </p>
+
+<p align="center">
+  <a href="#10-installation">Installer</a> ·
+  <a href="#11-utiliser-la-démonstration">Essayer la démonstration</a> ·
+  <a href="docs/RUNBOOK.md">Guide d’exploitation</a> ·
+  <a href="docs/README.md">Toute la documentation</a>
+</p>
+
+## Démarrage rapide
+
+Avec Java 21, Node.js et Docker Desktop installés, depuis PowerShell :
+
+```powershell
+git clone https://github.com/amine-LabsCraft/Gestion_Stage_JEE_.git
+cd Gestion_Stage_JEE_
+.\docs\start-stageensa.ps1
+```
+
+Le script crée la configuration locale, démarre la base, l’API et l’interface, affiche les comptes fictifs avec leur mot de passe, puis ouvre http://127.0.0.1:5173. Pour tout arrêter : `.\docs\start-stageensa.ps1 -Stop`. Si Windows bloque le script, double-cliquer sur `docs\start-stageensa.cmd`.
 
 ---
 
@@ -31,8 +50,8 @@
 7. [Architecture technique](#7-architecture-technique)
 8. [Modèle de données](#8-modèle-de-données)
 9. [Sécurité et isolement des données](#9-sécurité-et-isolement-des-données)
-10. [Installation pas à pas](#10-installation-pas-à-pas)
-11. [Lancer la démonstration](#11-lancer-la-démonstration)
+10. [Installation](#10-installation)
+11. [Utiliser la démonstration](#11-utiliser-la-démonstration)
 12. [Consulter la base de données](#12-consulter-la-base-de-données)
 13. [Tests et qualité](#13-tests-et-qualité)
 14. [Organisation du dépôt](#14-organisation-du-dépôt)
@@ -49,6 +68,7 @@ Dans une école d’ingénieurs, un stage passe par beaucoup de mains : l’**é
 
 | Étape | Ce que fait la plateforme |
 | --- | --- |
+| Comptes | Inscription des étudiants et des entreprises, invitation des enseignants et des tuteurs par courriel, mot de passe choisi par son titulaire |
 | Offres | L’entreprise publie, le coordinateur valide par filière, l’étudiant ne voit que les offres ouvertes de sa filière |
 | Candidatures | Pièces jointes, entretien, acceptation, plafond de 5 candidatures actives, confirmation d’un seul choix |
 | Convention | Générée automatiquement, complétée par l’entreprise, validée par la coordination, PDF signé déposé |
@@ -108,10 +128,12 @@ flowchart LR
 | Profil | Peut faire | Ne peut pas faire |
 | --- | --- | --- |
 | **Étudiant** | Profil, CV et compétences ; catalogue ; candidatures avec CV et lettre ; confirmer une proposition ; déposer ses rapports ; suivre sa soutenance | Voir les offres d’une autre filière, dépasser 5 candidatures actives |
-| **Entreprise** (responsable) | Gérer l’équipe et les tuteurs ; créer et soumettre des offres ; examiner, convoquer en entretien, accepter ou refuser ; compléter et signer la convention | Publier sans validation, refuser sans motif |
+| **Entreprise** (responsable) | Gérer l’équipe et inviter les tuteurs ; créer et soumettre des offres ; examiner, convoquer en entretien, accepter ou refuser ; compléter et signer la convention | Publier sans validation, refuser sans motif |
 | **Entreprise** (tuteur) | Commenter les rapports de son stagiaire ; saisir l’évaluation du tuteur | Voir les autres stagiaires |
 | **Enseignant** | Suivre ses encadrés, commenter les rapports, déclarer ses indisponibilités, noter en jury | Voir les jurys dont il n’est pas membre |
-| **Coordinateur** | Valider entreprises, offres et conventions de **ses** filières ; affecter les encadrants ; constituer les jurys ; planifier ; valider les PV ; gérer comptes, années et paramètres ; exporter | Agir sur une autre filière, modifier une année archivée |
+| **Coordinateur** | Valider entreprises, offres et conventions de **ses** filières ; affecter les encadrants ; constituer les jurys ; planifier ; valider les PV ; gérer comptes, années et paramètres ; inviter les enseignants ; exporter | Agir sur une autre filière, modifier une année archivée |
+
+Chaque profil change son mot de passe dans **Mon profil › Sécurité** et peut le réinitialiser depuis l’écran de connexion.
 
 ---
 
@@ -307,13 +329,13 @@ flowchart LR
 | Courriels | File `mail_outbox` + Mailpit | Aucun envoi réel en développement ; un échec SMTP ne bloque pas l’action métier |
 | Temps | `Clock` injectée | Tests et démonstration reproductibles (« aujourd’hui » maîtrisé) |
 
-Chaque fonctionnalité a son propre package Java : `accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared` (sécurité, erreurs, PDF, audit, notifications) et `demo` (jeu de données fictif).
+Chaque fonctionnalité a son propre package Java : `accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared` (sécurité, erreurs, PDF, audit, notifications), `demo` (jeu de données fictif) et `chat` (assistant documentaire optionnel). Des règles ArchUnit vérifient ces frontières à chaque compilation.
 
 ---
 
 ## 8. Modèle de données
 
-38 tables, créées par la migration `V1__schema.sql`. Vue simplifiée des tables principales :
+39 tables, gérées par trois migrations Flyway : `V1` (schéma), `V2` (données de référence) et `V3` (invitations et mots de passe). Vue simplifiée des tables principales :
 
 ```mermaid
 erDiagram
@@ -338,7 +360,7 @@ erDiagram
     DEFENSE ||--o| MINUTES : "PV"
 ```
 
-Tables transverses : `document` et `document_content` (fichiers déposés et générés), `notification`, `mail_outbox`, `audit_event`, `rule_parameter`, `room`, `teacher_booking` (indisponibilités).
+Tables transverses : `account_token` (liens d’invitation et de réinitialisation), `document` et `document_content` (fichiers déposés et générés), `notification`, `mail_outbox`, `audit_event`, `rule_parameter`, `room`, `teacher_booking` (indisponibilités).
 
 Modèle relationnel complet : [`DATABASE.md`](DATABASE.md) et [diagramme D6](docs/uml/rendered/D6-modele-relationnel.svg).
 
@@ -360,6 +382,7 @@ flowchart LR
 ```
 
 - **Authentification par session** (cookie `HttpOnly`) avec **protection CSRF** ; mots de passe hachés avec BCrypt.
+- **Mot de passe choisi par son titulaire** : un enseignant ou un tuteur reçoit un lien d’invitation valable 72 heures ; un oubli envoie un lien valable une heure. Chaque lien sert une seule fois. Seule son empreinte est stockée, et le courriel en attente est chiffré. Un changement ferme les autres sessions du compte.
 - **Contrôle par rôle** sur les routes, puis **contrôle de périmètre dans les services (RG6)** : un coordinateur ne voit que ses filières, une entreprise que ses offres et ses stagiaires, un enseignant que ses encadrés et ses jurys, un étudiant que son dossier. Cela s’applique aussi aux fichiers, exports CSV et tableaux de bord.
 - **Plusieurs onglets** : un navigateur partage une seule session. Si on se connecte avec un autre compte dans un onglet, les autres onglets basculent automatiquement sur ce compte.
 - **Historique d’audit** de toutes les décisions, avec motif.
@@ -367,75 +390,77 @@ flowchart LR
 
 ---
 
-## 10. Installation pas à pas
-
-> **Lancement en une commande** (Windows, depuis la racine) : `.\docs\start-stageensa.ps1` démarre MySQL, Mailpit, l’API et l’interface. Avec `-Seed`, il recrée le jeu de démonstration ; `-Stop` arrête l’ensemble. Le [RUNBOOK](docs/RUNBOOK.md) détaille chaque étape manuelle, les options et le dépannage.
+## 10. Installation
 
 ### Prérequis
 
 | Outil | Version |
 | --- | --- |
 | JDK | 21.0.13 ou plus récent (sa base de fuseaux horaires gère correctement Casablanca) |
-| Node.js | 22.18 ou plus récent |
-| Docker Desktop | avec Docker Compose |
-| Edge ou Chrome | Pour Playwright, Edge par défaut ou Chrome avec `STAGEENSA_BROWSER=chrome` |
+| Node.js | 22.12 ou plus récent |
+| Docker Desktop | avec Docker Compose, moteur démarré |
+| Edge ou Chrome | Pour l’application et pour Playwright (Edge par défaut, Chrome avec `STAGEENSA_BROWSER=chrome`) |
 
-Ports utilisés sur la machine : **3307** (MySQL), **1025** et **8025** (Mailpit), **8080** (API), **5173** (interface).
+Ports utilisés sur la machine : **3307** (MySQL), **1025** et **8025** (Mailpit), **8080** (API), **5173** (interface) et **4173** (interface compilée, pour le partage).
 
-### Étapes
+### Configurer une fois
+
+```powershell
+node scripts/init-env.mjs
+```
+
+Cette commande crée `.env` avec des secrets aléatoires, sans les afficher. Elle ne remplace jamais un fichier existant. Le lanceur Windows l’exécute lui-même si `.env` manque. Si votre `.env` date d’avant les invitations, il lui manque `STAGEENSA_MAIL_KEY` : le lanceur fournit une clé de secours en démonstration, et le [guide d’exploitation](docs/RUNBOOK.md#10-clé-des-courriels-et-invitations) explique comment en ajouter une.
+
+### Lancer automatiquement (Windows)
+
+| Besoin | Commande |
+| --- | --- |
+| Démarrer, ou retrouver l’instance en cours | `.\docs\start-stageensa.ps1` |
+| Revoir les comptes et le mot de passe | `.\docs\start-stageensa.ps1 -Accounts` |
+| Démarrer sans afficher les comptes (projection) | `.\docs\start-stageensa.ps1 -HideAccounts` |
+| Voir l’état des services | `.\docs\start-stageensa.ps1 -Status` |
+| Tout arrêter, en gardant les données | `.\docs\start-stageensa.ps1 -Stop` |
+| Remettre la démonstration à zéro | `.\docs\start-stageensa.ps1 -Seed` (**efface les essais**) |
+
+Au premier lancement, le script compile le backend, installe le frontend et crée le jeu de démonstration.
+
+### Partager l’application sans la déployer
+
+Le [guide d’exploitation, § 3.5](docs/RUNBOOK.md#35-tout-lancer-en-une-seule-commande-et-partager-le-port-avec-vs-code), donne une commande unique qui lance tout et sert l’interface sur le port 4173. L’onglet **Ports** de VS Code fournit ensuite une adresse à envoyer.
+
+### Lancer à la main
 
 ```mermaid
 flowchart LR
     S1["1 · Cloner"] --> S2["2 · Générer .env<br/>node scripts/init-env.mjs"]
     S2 --> S3["3 · Lancer MySQL + Mailpit<br/>docker compose up -d"]
-    S3 --> S4["4 · Compiler et tester<br/>./mvnw clean verify"]
-    S4 --> S5["5 · Lancer l’API<br/>:8080"]
-    S5 --> S6["6 · Lancer l’interface<br/>:5173"]
+    S3 --> S4["4 · Lancer l’API<br/>:8080"]
+    S4 --> S5["5 · Lancer l’interface<br/>:5173"]
 ```
 
 ```bash
-# 1. Récupérer le projet
-git clone https://github.com/amine-LabsCraft/Gestion_Stage_JEE_.git
-cd Gestion_Stage_JEE_
+# MySQL 8.4 et Mailpit (bases stageensa, stageensa_test et stageensa_demo)
+docker compose up -d --wait
 
-# 2. Créer le fichier .env : secrets générés localement, jamais affichés
-node scripts/init-env.mjs
-
-# 3. Démarrer MySQL 8.4 et Mailpit (bases stageensa, stageensa_test et stageensa_demo)
-docker compose up -d
-
-# 4. Compiler le backend et lancer les 73 tests (sur la base jetable stageensa_test)
+# API, terminal 1 : http://127.0.0.1:8080, migrations Flyway appliquées
 cd backend
-./mvnw -B -ntp clean verify          # sous PowerShell : .\mvnw.cmd -B -ntp clean verify
+./mvnw -B -ntp spring-boot:run       # sous PowerShell : .\mvnw.cmd -B -ntp spring-boot:run
 
-# 5. Lancer l’API (terminal 1) : http://127.0.0.1:8080, migrations Flyway appliquées
-./mvnw -B -ntp spring-boot:run
-
-# 6. Lancer l’interface (terminal 2) : http://127.0.0.1:5173
-cd ../frontend
+# Interface, terminal 2 : http://127.0.0.1:5173
+cd frontend
 npm ci
 npm run dev
 ```
 
-Au premier démarrage, un compte coordinateur d’amorçage est créé à partir des variables `STAGEENSA_BOOTSTRAP_COORDINATOR_*` de `.env`. Les courriels envoyés par l’application s’affichent dans **Mailpit** : http://127.0.0.1:8025.
+Ce lancement utilise la base de travail `stageensa`, sans jeu fictif. Un compte coordinateur d’amorçage est créé à partir des variables `STAGEENSA_BOOTSTRAP_COORDINATOR_*` de `.env`. Les courriels envoyés s’affichent dans **Mailpit** : http://127.0.0.1:8025. Les autres cas (profil de démonstration, MySQL déjà installé, dépannage) sont dans le [guide d’exploitation](docs/RUNBOOK.md).
 
 ---
 
-## 11. Lancer la démonstration
-
-Pour utiliser aussi le bouton de l’assistant après connexion, préparer Python, Chroma, le PDF local et les deux clés NVIDIA avant le démarrage de Spring. La [procédure de l’assistant Passage](backend/rag/README.md) donne les commandes d’installation et de réindexation ainsi que les quatre routes HTTP.
+## 11. Utiliser la démonstration
 
 La base `stageensa_demo` contient un jeu de données **entièrement fictif** : 74 comptes, 28 offres, 71 candidatures, 18 conventions, une année courante et une année archivée.
 
-**Démarrer** (PowerShell, depuis `backend/`, après `clean verify`) :
-
-```powershell
-$env:STAGEENSA_DB_NAME='stageensa_demo'; $env:SPRING_PROFILES_ACTIVE='demo'; $env:STAGEENSA_DEMO_SEED='true'; java -jar target\stageensa-1.0.0.jar
-```
-
-`STAGEENSA_DEMO_SEED='true'` recrée la base de démonstration à chaque démarrage (environ 15 secondes). Mettre `'false'` pour conserver les modifications faites pendant la démo. Puis, dans un second terminal, `cd frontend` et `npm run dev`.
-
-**Se connecter** sur http://127.0.0.1:5173. Tous les comptes de démonstration utilisent le mot de passe défini par `STAGEENSA_DEMO_PASSWORD` dans votre `.env`.
+Après `.\docs\start-stageensa.ps1`, le terminal liste les 74 comptes par profil, avec le mot de passe commun de la démonstration. Se connecter sur http://127.0.0.1:5173 avec l’un d’eux :
 
 | Profil | Adresse | À essayer |
 | --- | --- | --- |
@@ -449,9 +474,9 @@ $env:STAGEENSA_DB_NAME='stageensa_demo'; $env:SPRING_PROFILES_ACTIVE='demo'; $en
 
 Le déroulé complet en six moments, de la publication d’une offre au PV, est dans [`docs/DEMONSTRATION.md`](docs/DEMONSTRATION.md).
 
-> Astuce : pour tester deux comptes en même temps, ouvrez-les dans deux navigateurs différents ou une fenêtre privée.
-
-**Arrêter** : `Ctrl+C` dans chaque terminal, puis `docker compose stop` (les données sont conservées ; ne pas ajouter `-v`, qui efface les bases).
+- **Deux comptes en même temps** : les ouvrir dans deux navigateurs différents ou une fenêtre privée.
+- **Vos essais sont conservés** d’un lancement à l’autre. Seule l’option `-Seed` les efface.
+- **Assistant Passage (optionnel)** : le bouton de l’assistant demande Python, un index local et deux clés NVIDIA. Voir [sa documentation](backend/rag/README.md). Le reste de l’application n’en dépend pas.
 
 ---
 
@@ -491,14 +516,15 @@ flowchart LR
 
 | Niveau | Commande | Résultat |
 | --- | --- | --- |
-| Backend (unitaires + intégration MySQL) | `cd backend && ./mvnw -B -ntp clean verify` | **73 tests, 0 échec** couvrant les droits, la validation, les règles métier, la concurrence, les notes, les CSV, les PDF, l’archivage et le parcours PFE. |
-| Extension Passage | `python -m unittest discover -s backend/rag` et `STAGEENSA_E2E_RAG=1 npm run test:e2e -- assistant.spec.ts` dans le frontend | 9 tests Python et 4 parcours navigateur. Voir le [bilan de vérification](docs/validation/VERIFICATION-PASSAGE.md). |
-| Frontend | `npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont accessibilité jsx-a11y), TypeScript strict, **18 tests Vitest** |
-| Bout en bout, lecture | `npx playwright test e2e/parcours.spec.ts` | **21 tests** incluant 22 combinaisons de page et de profil sur quatre largeurs, le clavier, les filtres, la reprise réseau, le périmètre du tuteur et les sessions multi-onglets. Aucun manquement détecté par axe sur les pages testées avec les règles WCAG 2.1 A et AA. |
-| Bout en bout, écriture | `STAGEENSA_E2E_WRITE=1 npx playwright test e2e/ecritures.spec.ts` | **8 scénarios** incluant les deux inscriptions. Exécuter sur une base de démonstration jetable et fraîche. |
-| Captures | `STAGEENSA_CAPTURES=1 npx playwright test e2e/captures.spec.ts` | **1 test** produisant 15 captures du rapport. |
+| Backend (unitaires + intégration MySQL) | `cd backend && ./mvnw -B -ntp clean verify` | **103 tests, 0 échec** : droits, validation, règles métier, concurrence, notes, CSV, PDF, archivage, invitations, architecture et parcours PFE. La même commande contrôle la couverture (JaCoCo), le format (Spotless) et les défauts connus (SpotBugs). |
+| Frontend | `npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont accessibilité jsx-a11y), TypeScript strict, **25 tests Vitest** |
+| Bout en bout | `npm run test:e2e` | **34 parcours** lors de la [recette du lot 0](docs/lot-0/RECETTE.md) : 21 de lecture, 8 d’écriture, 1 de captures et 4 de comparaison visuelle. Aucun manquement détecté par axe sur les pages testées (WCAG 2.1 A et AA). |
+| Script de lancement | `powershell -File scripts/test-start-stageensa.ps1` | **17 contrôles** : comptes affichés, mot de passe masqué, reconstruction du JAR et des dépendances |
+| Extension Passage | `python -m unittest discover -s backend/rag` | 9 tests Python et 4 parcours navigateur. Voir le [bilan de vérification](docs/validation/VERIFICATION-PASSAGE.md). |
 
-Les tests de bout en bout nécessitent l’API en profil `demo`, Edge ou Chrome installé et `STAGEENSA_DEMO_PASSWORD` dans l’environnement. Les scénarios détaillés sont dans [`TESTING.md`](TESTING.md).
+`clean verify` vide la base `stageensa_test` et reconstruit `backend/target` : arrêter d’abord l’application avec `-Stop`. Les parcours d’écriture demandent `STAGEENSA_E2E_WRITE=1` et une base de démonstration jetable. Les scénarios et les variables sont dans [`TESTING.md`](TESTING.md).
+
+Le dossier [`.github/workflows`](.github/workflows/ci.yml) décrit la vérification automatique (backend, frontend, sécurité, contrat d’API). Le travail backend a besoin du secret GitHub `CI_MYSQL_PASSWORD`.
 
 Principes suivis :
 
@@ -513,25 +539,28 @@ Principes suivis :
 ```text
 .
 ├── backend/                     API Spring Boot (Java 21, Maven Wrapper)
-│   └── src/main/java/ma/ensa/stageensa/
-│       ├── accounts/            comptes, entreprises, filières, inscriptions, session
-│       ├── offers/              offres et validation par filière
-│       ├── applications/        candidatures, entretiens, confirmation
-│       ├── agreements/          conventions, avenants, numérotation
-│       ├── internships/         encadrement, rapports, évaluation du tuteur
-│       ├── defenses/            jurys, planification, notes, PV
-│       ├── reporting/           tableaux de bord et exports CSV
-│       ├── shared/              sécurité, erreurs, PDF, audit, notifications, temps
-│       └── demo/                jeu de données fictif (profil demo)
-│   └── src/main/resources/db/migration/   schéma Flyway (V1, V2)
+│   ├── src/main/java/ma/ensa/stageensa/
+│   │   ├── accounts/            comptes, entreprises, filières, inscriptions, session, mots de passe
+│   │   ├── offers/              offres et validation par filière
+│   │   ├── applications/        candidatures, entretiens, confirmation
+│   │   ├── agreements/          conventions, avenants, numérotation
+│   │   ├── internships/         encadrement, rapports, évaluation du tuteur
+│   │   ├── defenses/            jurys, planification, notes, PV
+│   │   ├── reporting/           tableaux de bord et exports CSV
+│   │   ├── shared/              sécurité, erreurs, PDF, audit, notifications, temps
+│   │   ├── chat/                assistant documentaire optionnel
+│   │   └── demo/                jeu de données fictif et annuaire des comptes (profil demo)
+│   ├── src/main/resources/db/migration/   schéma Flyway (V1 à V3)
+│   └── rag/                     processus Python de l’assistant (optionnel)
 ├── frontend/                    interface React + TypeScript (Vite)
 │   ├── src/api/                 client HTTP commun et types
-│   ├── src/features/            un dossier par espace : student, company, teacher, coordination…
+│   ├── src/features/            un dossier par espace : auth, student, company, teacher, coordination…
 │   ├── src/session/             session et synchronisation entre onglets
 │   └── e2e/                     tests Playwright
 ├── docker/                      initialisation MySQL (bases de test et de démo)
-├── docs/                        UML, traçabilité, démonstration, rapport, captures, maquettes
-├── scripts/init-env.mjs         génération du fichier .env local
+├── docs/                        lancement, UML, traçabilité, démonstration, rapport, captures, maquettes
+├── scripts/                     génération du .env local, contrôles du contrat et du lanceur
+├── .github/workflows/           vérification automatique
 ├── compose.yaml                 MySQL 8.4 + Mailpit
 └── .env.example                 noms des variables d’environnement (sans valeur)
 ```
@@ -546,14 +575,16 @@ Principes suivis :
 | [DATABASE.md](DATABASE.md) | Tables, contraintes, index |
 | [API.md](API.md) | Contrat de l’API REST (`/api/v1`), documentation OpenAPI servie par l’application |
 | [docs/README.md](docs/README.md) | Index de la documentation et correspondance avec les livrables du PDF |
-| [docs/RUNBOOK.md](docs/RUNBOOK.md) | Lancement automatique (`docs/start-stageensa.ps1`) ou manuel, tests, arrêt, dépannage |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | Lancement automatique ou manuel, partage avec VS Code, tests, arrêt, dépannage, variables |
 | [docs/api/](docs/api/README.md) | Contrat OpenAPI exporté (Swagger, import Postman) |
 | [docs/TRACABILITE.md](docs/TRACABILITE.md) | 36 fonctionnalités et 48 règles → code et tests |
 | [docs/uml/](docs/uml/README.md) | Diagrammes D1 à D7 (sources PlantUML et rendus SVG) |
 | [docs/DEMONSTRATION.md](docs/DEMONSTRATION.md) | Comptes et déroulé de la démonstration |
-| [docs/RAPPORT.md](docs/RAPPORT.md) | Rapport du projet (sept chapitres) |
+| [Rapport PDF](docs/rapport-latex/StageENSA-Rapport-JEE.pdf) | Rapport technique remis (livrable 2), et sa [version Markdown](docs/RAPPORT.md) |
 | [TESTING.md](TESTING.md) | Stratégie et scénarios de test |
 | [TASKS.md](TASKS.md) | Plan de réalisation et journal des vérifications |
+| [CHANGELOG.md](CHANGELOG.md) | Évolutions depuis la recette du 12 décembre 2026 |
+| [docs/lot-0/](docs/lot-0/RECETTE.md) | Lot 0 : contrôles de qualité, invitations et mots de passe ([audit](docs/lot-0/AUDIT.md), [plan](docs/lot-0/PLAN.md)) |
 | [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md), [maquettes](docs/ui/maquettes.html) | Intention produit et système visuel |
 
 L’énoncé officiel du projet (PDF de l’école) n’est pas publié dans ce dépôt.
@@ -565,13 +596,3 @@ L’énoncé officiel du projet (PDF de l’école) n’est pas publié dans ce 
 Projet réalisé en binôme à l’**ENSA Khouribga** dans le cadre du module JEE :
 
 - **Amine Ait Ali**
-
-
-
-## Travaux locaux du lot 0
-
-Voir [audit et décisions](docs/lot-0/AUDIT.md), [plan](docs/lot-0/PLAN.md) et [commandes de vérification](docs/lot-0/RECETTE.md). Les contrôles Java et de formatage nécessitent la référence Git origin/main et un clone avec son historique.
-
-## Invitation et sécurité
-
-La variable backend **STAGEENSA_MAIL_KEY** est obligatoire au démarrage. Pour une première installation, `node scripts/init-env.mjs` la génère. Pour une installation existante, configurer une clé dédiée stable de 32 octets en Base64 comme indiqué dans le [guide d'exploitation](docs/RUNBOOK.md). Le script préserve la configuration existante. Un enseignant ou un tuteur choisit son mot de passe depuis le lien reçu dans Mailpit. Validité de 72 heures pour une invitation, une heure pour un oubli. Chaque rôle dispose de la rubrique Sécurité dans Mon profil. Les comptes prédéfinis de démonstration conservent le mot de passe de démo. Voir aussi les [contrats](API.md).

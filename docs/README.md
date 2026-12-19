@@ -1,15 +1,19 @@
 # Documentation de StageENSA
 
-Ce dossier regroupe la conception, le rapport, les preuves de recette et l'exploitation de StageENSA, la plateforme de gestion des stages et des PFE de l'ENSA Khouribga. L'énoncé [`Projet_JEE_StageENSA.pdf`](../Projet_JEE_StageENSA.pdf) prévaut sur tous ces documents.
+Ce dossier regroupe la conception, le rapport, les preuves de recette et l'exploitation de StageENSA, la plateforme de gestion des stages et des PFE de l'ENSA Khouribga. L'énoncé `Projet_JEE_StageENSA.pdf` prévaut sur tous ces documents.
 
-## Démarrer en deux minutes
+## Par où commencer
 
 | Besoin | Document ou commande |
 | --- | --- |
 | Tout lancer d'un coup (MySQL, Mailpit, API, interface) | `.\docs\start-stageensa.ps1`, ou un double-clic sur [`start-stageensa.cmd`](start-stageensa.cmd) |
+| Revoir les comptes fictifs et leur mot de passe | `.\docs\start-stageensa.ps1 -Accounts` |
+| Partager l'application avec l'onglet Ports de VS Code | [RUNBOOK.md, § 3.5](RUNBOOK.md#35-tout-lancer-en-une-seule-commande-et-partager-le-port-avec-vs-code) |
 | Tout arrêter | `.\docs\start-stageensa.ps1 -Stop`, ou [`stop-stageensa.cmd`](stop-stageensa.cmd) |
 | Lancer à la main, comprendre chaque étape, dépanner | [RUNBOOK.md](RUNBOOK.md) |
 | Dérouler la démonstration de soutenance | [DEMONSTRATION.md](DEMONSTRATION.md) |
+| Lire le rapport remis | [StageENSA-Rapport-JEE.pdf](rapport-latex/StageENSA-Rapport-JEE.pdf) |
+| Savoir ce qui a changé récemment | [CHANGELOG.md](../CHANGELOG.md) |
 
 ## Correspondance avec les livrables obligatoires du PDF (page 10)
 
@@ -42,7 +46,7 @@ Ce dossier regroupe la conception, le rapport, les preuves de recette et l'explo
 | Élément | Rôle | Statut |
 | --- | --- | --- |
 | [README.md](README.md) | Cet index | Livrable (navigation) |
-| [RUNBOOK.md](RUNBOOK.md) | Lancement automatique et manuel, tests, arrêt, dépannage, variables | Livrable (exploitation) |
+| [RUNBOOK.md](RUNBOOK.md) | Lancement automatique et manuel, partage, tests, arrêt, dépannage, variables | Livrable (exploitation) |
 | [start-stageensa.ps1](start-stageensa.ps1), [start-stageensa.cmd](start-stageensa.cmd), [stop-stageensa.cmd](stop-stageensa.cmd) | Lancement et arrêt de l'ensemble. Journaux dans `.run/`. | Outil |
 | [rapport-latex/](rapport-latex/README.md) | Rapport final en LaTeX et son PDF ([StageENSA-Rapport-JEE.pdf](rapport-latex/StageENSA-Rapport-JEE.pdf)) : page de garde USMS / ENSA, résumé, abstract, 6 chapitres, annexes | **Livrable 2** (version remise) |
 | [RAPPORT.md](RAPPORT.md) | Rapport technique en 7 chapitres, version Markdown de travail | Livrable 2 (source) |
@@ -53,6 +57,9 @@ Ce dossier regroupe la conception, le rapport, les preuves de recette et l'explo
 | [rapport/captures/](rapport/captures) | 15 captures Playwright de référence utilisées par le rapport | Chapitre 5 |
 | [rapport/exemples/](rapport/exemples) | Convention, PV et pièce PDF générés sur données fictives | Chapitre 5 |
 | [validation/](validation/README.md) | Recettes datées, diagnostics D01 à D12, mesures de performance, questions ouvertes | Chapitre 6 |
+| [lot-0/](lot-0/RECETTE.md) | [Audit](lot-0/AUDIT.md), [plan](lot-0/PLAN.md), [recette](lot-0/RECETTE.md), [différences de contrat](lot-0/OASDIFF.md) et [galerie d'écrans](lot-0/VISUEL.html) des contrôles de qualité (C0) et des invitations (C1) | Évolution après la recette du 12 décembre |
+| [specs/invitation.md](specs/invitation.md) | Règles de l'invitation et du mot de passe | Conception |
+| [adr/](adr/0001-courriels-sensibles.md) | Décision sur la protection des liens envoyés par courriel | Conception |
 | [ui/](ui/SKILLS.md) | Maquettes HTML, identité visuelle et logo, consignes d'interface | Conception de l'interface |
 | [CLAUDE-DESKTOP.md](CLAUDE-DESKTOP.md), [PROMPTS.md](PROMPTS.md), [ui/REFONTE-CLAUDE.md](ui/REFONTE-CLAUDE.md) | Consignes de travail données aux assistants de code pendant le projet | Historique, hors livrable |
 
@@ -66,6 +73,7 @@ Ce dossier regroupe la conception, le rapport, les preuves de recette et l'explo
 | [API.md](../API.md) | Contrat REST `/api/v1`, évolutions, codes d'erreur |
 | [TESTING.md](../TESTING.md) | Stratégie et scénarios de recette |
 | [TASKS.md](../TASKS.md) | Plan P01 à P11 et journal des preuves |
+| [CHANGELOG.md](../CHANGELOG.md) | Journal des modifications |
 | [PRODUCT.md](../PRODUCT.md), [DESIGN.md](../DESIGN.md) | Référence produit et système visuel |
 | [CLAUDE.md](../CLAUDE.md) | Règles de travail du dépôt |
 
@@ -75,6 +83,8 @@ Ce dossier regroupe la conception, le rapport, les preuves de recette et l'explo
 - Swagger UI (`/api/v1/docs`) et le contrat JSON (`/api/v1/openapi`) sont publics depuis le 12 décembre 2026. Les essais de routes protégées demandent une session : voir [RUNBOOK § 8](RUNBOOK.md#8-dépannage).
 - Les SVG de D3 S3 et de D5 candidature ont été retouchés à la main, à l'identique de leurs sources. Une régénération complète demande PlantUML et Graphviz ([uml/README.md](uml/README.md)).
 
+- Le lot 0 est ouvert : C0, C1 et le lanceur sont livrés, C2 à C12 restent à traiter ([plan](lot-0/PLAN.md)). Les diagrammes D2 et D6 ne montrent pas encore la table `account_token`.
+
 ## Règles de confidentialité
 
-Toutes les personnes, entreprises, adresses (`*.stageensa.example`) et pièces sont fictives. Les secrets restent dans `.env` et `backend/rag/.env`, non versionnés. Aucun document de ce dossier ne doit contenir de mot de passe, de clé, de jeton ou de donnée réelle.
+Toutes les personnes, entreprises, adresses (`*.stageensa.example`) et pièces sont fictives. Les secrets restent dans `.env` et `backend/rag/.env`, non versionnés. Le mot de passe commun de la démonstration s'affiche uniquement dans le terminal local. Aucun document de ce dossier ne doit contenir de mot de passe, de clé, de jeton ou de donnée réelle.

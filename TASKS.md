@@ -1,5 +1,9 @@
 # Plan d’exécution et suivi
 
+[Plan P01 à P11](#plan) · [Journal des preuves](#journal-des-preuves) · [Évolutions après la recette](#évolutions-après-la-recette)
+
+## Plan
+
 Remise le **4 janvier 2027**, soutenance le **7 janvier 2027**. Le calendrier ci-dessous est une proposition de travail pour le binôme. Ouvrir une tâche par tranche testable. Une tâche est terminée lorsque ses critères et ses tests ont une preuve enregistrée, que les modules touchés compilent, que les régressions pertinentes ont été rejouées et que la documentation est à jour. Indiquer les commandes, résultat, date et version du code. Une tâche purement documentaire utilise un contrôle de contenu et un rendu à la place d’une compilation applicative.
 
 | ID | Fenêtre proposée | Dépend de | Objectif et fichiers | Critères de recette et test obligatoire | État |
@@ -59,6 +63,9 @@ Faits observés, commandes réellement exécutées. Environnement : Windows 11, 
 | 2026-12-12 | P10 | `java -jar stageensa-1.0.0.jar` profil `demo` sur `recette_demo` (port 8081), Vite 5181, `npm run test:e2e` avec `STAGEENSA_E2E_WRITE=1`, `STAGEENSA_CAPTURES=1`, `STAGEENSA_CAPTURES_DIR` (Edge) ; puis redémarrage avec `STAGEENSA_DEMO_SEED=false` | Seed 18,1 s ; SQL : 42 étudiants, 12 entreprises (10 validées), 28 offres, 71 candidatures ; Playwright 30 verts (21 + 8 + 1), 15 captures dans `docs/validation/captures-2026-12-12/` ; après redémarrage, comptages identiques (77, 29, 72, 18, audit 467) ; PDF convention 2 pages et PV 1 page ; Mailpit 44 messages vers des domaines fictifs |
 | 2026-12-12 | P10–P11 | Documentation : `docs/README.md` (index et correspondance avec les livrables du PDF), `docs/RUNBOOK.md`, `docs/api/openapi.json`, section 3.6 de traçabilité dans le rapport. Script `docs/start-stageensa.ps1` testé sous Windows PowerShell 5.1 avec `-NoDocker -Mode demo -Seed` sur un MySQL 8.4 jetable (port 3327) et un Mailpit jetable, ports 8081/5181, puis `-Status` et `-Stop -KeepDocker` | Exit 0 en 33 s : seed de 74 comptes, 28 offres, 71 candidatures et 18 conventions ; interface, proxy `/api`, santé et OpenAPI à 200. Swagger UI : 401 sans session, 200 après connexion (corrigé, voir ligne suivante). Arrêt : ports libérés. Après un échec du backend, le nettoyage arrête aussi Vite. Envoi SQL en base64 validé sur conteneur. Branche Docker Compose non lancée sur la pile du binôme. Liens relatifs de docs/ : 0 cassé. |
 | 2026-12-12 | P10 | Swagger UI public : `SecurityConfig` autorise `GET /api/v1/swagger-ui/**` (la redirection de `/api/v1/docs` y menait et renvoyait 401). Nouveau test `ApiSecurityIT.documentationSwaggerAccessibleSansSessionSansOuvrirLApi` : redirection, page à 200, OpenAPI public, POST sur la ressource et routes métier toujours à 401. `./mvnw -B -ntp clean verify` sur MySQL 8.4 (port 3328) et Mailpit jetables | ApiSecurityIT 7/7 ; BUILD SUCCESS, 73 tests, 0 échec, 0 ignoré (1 min 23). Contrôle dans un navigateur non relancé. |
+| 2026-12-18 | P10 | Commande unique du RUNBOOK (§ 3.5) exécutée sur une copie isolée, avec `vite` manquant, sans `STAGEENSA_MAIL_KEY` et application déjà lancée, puis sur le projet du binôme | API et interface prêtes, 74 comptes affichés, connexion et tableau de bord à 200 sur le port 4173, y compris avec un en-tête `Host` en `devtunnels.ms`. Un hôte inconnu reçoit 403. Tunnel VS Code réel non testé |
+| 2026-12-18 | P10 | JAR sans classe principale, probablement construit pendant que l’API tournait : détection ajoutée à `docs/start-stageensa.ps1`. `scripts/test-start-stageensa.ps1` sous Windows PowerShell 5.1 | 17 contrôles réussis, dont JAR illisible et JAR sans classe principale. Le lancement suivant a reconstruit le JAR et démarré |
+| 2026-12-19 | P10–P11 | Relecture de la documentation, puis `./mvnw -B -ntp clean verify` et `npm ci`, lint, typecheck, `npm test`, build sur un clone isolé avec MySQL 8.4 et Mailpit jetables | BUILD SUCCESS, 103 tests, 0 échec, 0 ignoré ; Vitest 25 tests, ESLint et TypeScript sans erreur. Parcours Playwright non rejoués |
 
 Points restant à vérifier pour P02 (mis à jour le 2026-12-10) : instance MySQL 9.4 native (aucun compte dédié fourni sur 127.0.0.1:3306).
 
@@ -66,7 +73,7 @@ Points restant à vérifier pour P02 (mis à jour le 2026-12-10) : instance MySQ
 
 L’assistant Passage est intégré. Les tests de désactivation et de filtre de filière attendent maintenant la bonne ligne et la sélection effective. La recette sur MySQL 8.4 jetable a validé 72 tests Java, 18 Vitest, 9 Python et 34 Playwright. Les arbitrages F1.5, D09 et D11 restent ouverts. Les [preuves et limites](docs/validation/VERIFICATION-PASSAGE.md) incluent les lectures sous charge et la comparaison des captures.
 
-## Évolutions · lot 0
+## Évolutions après la recette
 
 C0 introduit les contrôles de qualité et le témoin négatif. Voir [audit](docs/lot-0/AUDIT.md), [plan](docs/lot-0/PLAN.md) et [preuves](docs/lot-0/RECETTE.md). C2 à C12 restent à traiter. F1.5, D09 et D11 sont réservées à l'encadrant.
 
@@ -74,4 +81,8 @@ C0 introduit les contrôles de qualité et le témoin négatif. Voir [audit](doc
 
 Voir [spécification](docs/specs/invitation.md), [recette](docs/lot-0/RECETTE.md) et [contrats](API.md). Point suivant prévu C2, limitation de la connexion. L'oubli C1 dispose de sa propre limite d'émission. Les arbitrages relatifs à F1.5, D09 et D11 restent ouverts.
 
-Vérifications locales de C0 et C1 réussies sur MySQL et Mailpit. La dernière suite compte 98 tests Java, 25 Vitest, 2 tests du générateur local et 34 parcours Chrome. [Comparaison des écrans](docs/lot-0/VISUEL.html). Restent à vérifier la CI hébergée et la recette de fin de lot. Consulter les avertissements dans le rapport avant de clore le lot.
+Vérifications locales de C0 et C1 réussies sur MySQL et Mailpit : 98 tests Java, 25 Vitest, 2 tests du générateur local et 34 parcours Chrome. [Comparaison des écrans](docs/lot-0/VISUEL.html). Restent à vérifier la CI hébergée et la recette de fin de lot. Consulter les avertissements dans le rapport avant de clore le lot.
+
+### Lanceur et comptes de démonstration
+
+Le lanceur affiche les comptes fictifs et vérifie une connexion par profil. Avec `DemoAccountsExporterIT`, la suite compte 103 tests Java. Voir le [guide d’exploitation](docs/RUNBOOK.md#2-lancement-automatique-script) et le [journal des modifications](CHANGELOG.md).

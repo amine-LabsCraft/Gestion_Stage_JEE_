@@ -14,4 +14,4 @@ web
 
 Le produit se lit comme un dossier de stage partagé. L’état du dossier indique qui doit agir et dans quel délai. Les mots « convention », « encadrant », « tuteur », « soutenance » et « procès-verbal » suivent l’usage de l’énoncé. Les dates affichent les conventions françaises et le calendrier de Casablanca. Les états et consignes restent lisibles en français simple.
 
-La référence métier est le [PDF](Projet_JEE_StageENSA.pdf). La conception couvre les quatre profils et les sept modules. La cible est WCAG 2.2 AA. Chaque état significatif implique un libellé textuel et chaque conflit métier propose une récupération.
+La référence métier est le PDF. La conception couvre les quatre profils et les sept modules. La cible est WCAG 2.2 AA. Chaque état significatif implique un libellé textuel et chaque conflit métier propose une récupération.

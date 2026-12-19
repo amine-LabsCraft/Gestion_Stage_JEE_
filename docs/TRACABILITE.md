@@ -1,6 +1,6 @@
 # Traçabilité de l’énoncé
 
-Chaque ligne relie une exigence du [PDF](../Projet_JEE_StageENSA.pdf) à la conception et à la [recette cible](../TESTING.md). Les tests applicatifs sont des scénarios à exécuter. Pour chaque preuve, joindre le nom du test, la commande, la version et le résultat.
+Chaque ligne relie une exigence du PDF à sa tâche, à son diagramme, à son scénario de [recette](../TESTING.md) et à la preuve de son exécution. Les preuves portent la date de la campagne qui les a produites. Les campagnes suivantes ont rejoué ces tests sans échec.
 
 ## Synthèse des statuts (recette du 12 décembre 2026)
 
@@ -118,11 +118,13 @@ Statuts admis : Conforme, Partiellement conforme, Non conforme, Non vérifié, �
 | Documentation d’API (Swagger/OpenAPI, recommandée) | `/api/v1/openapi` et `/api/v1/docs`, copie dans [api/openapi.json](api/README.md) |
 | Extension LLM (recommandée, hors F et RG) | Assistant Passage : [backend/rag/README.md](../backend/rag/README.md), preuves dans [validation/VERIFICATION-PASSAGE.md](validation/VERIFICATION-PASSAGE.md) |
 
-## Évolution C0
+## Évolutions après la recette
+
+### C0, contrôles de qualité
 
 ArchitectureTest, JaCoCo, SpotBugs, FindSecBugs, Spotless, contrôles front et CI sont des vérifications transverses. Aucun changement des exigences PDF ou des décisions réservées. Voir [le plan](lot-0/PLAN.md).
 
-## Évolution C1
+### C1, invitations et mots de passe
 
 | PDF | Réalisation | Contrôle |
 |---|---|---|
@@ -132,3 +134,7 @@ ArchitectureTest, JaCoCo, SpotBugs, FindSecBugs, Spotless, contrôles front et C
 Aucun arbitrage sur F1.5, D09 ou D11.
 
 Recette C1 sur MySQL 8.4.13 et Mailpit. Les 15 scénarios PasswordLifecycleIT passent, dont les deux renvois hors périmètre et la double consommation. Les 7 tests de Passwords et les 34 parcours navigateur passent. [Sorties, couverture, limites et relecture](lot-0/RECETTE.md) et [captures aux deux largeurs](lot-0/VISUEL.html).
+
+### Lanceur et comptes de démonstration
+
+Aucune exigence du PDF n’est modifiée. `DemoAccountsExporterIT` vérifie l’annuaire des comptes fictifs et `scripts/test-start-stageensa.ps1` le script. Voir le [guide d’exploitation](RUNBOOK.md).

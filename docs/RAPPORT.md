@@ -2,7 +2,7 @@
 
 Équipe : Amine Ait Ali et Yahya Abid · ENSA Khouribga · Module JEE · Année 2026-2027 · Remise le 4 janvier 2027
 
-> Version établie le 10 décembre 2026. Les captures et le complément de recette du 12 décembre 2026 correspondent à l’interface Passage. Les chiffres et captures proviennent d’exécutions réelles consignées dans le [journal des preuves](../TASKS.md#journal-des-preuves). Les captures montrent la base de démonstration fictive (`docs/rapport/captures/`), jamais les maquettes.
+> Version de travail en Markdown. La version remise est le [rapport PDF](rapport-latex/StageENSA-Rapport-JEE.pdf). Les chiffres et captures proviennent d’exécutions réelles consignées dans le [journal des preuves](../TASKS.md#journal-des-preuves). Les captures, du 12 décembre 2026, montrent la base de démonstration fictive (`docs/rapport/captures/`), jamais les maquettes. Dernière mise à jour : 19 décembre 2026.
 
 ## 1. Introduction et objectifs
 
@@ -16,7 +16,7 @@ Objectifs retenus, dans l’ordre de priorité de l’énoncé :
 4. tracer décisions et motifs, notifier les personnes concernées dans l’application et par courriel ;
 5. donner au coordinateur un pilotage chiffré, des exports et une archive en lecture seule.
 
-L’énoncé ne demande aucune intégration d’IA générative ; le projet n’en contient pas.
+L’énoncé cite les LLM parmi les technologies recommandées, sans qu’aucune fonctionnalité n’en dépende. Le projet propose donc un assistant documentaire **optionnel**, présenté au chapitre 4. L’application fonctionne entièrement sans lui.
 
 ## 2. Analyse des besoins
 
@@ -48,7 +48,7 @@ Un `Account` porte l’authentification ; les profils `Student`, `CompanyMember`
 
 ![D6 – Modèle relationnel](uml/rendered/D6-modele-relationnel.svg)
 
-Le schéma livré compte **38 tables** (migration Flyway `V1__schema.sql`, 648 lignes avec les données de référence `V2`). Les invariants qui doivent tenir sous concurrence sont portés par la base : unicités (`uq_room_booking_defense`, `uq_teacher_booking`, numéro de convention unique, une notification par événement et destinataire), contrôles (`ck_room_booking CHECK (ends_at > starts_at)`, statuts du courriel sortant) et clés étrangères.
+Le schéma livré compte **39 tables**, gérées par trois migrations Flyway : `V1` (38 tables), `V2` (données de référence) et `V3` (table `account_token` des invitations et réinitialisations, ajoutée après ce diagramme). Les invariants qui doivent tenir sous concurrence sont portés par la base : unicités (`uq_room_booking_defense`, `uq_teacher_booking`, numéro de convention unique, une notification par événement et destinataire), contrôles (`ck_room_booking CHECK (ends_at > starts_at)`, statuts du courriel sortant) et clés étrangères.
 
 ### 3.3 Séquences (D3)
 
@@ -97,15 +97,16 @@ Les 48 règles sont conformes. Côté fonctionnalités, 35 sont conformes et F1.
 | Backend | Java 21, Spring Boot 3.5.16 (web, security, data JPA, validation, mail, actuator), Maven Wrapper | Socle demandé ; monolithe modulaire, une transaction par cas d’usage |
 | Base | MySQL 8.4.13 LTS (Docker Compose, port 3307), Flyway, isolation READ COMMITTED, stockage UTC | Contraintes et agrégations SQL, verrous `SELECT … FOR UPDATE` |
 | Authentification | Session serveur + CSRF (cookie `XSRF-TOKEN`, en-tête `X-XSRF-TOKEN`) | Un seul client navigateur sur la même origine ; révocation immédiate d’un compte désactivé |
+| Mots de passe | BCrypt, invitation et réinitialisation par lien à usage unique, courriel en attente chiffré en AES-GCM | Le titulaire est seul à connaître son mot de passe |
 | Documents | OpenPDF | Convention et PV générés côté serveur, stockés avec contrôle d’accès |
 | Courriels | File `mail_outbox` + Spring Mail, Mailpit en développement | Envoi hors transaction, reprise avec tentatives |
 | Interface | React 19, TypeScript 6, Vite 8, React Router 7 | Écrans par fonctionnalité, client API commun, composants accessibles |
 | Tests | JUnit 5 sur MySQL réel, Vitest + Testing Library, Playwright (Edge) + axe-core | Concurrence et agrégations vérifiées sur le vrai moteur |
 | Documentation d’API | springdoc-openapi : OpenAPI 3.1 sur `/api/v1/openapi`, Swagger UI sur `/api/v1/docs` (lecture publique, essais des routes protégées avec session), copie exportée dans [api/openapi.json](api/README.md) | Outils recommandés par l’énoncé (Swagger/OpenAPI, import Postman) |
-| Exploitation | [Script de lancement](start-stageensa.ps1) et [RUNBOOK](RUNBOOK.md) : Compose, API, Vite, arrêt, dépannage | Démarrage reproductible le jour de la démonstration |
+| Exploitation | [Script de lancement](start-stageensa.ps1) et [RUNBOOK](RUNBOOK.md) : Compose, API, Vite, comptes fictifs, partage, arrêt, dépannage | Démarrage reproductible le jour de la démonstration |
 | Extension LLM (optionnelle) | Assistant Passage : processus Python local (Chroma, modèles NVIDIA) piloté par Spring (package `chat`), [documentation](../backend/rag/README.md) | Technologie « LLM » citée parmi les recommandations ; aucune fonctionnalité F ni règle RG n’en dépend |
 
-Organisation du code au 12 décembre 2026 : 95 fichiers Java (10 976 lignes), 43 fichiers TypeScript hors tests (4 471 lignes) et, pour l’extension optionnelle, 4 fichiers Python (473 lignes, tests compris) : un package par fonctionnalité (`accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared`, `demo` pour le jeu fictif et `chat` pour l’extension optionnelle). Les contrôleurs convertissent les DTO et délèguent ; les services portent transitions, autorisations contextualisées et verrous ; les requêtes de lecture (`*Queries`) appliquent le périmètre RG6 en SQL. Le temps passe par une `Clock` injectée (`SchoolTime`), ce qui rend les tests et le seed de démonstration déterministes.
+Organisation du code au 19 décembre 2026 : 103 fichiers Java hors tests (11 741 lignes), 45 fichiers TypeScript hors tests (5 849 lignes) et, pour l’extension optionnelle, 4 fichiers Python (473 lignes, tests compris) : un package par fonctionnalité (`accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared`, `demo` pour le jeu fictif et `chat` pour l’extension optionnelle). Les contrôleurs convertissent les DTO et délèguent ; les services portent transitions, autorisations contextualisées et verrous ; les requêtes de lecture (`*Queries`) appliquent le périmètre RG6 en SQL. Le temps passe par une `Clock` injectée (`SchoolTime`), ce qui rend les tests et le seed de démonstration déterministes.
 
 ## 5. Réalisation
 
@@ -169,11 +170,33 @@ Le calcul se fait en `BigDecimal` exact ; l’arrondi à deux décimales ne sert
 
 **Isolement par filière (RG6)** — `defenses/DefenseQueries.list` ajoute `AND g.program_id IN (…filières du coordinateur…)`, un enseignant ne voit que ses jurys et un étudiant que son dossier ; le même principe s’applique aux fichiers, exports et tableaux de bord. Une entreprise qui ouvre `/coordination` obtient « Page introuvable » et l’API répond 403 (test e2e).
 
-### 5.4 Jeu de démonstration
+### 5.4 Invitations et mots de passe
+
+Le coordinateur crée un enseignant et le responsable d’entreprise ajoute un tuteur sans choisir leur mot de passe (F1.3). Le titulaire reçoit un lien valable 72 heures et choisit lui-même son mot de passe. Un oubli suit le même chemin, avec un lien d’une heure. Chaque profil dispose d’une rubrique Sécurité.
+
+- **Usage unique** : la consommation du lien est une mise à jour conditionnelle sous verrou. Deux essais simultanés ne peuvent pas réussir tous les deux.
+- **Rien de lisible en base** : seule l’empreinte SHA-256 du jeton est stockée. Le courriel en attente est chiffré, puis effacé après l’envoi.
+- **Périmètre (RG6)** : un renvoi exige une filière commune avec le créateur d’origine, ou d’être responsable de l’entreprise.
+- **Discrétion** : la demande d’oubli donne la même réponse, que l’adresse existe ou non.
+
+Ces choix sont détaillés dans la [spécification](specs/invitation.md) et la [décision d’architecture](adr/0001-courriels-sensibles.md).
+
+### 5.5 Jeu de démonstration
 
 Le profil `demo` (`demo/DemoSeeder`) recrée la base `stageensa_demo` et rejoue un historique fictif **par les services métier** : 42 étudiants, 12 entreprises, 28 offres, 71 candidatures, 18 conventions, 10 soutenances et une année 2025-2026 archivée. Une horloge de démonstration fixe les instants simulés pendant le seed sans jamais dépasser l’heure réelle, puis revient à l’heure système : les dates de la machine ne sont pas modifiées. Le détail et les comptes figurent dans [la démonstration](DEMONSTRATION.md).
 
 ## 6. Tests et résultats
+
+**État au 19 décembre 2026**
+
+| Suite | Résultat |
+| --- | --- |
+| Backend, `clean verify` sur MySQL 8.4 et Mailpit jetables | **103 tests, 0 échec, 0 ignoré** |
+| Composants, Vitest | **25 tests** |
+| Bout en bout, Playwright sur Chrome (recette du lot 0) | **34 parcours** : 21 de lecture, 8 d’écriture, 1 de captures, 4 de comparaison visuelle |
+| Script de lancement | **17 contrôles** |
+
+Par rapport à la recette du 12 décembre, les nouveaux tests couvrent les règles d’architecture, le cycle de vie des mots de passe, le chiffrement des courriels et l’annuaire de démonstration. La même commande contrôle maintenant la couverture, le format et les défauts connus du code Java. Le détail est dans la [recette du lot 0](lot-0/RECETTE.md). Les campagnes précédentes suivent, dans leur état d’origine.
 
 **Recette du 12 décembre 2026.** Les vérifications de l’interface Passage sur Chrome avec MySQL 8.4 isolé et Mailpit ont donné 48 tests Java, 17 tests Vitest et 30 tests Playwright réussis. Ces derniers comprennent 21 tests de parcours et d’affichage, 8 scénarios d’écriture et 1 scénario de génération des 15 captures. Le contrôle complémentaire des 13 écrans sur quatre largeurs de 320 à 1 440 px a confirmé l’absence de défilement horizontal de la page. Les vérifications automatiques d’accessibilité portent sur les pages et les règles testées.
 
@@ -212,7 +235,7 @@ Scénarios critiques vérifiés : deux confirmations concurrentes et deux accept
 
 Performance (scénario REC-02) : la base de démonstration est enrichie à 542 étudiants et 2 071 candidatures fictifs (`docs/validation/rec02-volume.sql`), puis chaque liste principale reçoit 20 requêtes de préchauffage et 200 requêtes mesurées (`docs/validation/rec02-mesure.sh`, i7-13620H, 16 Go). Le p95 va de 16 à 28 ms sur les 12 listes (tableau de bord 28 ms, comptes 24 ms, candidatures de l’entreprise 23 ms, catalogue 24 ms, export CSV 26 ms) pour une cible de 500 ms. Les réponses restent filtrées par filière : 229 étudiants visibles pour la coordinatrice IID/GI.
 
-Audit des dépendances frontend : `npm audit` sur le registre officiel, 0 vulnérabilité.
+Audit des dépendances frontend le 10 décembre : `npm audit` sur le registre officiel, 0 vulnérabilité. Les outils de contrôle ajoutés au lot 0 apportent quatre alertes modérées, limitées à la chaîne de développement ; aucune haute ni critique.
 
 Défauts trouvés par la recette et corrigés avant ce rapport : erreurs SQL de concaténation de blocs de texte et de collation, suppression RG5 bloquée par l’audit d’inscription, listes mêlant les années, filtres du catalogue non reflétés après chargement, lien d’évitement court-circuité, libellés d’en-tête, échéance non minimale. Les défauts backend sont couverts par CatalogAccountsAgreementIT ; le défaut des filtres du catalogue a un test Vitest dont l’échec sans le correctif a été constaté ; les autres sont couverts par la suite Playwright.
 
@@ -225,7 +248,7 @@ Fuseau horaire : le JDK 21.0.8 (tzdata 2025b) plaçait Casablanca à UTC+01 en d
 
 ## 7. Conclusion et perspectives
 
-Les six objectifs de l’introduction sont atteints et prouvés par exécution. Sur les 36 fonctionnalités, 35 sont conformes et F1.5 reste à clarifier pour les rôles autres qu’étudiant. Les 48 règles sont conformes, avec une preuve dans la matrice issue des tests backend sur MySQL, des parcours e2e dans le navigateur ou de contrôles SQL. Les invariants concurrents sont tenus par la transaction et la base. Les quatre profils disposent d’écrans accessibles (0 violation axe) et utilisables sur mobile. Le jeu de démonstration est fictif et relançable.
+Les cinq objectifs de l’introduction sont atteints et prouvés par exécution. Sur les 36 fonctionnalités, 35 sont conformes et F1.5 reste à clarifier pour les rôles autres qu’étudiant. Les 48 règles sont conformes, avec une preuve dans la matrice issue des tests backend sur MySQL, des parcours e2e dans le navigateur ou de contrôles SQL. Les invariants concurrents sont tenus par la transaction et la base. Les quatre profils disposent d’écrans accessibles (0 violation axe) et utilisables sur mobile. Le jeu de démonstration est fictif et relançable.
 
 Prolongements proposés :
 

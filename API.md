@@ -2,11 +2,13 @@
 
 L’extension Passage utilise les routes authentifiées `POST /api/chat`, `POST /api/chat/stream`, `POST /api/ingest` et `GET /api/health`. La [documentation de l’assistant](backend/rag/README.md#contrat-http) précise les événements SSE, les droits et les limites.
 
-Préfixe `/api/v1`. Contrat cible à synchroniser avec l’OpenAPI publié par l’application. Dates civiles ISO 8601, heures avec décalage, IDs numériques. L’autorisation combine rôle, propriété, filière, affectation/jury et année. Les actions métier ont un endpoint nommé afin de documenter précisément les transitions autorisées.
+Préfixe `/api/v1`. Le contrat exact (86 chemins, 96 opérations) est généré par l’application : Swagger UI sur `/api/v1/docs`, JSON sur `/api/v1/openapi`, copie versionnée dans [docs/api/openapi.json](docs/api/README.md). Cette page en résume les règles. Dates civiles ISO 8601, heures avec décalage, IDs numériques. L’autorisation combine rôle, propriété, filière, affectation/jury et année. Les actions métier ont un endpoint nommé afin de documenter précisément les transitions autorisées.
 
 | Routes | Opérations principales | Portée |
 | --- | --- | --- |
 | `/session/csrf`, `/session/login`, `/session/logout`, `/session/me` | Lecture du jeton CSRF, connexion, déconnexion, profil et rôles de session | Invité ou compte connecté selon méthode |
+| `/session/password/forgot`, `/session/password/check`, `/session/password/set`, `/me/password` | Oubli, contrôle du lien, choix et changement du mot de passe | Public avec CSRF, ou compte connecté pour `/me/password` |
+| `/coordination/teachers/{id}/invitation`, `/company/members/{id}/invitation` | Renvoyer une invitation | Coordination partageant une filière avec le créateur, ou responsable de l’entreprise |
 | `/registration/students`, `/registration/companies`, `/me/profile`, `/me/cv` | Inscription, profil, dépôt du CV | Inscription publique, profil propriétaire |
 | `/coordination/accounts`, `/coordination/teachers`, `/coordination/companies/{id}/decision` | Liste, activation/désactivation, création enseignant, validation/refus entreprise | Coordinations autorisées, filtrage par filière et périmètre entreprise |
 | `/catalog/offers`, `/catalog/offers/{id}`, `/company/offers`, `/company/offers/{id}/submit`, `/coordination/offers/{id}/decision` | Recherche paginée, détail, brouillon, soumission et décision motivée | Étudiant admissible, entreprise propriétaire et coordination de la filière |
@@ -44,15 +46,17 @@ Nouveaux codes `409` : `ACCOUNT_ARCHIVED` (suppression d’un compte présent da
 
 Les téléversements utilisent `multipart/form-data`, limites par type, validation du contenu et noms de téléchargement reconstruits. Les CSV utilisent un encodage UTF-8, échappent séparateurs et guillemets, neutralisent le déclenchement de formules et respectent le même périmètre que le tableau. Les PDF contrôlent autorisation et version, et sont servis en téléchargement.
 
-## Contrat automatisé · C0
+## Contrôle automatique du contrat
 
-Le socle ne change aucune route. Spectral contrôle le contrat et oasdiff le compare à origin/main. Toute exception exige une déclaration nominative et un contrôle spécifique dans scripts/contrat.mjs.
+Spectral contrôle le contrat et oasdiff le compare à celui de `origin/main`. Toute rupture doit être déclarée ici par son nom et reconnue par `scripts/contrat.mjs`.
 
-## Évolutions · C1
+## Invitations et mots de passe (C1)
 
-Ruptures déclarées par l'architecte, **TeacherCreation.password** et **TutorCreation.password** sont retirés. L'appelant fournit uniquement fullName, email et department ou jobTitle selon le rôle. Les identifiants et codes de création existants restent inchangés. AccountRow et MemberRow ajoutent invitationPending. Les créations de comptes et les changements de mot de passe appliquent la politique de robustesse. Les secrets existants demeurent valides à la connexion.
+**Ruptures déclarées** : **TeacherCreation.password** et **TutorCreation.password** sont retirés. Pour créer un enseignant ou un tuteur, envoyer seulement `fullName`, `email` et `department` ou `jobTitle`. Les codes de création ne changent pas.
 
-Toutes les mutations exigent le cookie de session le cas échéant et le CSRF habituel, y compris les appels publics. Ne mettre aucune valeur sensible en query string, dans les exemples ou dans le journal HTTP.
+`AccountRow` et `MemberRow` ajoutent `invitationPending`. Les mots de passe existants restent valides à la connexion.
+
+Toutes les mutations exigent le jeton CSRF, même les appels publics. Ne jamais placer un lien ou un mot de passe dans une adresse, un exemple ou un journal HTTP.
 
 | Méthode et chemin sous /api/v1 | Corps | Accès et résultat |
 |---|---|---|
@@ -63,4 +67,14 @@ Toutes les mutations exigent le cookie de session le cas échéant et le CSRF ha
 | POST /coordination/teachers/{id}/invitation | aucun | Coordination partageant une filière avec le créateur initial. 204. |
 | POST /company/members/{id}/invitation | aucun | Responsable de l'entreprise du tuteur. 204. |
 
-401 sans session requise, 403 pour CSRF ou rôle et 404 si l'invitation n'est pas accessible ou plus en attente. Une politique refusée retourne 400, avec PASSWORD_TOO_SHORT, PASSWORD_TOO_LONG, PASSWORD_TOO_WEAK ou PASSWORD_PERSONAL. Les erreurs suivent application/problem+json. Un changement incrémente la version, invalide tous les liens et les autres sessions à leur prochain accès. Le contrat est généré via springdoc. [Rapport des différences](docs/lot-0/OASDIFF.md).
+Erreurs, au format `application/problem+json` :
+
+| Code HTTP | Cas |
+| --- | --- |
+| 400 | Mot de passe refusé : `PASSWORD_TOO_SHORT`, `PASSWORD_TOO_LONG`, `PASSWORD_TOO_WEAK` ou `PASSWORD_PERSONAL` |
+| 401 | Session absente alors qu’elle est requise |
+| 403 | Jeton CSRF absent ou rôle non autorisé |
+| 404 | Invitation hors périmètre, ou qui n’est plus en attente |
+| 410 | `TOKEN_INVALID` : lien expiré, utilisé, révoqué ou inconnu |
+
+Un changement de mot de passe annule tous les liens du compte et ferme ses autres sessions au prochain appel. Voir la [spécification](docs/specs/invitation.md) et les [différences avec la version précédente](docs/lot-0/OASDIFF.md).

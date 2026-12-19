@@ -6,6 +6,7 @@
 | --- | --- |
 | [RECETTE-2026-12-12.md](RECETTE-2026-12-12.md) | Recette de finalisation : D01 à D12 avant et après, campagne de tests, démonstration lancée avec le jar réel, volumes SQL |
 | [VERIFICATION-PASSAGE.md](VERIFICATION-PASSAGE.md) | Campagne intégrant l’assistant Passage, mesures de charge, captures de l’assistant ([assistant/](assistant)) |
+| [Recette du lot 0](../lot-0/RECETTE.md) | Contrôles de qualité, invitations et mots de passe, après la recette du 12 décembre |
 | [DIAGNOSTIC-BACKEND.md](DIAGNOSTIC-BACKEND.md) et [PassageDiagnosticIT.java](PassageDiagnosticIT.java) | Diagnostic du backend : les douze scénarios d’observation |
 | [QUESTIONS-ENCADRANT.md](QUESTIONS-ENCADRANT.md) | F1.5, D09 et D11 à trancher par l’encadrant |
 | [captures-2026-12-12/](captures-2026-12-12) | 15 captures Playwright de la recette finale |
@@ -62,9 +63,9 @@ python docs/validation/mysql_preflight.py --native-bin 'C:/Program Files/MySQL/M
 - **Mailpit.** E-mail fictif envoyé via SMTP sur loopback puis retrouvé via l’API de capture. Ce test couvre l’infrastructure SMTP locale. L’intégration Spring Mail et les réessais seront testés en P09. Image testée `axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d`.
 - Versions relevées sur le poste : Java 21.0.8, Maven 3.9.11 (copie isolée), Node 22.18.0, npm 10.9.3 et Docker Engine 29.6.2.
 
-## Validation applicative à poursuivre
+## Suite donnée à cette préparation
 
-Le dossier est une préparation de réalisation. Les sources Spring Boot et React, les résultats de compilation et de recette, le jeu de démonstration exécutable et les preuves du rapport sont les livrables des tâches P02 à P11. Les instructions de démarrage, critères et scénarios se trouvent dans [le guide Desktop](../CLAUDE-DESKTOP.md), [le plan](../../TASKS.md) et [la recette](../../TESTING.md).
+Cette section décrit l’état du 9 décembre, avant la réalisation. Les résultats ultérieurs sont dans l’[index des preuves](#index-des-preuves). Les sources Spring Boot et React, les résultats de compilation et de recette, le jeu de démonstration exécutable et les preuves du rapport sont les livrables des tâches P02 à P11. Les instructions de démarrage, critères et scénarios se trouvent dans [le guide Desktop](../CLAUDE-DESKTOP.md), [le plan](../../TASKS.md) et [la recette](../../TESTING.md).
 
 ## Performance REC-02
 
