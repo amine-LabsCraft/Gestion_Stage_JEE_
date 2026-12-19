@@ -41,7 +41,13 @@ import org.springframework.test.context.ActiveProfiles;
 public abstract class IntegrationTest {
 
     public static final ZoneId SCHOOL = ZoneId.of("Africa/Casablanca");
-    public static final String PASSWORD = "Fictif-Test-2026";
+    public static final String PASSWORD = fixtureSecret();
+
+    public static String fixtureSecret() {
+        byte[] data = new byte[32];
+        new java.security.SecureRandom().nextBytes(data);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(data);
+    }
     /** 1er octobre 2026, 9 h à Casablanca : année 2026-2027 en cours. */
     public static final Instant T0 = LocalDate.of(2026, 10, 1).atTime(9, 0).atZone(SCHOOL).toInstant();
 
@@ -57,6 +63,7 @@ public abstract class IntegrationTest {
         }
     }
 
+    @Autowired protected ma.ensa.stageensa.accounts.TokenService tokens;
     @Autowired protected MutableClock clock;
     @Autowired protected JdbcTemplate jdbc;
     @Autowired protected Flyway flyway;
@@ -74,6 +81,10 @@ public abstract class IntegrationTest {
     @BeforeEach
     void prepareDatabase() {
         if (preparedFor != getClass()) {
+            String schema = jdbc.queryForObject("SELECT DATABASE()", String.class);
+            if (schema == null || !schema.endsWith("_test")) {
+                throw new IllegalStateException("Base de test dédiée requise avant le nettoyage.");
+            }
             flyway.clean();
             flyway.migrate();
             preparedFor = getClass();
@@ -85,6 +96,12 @@ public abstract class IntegrationTest {
         Long id = jdbc.queryForObject("SELECT id FROM account WHERE email = 'coordination@stageensa.example'", Long.class);
         coordinator = new Actor(id, Role.COORDINATEUR, "Coordination Test", "coordination@stageensa.example");
     }
+    private void initializeFixture(long id) {
+        tokens.revoke(id, null);
+        jdbc.update("UPDATE account SET password_hash = ?, password_changed_at = ? WHERE id = ?",
+                encoder.encode(PASSWORD), java.sql.Timestamp.from(clock.instant()), id);
+    }
+
 
     /** Point d'extension appelé une fois par classe, après la recréation du schéma. */
     protected void onFreshDatabase() {
@@ -137,7 +154,8 @@ public abstract class IntegrationTest {
         int n = seq();
         String email = "tuteur" + n + "@entreprise.stageensa.example";
         String name = "Tuteur Fictif " + n;
-        long id = accounts.addTutor(manager, new AccountDtos.TutorCreation(name, email, "Ingénieur", PASSWORD));
+        long id = accounts.addTutor(manager, new AccountDtos.TutorCreation(name, email, "Ingénieur"));
+        initializeFixture(id);
         return new Actor(id, Role.ENTREPRISE, name, email);
     }
 
@@ -145,7 +163,8 @@ public abstract class IntegrationTest {
         int n = seq();
         String email = "enseignant" + n + "@ens.stageensa.example";
         String name = "Enseignant Fictif " + n;
-        long id = accounts.createTeacher(coordinator, new AccountDtos.TeacherCreation(name, email, "Informatique", PASSWORD));
+        long id = accounts.createTeacher(coordinator, new AccountDtos.TeacherCreation(name, email, "Informatique"));
+        initializeFixture(id);
         return new Actor(id, Role.ENSEIGNANT, name, email);
     }
 

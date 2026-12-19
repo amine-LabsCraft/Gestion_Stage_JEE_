@@ -13,20 +13,30 @@ const first = (text: string) => text.replace(/^1 /, '1er ');
 export function civil(date: string | null | undefined): string {
   if (!date) return '—';
   const [y, m, d] = date.split('-').map(Number);
-  return first(new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-    .format(new Date(Date.UTC(y, m - 1, d))));
+  return first(
+    new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(y, m - 1, d)),
+    ),
+  );
 }
 
 export function civilShort(date: string | null | undefined): string {
   if (!date) return '—';
   const [y, m, d] = date.split('-').map(Number);
-  return first(new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d))));
+  return first(
+    new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(y, m - 1, d)),
+    ),
+  );
 }
 
 /** Heure « 10 h 30 » selon l’usage français, avec espaces insécables pour ne pas couper l’heure. */
 export function hour(instant: string | null | undefined): string {
   if (!instant) return '—';
-  return timeFmt.format(new Date(instant)).replace(':', '\u00a0h\u00a0').replace(/\u00a0h\u00a000$/, '\u00a0h');
+  return timeFmt
+    .format(new Date(instant))
+    .replace(':', '\u00a0h\u00a0')
+    .replace(/\u00a0h\u00a000$/, '\u00a0h');
 }
 
 export function dateOf(instant: string | null | undefined): string {
@@ -48,7 +58,7 @@ export function interval(start: string | null, end: string | null): string {
 
 /** Valeur d’un champ datetime-local saisi à Casablanca → instant ISO avec décalage. */
 export function casablancaToIso(local: string): string {
-  // Le Maroc applique UTC+1 hors ramadan ; on calcule le décalage réel pour la date saisie.
+  // Le décalage du Maroc change selon la période : on le calcule pour la date saisie.
   const [d, t] = local.split('T');
   const [y, mo, da] = d.split('-').map(Number);
   const [h, mi] = t.split(':').map(Number);
@@ -68,7 +78,13 @@ export function isoToCasablanca(instant: string): string {
 
 function zoneOffsetMinutes(date: Date): number {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    timeZone: ZONE,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
   }).formatToParts(date);
   const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
   const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
@@ -95,5 +111,7 @@ export function plural(n: number, one: string, many: string): string {
 }
 
 export function fileSize(bytes: number): string {
-  return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(bytes / 1024))} Ko`;
+  return bytes >= 1048576
+    ? `${(bytes / 1048576).toFixed(1).replace('.', ',')} Mo`
+    : `${Math.max(1, Math.round(bytes / 1024))} Ko`;
 }

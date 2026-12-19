@@ -1,15 +1,23 @@
 # Base de données — StageENSA
 
-MySQL 8.4 LTS, moteur InnoDB et schéma versionné par Flyway. Les identifiants techniques sont `BIGINT AUTO_INCREMENT`. Les états sont des `VARCHAR` à collation `ascii_bin` avec `CHECK` et des énumérations Java sérialisées par nom. Utiliser `DATETIME(6)` normalisé en UTC pour les événements et créneaux, `DATE` pour les dates civiles et `DECIMAL` pour montant, pondération et note. Utiliser `utf8mb4` pour les textes. Configurer explicitement l’isolation `READ COMMITTED` et le fuseau UTC côté connexion. Le calendrier civil utilise `Africa/Casablanca`. Les noms ci-dessous fixent le modèle cible. Toute évolution doit conserver les invariants et mettre à jour D2, D6 et les migrations.
+MySQL 8.4 LTS, moteur InnoDB et schéma versionné par Flyway. Les identifiants techniques sont `BIGINT AUTO_INCREMENT`. Les états sont des `VARCHAR` à collation `ascii_bin` avec `CHECK` et des énumérations Java sérialisées par nom. Utiliser `DATETIME(6)` normalisé en UTC pour les événements et créneaux, `DATE` pour les dates civiles et `DECIMAL` pour montant, pondération et note. Utiliser `utf8mb4` pour les textes. Configurer explicitement l’isolation `READ COMMITTED` et le fuseau UTC côté connexion. Le calendrier civil utilise `Africa/Casablanca`. Le schéma compte **39 tables**.
+
+| Migration | Contenu |
+| --- | --- |
+| `V1__schema.sql` | 38 tables, contraintes et index |
+| `V2__reference_data.sql` | Données de référence : filières, année, salles, critères, paramètres |
+| `V3__account_tokens.sql` | Table `account_token`, version des mots de passe, courriels chiffrés |
+
+Une migration appliquée n’est jamais modifiée. Toute évolution doit conserver les invariants et mettre à jour D2, D6 et les migrations.
 
 ## Relations et contraintes
 
 | Tables | Clés et invariants |
 | --- | --- |
-| `account`, `student`, `teacher`, `company`, `coordinator_program` | Normaliser l’e-mail dans un seul service, puis appliquer `UNIQUE(email_normalized)` avec `utf8mb4_0900_bin` sur la valeur canonique. Contrôler le rôle par `CHECK`. Statut d’activation séparé du statut de validation entreprise. Profils en composition et `student.number` unique. Plusieurs comptes entreprise peuvent être rattachés à une organisation. Accès des tuteurs limité aux dossiers assignés. |
+| `account`, `account_token`, `student`, `teacher`, `company`, `company_member`, `coordinator_program` | Normaliser l’e-mail dans un seul service, puis appliquer `UNIQUE(email_normalized)` avec `utf8mb4_0900_bin` sur la valeur canonique. Contrôler le rôle par `CHECK`. Statut d’activation séparé du statut de validation entreprise. Profils en composition et `student.number` unique. Plusieurs comptes entreprise peuvent être rattachés à une organisation. Accès des tuteurs limité aux dossiers assignés. |
 | `program`, `academic_year`, `enrollment`, `room` | Années et filières stables. `enrollment(student_id, year_id)` unique avec filière, année d’étude, indicateur dernière année dérivé de la filière. Les dossiers historiques référencent une inscription précise. Salle avec code unique et état d’activation. |
 | `offer`, `offer_program`, `offer_skill`, `offer_review` | FK entreprise et année. Une filière minimale à la soumission. `offer_program` et `offer_skill` matérialisent les associations. Une décision par filière et tour, avec auteur, date et motif. `check(places > 0)` et cohérence structurelle des dates. La durée et les dates limites liées à `Clock` se contrôlent dans le service. |
-| `application`, `interview`, `file_document` | `UNIQUE(student_id, offer_id)` permanent. Les trois clés étudiant, année et type sont `NOT NULL`. La colonne générée `confirmed_guard` vaut `1` si l’état est `CONFIRMEE` et `NULL` sinon. `UNIQUE(student_id, year_id, offer_type, confirmed_guard)` laisse coexister les dossiers non confirmés et protège RG23. Année et type figés par FK composite vers une clé unique de l’offre. Échéance persistée à l’acceptation. Stocker les pièces en `LONGBLOB` avec métadonnées distinctes. [Colonnes générées](https://dev.mysql.com/doc/refman/8.4/en/create-table-generated-columns.html) · [Index uniques](https://dev.mysql.com/doc/refman/8.4/en/create-index.html) |
+| `application`, `interview`, `document`, `document_content` | `UNIQUE(student_id, offer_id)` permanent. Les trois clés étudiant, année et type sont `NOT NULL`. La colonne générée `confirmed_guard` vaut `1` si l’état est `CONFIRMEE` et `NULL` sinon. `UNIQUE(student_id, year_id, offer_type, confirmed_guard)` laisse coexister les dossiers non confirmés et protège RG23. Année et type figés par FK composite vers une clé unique de l’offre. Échéance persistée à l’acceptation. Stocker les pièces en `LONGBLOB` avec métadonnées distinctes. [Colonnes générées](https://dev.mysql.com/doc/refman/8.4/en/create-table-generated-columns.html) · [Index uniques](https://dev.mysql.com/doc/refman/8.4/en/create-index.html) |
 | `agreement`, `agreement_amendment`, `agreement_number` | `UNIQUE(application_id)`, `UNIQUE(reference)`, montant strictement positif si renseigné. Initialiser ou incrémenter le compteur du millésime par `INSERT … ON DUPLICATE KEY UPDATE sequence_value = sequence_value + 1`, lire sa valeur dans la même transaction, puis réserver la référence. Figer les champs PDF et leurs versions, joindre document généré et copie signée. Un avenant numéroté conserve son état et son historique. |
 | `supervision`, `progress_report`, `report_comment`, `criterion`, `tutor_evaluation`, `criterion_score` | Une affectation courante par stage, historique lors d’une réaffectation. Verrou enseignant et décompte des étudiants distincts pour RG32. Commentaires sans suppression, FK auteur, horodatage. Une évaluation par stage, scores uniques par critère, plage de paramétrage contrôlée et grille figée. |
 | `defense`, `jury_member`, `room_booking`, `teacher_booking`, `jury_grade`, `minutes`, `grade_amendment` | Une soutenance par convention, jury et note uniques par enseignant. La note référence l’appartenance au jury. Trois jurés avec encadrant validés en service. Versions du PV numérotées, contenu et résultats figés. Une demande motivée et une décision de correction sont liées aux versions. Le verrouillage des ressources sérialise le contrôle de leurs créneaux. |
@@ -30,3 +38,18 @@ Calcul SQL du taux de placement via inscriptions de l’année sélectionnée et
 ## Données et exploitation
 
 Activer le jeu fictif via un profil de démonstration explicite. Minimum 30 étudiants, 10 entreprises, 25 offres et 60 candidatures, avec distributions d’états plausibles, pièces PDF fictives et créneaux de démonstration. Générer les dates par rapport à une horloge de démo documentée. Ajouter au moins un dossier signé, un dossier en attente, un PFE prêt pour la soutenance, une année archivée et un projet sans soutenance. Déclencher les e-mails de démo sur SMTP local. Le script de chargement doit être relançable. Tester sauvegarde et restauration sans écraser une base existante.
+
+## Migration V3 · accès au compte
+
+La migration est additive : V1 et V2 ne changent pas, et les comptes antérieurs gardent leur mot de passe.
+
+| Élément | Rôle |
+| --- | --- |
+| `account.credentials_version`, `account.password_changed_at` | Version du mot de passe, utilisée pour fermer les anciennes sessions, et date du dernier changement |
+| `account_token` | Liens d’invitation et de réinitialisation. Seule l’empreinte SHA-256 du jeton est stockée, avec une contrainte d’unicité. Index par compte et usage, et par expiration |
+| `mail_outbox.sensitive`, `mail_outbox.account_token_id` | Courriel chiffré lié à un seul jeton. `notification_id` n’est nul que dans ce cas, garanti par `CHECK` |
+
+- **Ordre des verrous** : compte, puis jetons, puis file de courriels.
+- **Créateur d’origine** : la première ligne `INVITATION` d’un compte identifie qui l’a invité, même si le lien a expiré. Ne pas la purger tant que l’invitation est en attente : le droit de renvoi en dépend.
+- **Corps chiffré** : AES-GCM, authentifié avec l’identifiant du jeton et le destinataire. Il est effacé après l’envoi, la révocation ou l’expiration.
+- `sensitive` est un mot réservé de MySQL 8.4 : l’entourer d’accents graves dans le SQL.

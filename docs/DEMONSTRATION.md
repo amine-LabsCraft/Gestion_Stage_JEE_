@@ -1,11 +1,23 @@
 # Démonstration de StageENSA
 
-Préparer une base fictive en mode démo, avec au moins 30 étudiants, 10 entreprises, 25 offres et 60 candidatures. Prévoir un dossier PFE en cours de décision et un autre terminé pour montrer la soutenance sans modifier les dates système. Vérifier d’abord l’accès aux quatre sessions, aux documents fictifs et à Mailpit.
+Ce guide sert à répéter et à dérouler la démonstration. Il donne la préparation, les comptes, les six moments et l’historique des recettes.
+
+| Étape | Où |
+| --- | --- |
+| Lancer et vérifier les accès | [Préparer la base](#préparer-la-base-de-démonstration) |
+| Choisir un compte | [Comptes](#comptes-de-démonstration) |
+| Jouer la démonstration | [Déroulé en six moments](#déroulé) |
+| Dernières vérifications | [Le jour de la soutenance](#le-jour-de-la-soutenance) |
 
 ## Préparer la base de démonstration
 
-**Méthode recommandée.** Depuis la racine, `.\docs\start-stageensa.ps1 -Seed` démarre MySQL et Mailpit, recrée la base `stageensa_demo` avec le jeu fictif, puis lance l’API et l’interface. Il ouvre ensuite http://127.0.0.1:5173. Le lancement manuel équivalent et le dépannage sont décrits dans le [RUNBOOK](RUNBOOK.md).
+**Avant de projeter**, lancer `.\docs\start-stageensa.ps1` depuis la racine. La fenêtre indique les adresses et affiche « Pour commencer » avec un accès vérifié par type, puis la liste des comptes fictifs et leurs contextes. Le jeu initial contient 2 comptes de coordination, 8 enseignants, 12 responsables d’entreprise, 10 tuteurs et 42 étudiants. Le navigateur ouvre http://127.0.0.1:5173.
 
+Utiliser `.\docs\start-stageensa.ps1 -Accounts` dans un terminal privé pour revoir les accès. Pour une projection, utiliser un nouveau terminal avec `.\docs\start-stageensa.ps1 -HideAccounts`. Cette option ne retire pas le contenu déjà affiché dans une autre fenêtre. La liste est un instantané du démarrage. Un mot de passe modifié reste personnel.
+
+La relance ordinaire conserve les essais. **`-Seed` efface le contenu de la base de démo.** Pour repartir volontairement à neuf, utiliser `-Stop` puis `.\docs\start-stageensa.ps1 -Seed`. Le [guide de lancement](RUNBOOK.md) détaille les options, le dépannage, le lancement manuel et le [partage par VS Code](RUNBOOK.md#35-tout-lancer-en-une-seule-commande-et-partager-le-port-avec-vs-code).
+
+### Comment le jeu est construit
 
 Le seed (`backend/src/main/java/ma/ensa/stageensa/demo/DemoSeeder.java`, profil `demo`) recrée entièrement la base `stageensa_demo` puis rejoue un historique fictif **au travers des services métier** : chaque transition passe par les mêmes règles, notifications et journaux que l’application. Il refuse de s’exécuter sur une base dont le nom ne se termine pas par `_demo`. Il est relançable : chaque lancement repart d’une base vide.
 
@@ -13,19 +25,7 @@ Le seed (`backend/src/main/java/ma/ensa/stageensa/demo/DemoSeeder.java`, profil 
 - Les courriels de l’historique simulé ne partent pas : seuls ceux déclenchés pendant la démonstration arrivent dans Mailpit. Les notifications internes de plus de trois jours sont marquées lues.
 - Toutes les personnes, entreprises, adresses (domaine réservé `stageensa.example`) et PDF sont fictifs.
 
-Commandes testées sous Windows (Git Bash), depuis la racine du projet, MySQL et Mailpit démarrés (`docker compose up -d`) :
-
-```bash
-# Une seule fois sur un volume MySQL existant (les nouveaux volumes la créent via docker/mysql-init) :
-docker exec stageensa-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS stageensa_demo CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci; GRANT ALL PRIVILEGES ON stageensa_demo.* TO \"$MYSQL_USER\"@\"%\";"'
-
-cd backend && ./mvnw -B -ntp package -DskipTests
-STAGEENSA_DB_NAME=stageensa_demo SPRING_PROFILES_ACTIVE=demo STAGEENSA_DEMO_SEED=true java -jar target/stageensa-1.0.0.jar
-# Dans un second terminal :
-cd frontend && npm run dev   # http://127.0.0.1:5173
-```
-
-Le mot de passe commun des comptes fictifs est lu dans `STAGEENSA_DEMO_PASSWORD` (8 caractères au moins), généré dans `.env` par `scripts/init-env.mjs` ; il n’est écrit dans aucun fichier versionné. Le journal du backend se termine par une ligne du type `Démo : base stageensa_demo recréée en 18177 ms (74 comptes, 28 offres, 71 candidatures, 18 conventions).` Pour relancer l’application **sans** recréer la base, omettre `STAGEENSA_DEMO_SEED=true`.
+Le mot de passe commun des comptes fictifs est lu dans `STAGEENSA_DEMO_PASSWORD` (8 caractères au moins), généré dans `.env` par `scripts/init-env.mjs` ; il n’est écrit dans aucun fichier versionné. Le journal du backend se termine par une ligne du type `Démo : base stageensa_demo recréée en 18177 ms (74 comptes, 28 offres, 71 candidatures, 18 conventions).` Le [lancement manuel](RUNBOOK.md#33-api-spring-boot-terminal-1) donne les commandes sans le script.
 
 ## Contenu du jeu (constaté le 2026-12-09)
 
@@ -66,7 +66,29 @@ Le mot de passe commun des comptes fictifs est lu dans `STAGEENSA_DEMO_PASSWORD`
 
 Mailpit (`http://127.0.0.1:8025`) montre les courriels des actions de la démonstration.
 
-## Recette constatée le 2026-12-12 (finalisation)
+## Moment facultatif · Invitation et mot de passe
+
+1. La coordination Informatique ouvre **Comptes** et crée un enseignant avec une adresse en `@ens.stageensa.example`. Aucun mot de passe n’est demandé.
+2. Ouvrir Mailpit et suivre le lien reçu. La page affiche l’adresse masquée et demande un mot de passe robuste.
+3. L’enseignant se connecte avec ce mot de passe. **Mon profil › Sécurité** permet de le changer.
+4. Rouvrir le même lien : il est refusé, car il ne sert qu’une fois.
+
+Ce parcours est rejoué par `ecritures.spec.ts`. Il crée un compte dans la base de démonstration.
+
+## Moment facultatif · Assistant Passage
+
+L’assistant ne relève d’aucune exigence F ou RG. Si ses prérequis sont prêts (voir [backend/rag/README.md](../backend/rag/README.md)), le bouton de l’assistant, après connexion, permet d’interroger l’énoncé et les guides avec citation des sources. Il donne aussi les compteurs du compte connecté, dans le respect de ses droits. Sans ces prérequis, il répond qu’il est indisponible ; le reste de la démonstration n’en dépend pas.
+
+## Le jour de la soutenance
+
+- Relancer le seed le matin même avec `-Stop` puis `-Seed` : les échéances (confirmation sous 7 jours, soutenance dans trois jours) sont calculées depuis le jour du seed.
+- Vérifier la connexion des quatre profils, l’ouverture d’un PDF et l’arrivée d’un courriel dans Mailpit.
+- Projeter avec `-HideAccounts`, dans un terminal neuf.
+- Garder une capture par phase en secours : un refus contrôlé, un chevauchement, deux PDF, une notification et son courriel.
+- Si une fonctionnalité est indisponible, le dire et indiquer son impact. Ne pas montrer une maquette comme preuve d’exécution.
+## Historique des recettes
+
+### 2026-12-12, finalisation
 
 - Le jar réel a été lancé en profil `demo` sur une base jetable. Seed en 18,1 s, puis volumes mesurés en SQL : 42 étudiants, 12 entreprises dont 10 validées, 28 offres et 71 candidatures.
 - Playwright a réussi 30 tests : 21 de parcours, 8 d’écriture et 1 de captures (15 images). Un redémarrage sans seed conserve toutes les données.
@@ -74,22 +96,16 @@ Mailpit (`http://127.0.0.1:8025`) montre les courriels des actions de la démons
 - La campagne qui intègre l’assistant Passage est décrite dans [validation/VERIFICATION-PASSAGE.md](validation/VERIFICATION-PASSAGE.md).
 - Le script [start-stageensa.ps1](start-stageensa.ps1) a été testé de bout en bout sur une base jetable : seed et démarrage en 33 s, interface et API à 200, puis arrêt propre.
 
-## Moment facultatif · Assistant Passage
-
-L’assistant ne relève d’aucune exigence F ou RG. Si ses prérequis sont prêts (voir [backend/rag/README.md](../backend/rag/README.md)), le bouton de l’assistant, après connexion, permet d’interroger l’énoncé et les guides avec citation des sources. Il donne aussi les compteurs du compte connecté, dans le respect de ses droits. Sans ces prérequis, il répond qu’il est indisponible ; le reste de la démonstration n’en dépend pas.
-
-## Recette constatée le 2026-12-10 (après corrections)
+### 2026-12-10, après corrections
 
 - Base isolée `stageensa_ui_demo` recréée par le seed (74 comptes, 28 offres, 71 candidatures, 18 conventions), backend sur :8081 lancé depuis les classes compilées, Vite sur :5174 : `npx playwright test captures` (captures du rapport régénérées), puis `ecritures` 6 verts et `parcours` 13 verts. Le dossier d’Amine Ait Ali affiche 1 candidature active sur 5 et 2 propositions ; l’export « Étudiants sans stage » donne 1 candidature active ; après confirmation et validation, la convention `CONV-2026-0009` (PDF) porte « Amine Ait Ali ». Base supprimée ensuite.
 
-## Recette constatée le 2026-12-09
+### 2026-12-09, première recette
 
 - Seed exécuté quatre fois de suite sur `stageensa_demo` : 74 comptes, 28 offres, 71 candidatures, 18 conventions à chaque fois (16 à 18 s).
 - Moments 2 à 6 rejoués dans le navigateur intégré (Vite + backend démo) : confirmation d’Amine avec annulation de la seconde proposition, convention Atlas complétée (refus RG25 sans montant puis succès), validée `CONV-2026-0009`, encadrant affecté, PDF 200 `application/pdf` ; conflit salle et juré expliqué puis créneau adjacent accepté ; notes 14/16/18, note finale 15,60 Bien, PV validé et PDF téléchargé ; trois exports CSV ; écriture sur l’année archivée refusée 409 `YEAR_ARCHIVED` ; courriels correspondants reçus dans Mailpit.
 - `npx playwright test` (Edge) : 11 tests verts, dont l’audit axe WCAG 2.1 AA sans violation sur 22 écrans des quatre profils, l’absence de défilement horizontal à 375 px, le clavier, le conflit et le refus d’accès d’une entreprise à l’espace coordination.
 - `STAGEENSA_E2E_WRITE=1 npx playwright test ecritures` sur une base fraîche : 6 verts, dont le moment 1 complet et le dépôt de la convention signée. Ces parcours modifient le jeu : relancer le seed ensuite.
-
-Pour la répétition du 7 janvier 2027, capturer un exemple par phase, un refus contrôlé, un chevauchement, deux PDF, une notification interne et le message reçu dans Mailpit. Relancer le seed le matin même : les échéances (confirmation sous 7 jours, soutenance dans trois jours) sont calculées depuis le jour du seed. Si une fonctionnalité reste indisponible, l’étiqueter dans le rapport avec son impact et ne pas utiliser de capture du prototype comme preuve d’exécution.
 
 ## Point d’environnement : fuseau de Casablanca
 

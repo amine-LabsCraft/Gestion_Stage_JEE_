@@ -39,7 +39,7 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(10);
+        return new BCryptPasswordEncoder(12);
     }
 
     @Bean
@@ -83,6 +83,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/session/csrf", "/api/v1/session/me",
                                 "/api/v1/registration/programs").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/session/login", "/api/v1/session/logout",
+                                "/api/v1/session/password/forgot", "/api/v1/session/password/check",
+                                "/api/v1/session/password/set",
                                 "/api/v1/registration/students", "/api/v1/registration/companies").permitAll()
                         .requestMatchers("/api/v1/openapi/**", "/api/v1/docs/**", "/swagger-ui/**",
                                 "/actuator/health").permitAll()

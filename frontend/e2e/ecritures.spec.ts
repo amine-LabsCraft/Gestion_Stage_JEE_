@@ -1,11 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ACCOUNTS, demoPassword, login } from './demo';
+import { completeInvitation, latestMail } from './invitation';
 
 /**
  * Parcours d'écriture par l'interface sur la base de démonstration. Ils modifient les données fictives :
  * relancer le seed avant une démonstration. Lancement : STAGEENSA_E2E_WRITE=1 npx playwright test ecritures
  */
-test.skip(!process.env.STAGEENSA_E2E_WRITE, 'Parcours d’écriture : définir STAGEENSA_E2E_WRITE=1 sur une base démo fraîche.');
+test.skip(
+  !process.env.STAGEENSA_E2E_WRITE,
+  'Parcours d’écriture : définir STAGEENSA_E2E_WRITE=1 sur une base démo fraîche.',
+);
 test.describe.configure({ mode: 'serial' });
 
 /** PDF minimal valide, fictif. */
@@ -66,7 +70,9 @@ test('offre créée par formulaire, refusée avec motif, motif visible par l’e
   await login(page, 'rh@argane.stageensa.example');
   await page.goto('/entreprise/offres/nouvelle');
   await page.getByLabel('Intitulé').fill('Tableau de bord des ventes (e2e)');
-  await page.getByLabel('Description').fill('Concevoir un tableau de bord des ventes à partir de données fictives et le présenter à l’équipe.');
+  await page
+    .getByLabel('Description')
+    .fill('Concevoir un tableau de bord des ventes à partir de données fictives et le présenter à l’équipe.');
   await page.getByLabel('Type').selectOption('PFE');
   await page.getByLabel('Durée (mois)').fill('4');
   await page.getByLabel('Date de début').fill(isoDay(inDays(80)));
@@ -86,7 +92,9 @@ test('offre créée par formulaire, refusée avec motif, motif visible par l’e
   await page.getByRole('link', { name: 'Tableau de bord des ventes (e2e)' }).click();
   await page.getByRole('button', { name: 'Refuser' }).click();
   await expect(page.locator('.error-summary')).toBeVisible();
-  await page.getByLabel('Motif (obligatoire en cas de refus)').fill('Préciser le jeu de données et l’encadrement technique.');
+  await page
+    .getByLabel('Motif (obligatoire en cas de refus)')
+    .fill('Préciser le jeu de données et l’encadrement technique.');
   await page.getByRole('button', { name: 'Refuser' }).click();
   await expect(page.getByText(/Offre refusée/)).toBeVisible();
 
@@ -96,15 +104,24 @@ test('offre créée par formulaire, refusée avec motif, motif visible par l’e
   await expect(page.getByText('Motif du refus : Préciser le jeu de données et l’encadrement technique.')).toBeVisible();
 });
 
-test('comptes : création d’un enseignant, désactivation puis réactivation d’un étudiant', async ({ page }) => {
+test('comptes : création d’un enseignant, désactivation puis réactivation d’un étudiant', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(100_000);
+  const address = `test.recette${testInfo.repeatEachIndex || ''}@ens.stageensa.example`;
   await login(page, ACCOUNTS.coordinatrice);
   await page.goto('/coordination/comptes');
   await page.getByLabel('Nom complet').fill('Pr. Test Recette');
-  await page.getByLabel('Adresse e-mail').fill('test.recette@ens.stageensa.example');
+  await page.getByLabel('Adresse e-mail').fill(address);
   await page.getByLabel('Département').fill('Informatique');
-  await page.getByLabel('Mot de passe initial').fill(demoPassword());
+  await expect(page.getByLabel('Mot de passe initial')).toHaveCount(0);
+  const previous = await latestMail(page, address);
   await page.getByRole('button', { name: 'Créer' }).click();
-  await expect(page.getByText('test.recette@ens.stageensa.example')).toBeVisible();
+  await expect(page.getByText(address)).toBeVisible();
+  const invitation = page.getByRole('row').filter({ hasText: address });
+  await expect(invitation.getByText('Invitation en attente')).toBeVisible();
+  await expect(invitation.getByRole('button', { name: /Renvoyer/ })).toBeVisible();
+  await completeInvitation(page, address, previous);
 
   await page.getByRole('searchbox', { name: 'Recherche' }).fill('lamia.tounsi');
   await page.getByRole('button', { name: 'Rechercher' }).click();

@@ -35,9 +35,10 @@ public class ActiveAccountFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof AccountPrincipal principal) {
-            List<String> state = jdbc.query("SELECT CONCAT(active, ':', role) FROM account WHERE id = ?",
+            List<String> state = jdbc.query(
+                    "SELECT CONCAT(active, ':', role, ':', credentials_version) FROM account WHERE id = ?",
                     (rs, i) -> rs.getString(1), principal.id());
-            String expected = "1:" + principal.role().name();
+            String expected = "1:" + principal.role().name() + ":" + principal.version();
             if (state.isEmpty() || !expected.equals(state.get(0))) {
                 SecurityContextHolder.clearContext();
                 HttpSession session = request.getSession(false);
@@ -48,7 +49,7 @@ public class ActiveAccountFilter extends OncePerRequestFilter {
                 response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
                 response.setCharacterEncoding("UTF-8");
                 mapper.writeValue(response.getOutputStream(), GlobalExceptionHandler.problem(HttpStatus.UNAUTHORIZED,
-                        "ACCOUNT_DISABLED", "Ce compte est désactivé. La session a été fermée."));
+                        "ACCOUNT_DISABLED", "La session n’est plus valide. Reconnectez-vous."));
                 return;
             }
         }

@@ -1,8 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bell, BriefcaseBusiness, CalendarCheck, CalendarOff, CircleUserRound, ClipboardCheck, FileSignature,
-  FolderOpen, GraduationCap, History, LayoutDashboard, LogOut, Menu, Send, Settings2, Users, X, type LucideIcon,
+  Bell,
+  BriefcaseBusiness,
+  CalendarCheck,
+  CalendarOff,
+  CircleUserRound,
+  ClipboardCheck,
+  FileSignature,
+  FolderOpen,
+  GraduationCap,
+  History,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Send,
+  Settings2,
+  Users,
+  X,
+  type LucideIcon,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { ROLES } from '../lib/labels';
@@ -59,8 +75,11 @@ export function Layout() {
 
   useEffect(() => {
     let alive = true;
-    const load = () => api.get<{ unread: number }>('/notifications?unreadOnly=true&limit=1')
-      .then((r) => alive && setUnread(r.unread)).catch(() => undefined);
+    const load = () =>
+      api
+        .get<{ unread: number }>('/notifications?unreadOnly=true&limit=1')
+        .then((r) => alive && setUnread(r.unread))
+        .catch(() => undefined);
     void load();
     const t = window.setInterval(load, 60000);
     window.addEventListener('stageensa:notifications', load);
@@ -83,33 +102,63 @@ export function Layout() {
   }, [open]);
 
   if (!me) return null;
-  const links = (NAV[me.role ?? ''] ?? []).filter(([path]) =>
-    path !== '/entreprise/candidatures' || me.company?.manager);
-  const scope = me.company ? me.company.name : me.student ? `${me.student.programCode} · ${me.student.level}e année`
-    : me.role === 'COORDINATEUR' && me.programs.length > 0 ? me.programs.map((p) => p.code).join(', ') : '';
+  const links = (NAV[me.role ?? ''] ?? []).filter(
+    ([path]) => path !== '/entreprise/candidatures' || me.company?.manager,
+  );
+  if (me.role !== 'ETUDIANT') links.push(['/profil', 'Mon profil', CircleUserRound]);
+  const scope = me.company
+    ? me.company.name
+    : me.student
+      ? `${me.student.programCode} · ${me.student.level}e année`
+      : me.role === 'COORDINATEUR' && me.programs.length > 0
+        ? me.programs.map((p) => p.code).join(', ')
+        : '';
 
-  const initials = me.fullName?.trim().split(/\s+/).map((part) => part[0]).filter((_, i, parts) => i === 0 || i === parts.length - 1).join('');
+  const initials = me.fullName
+    ?.trim()
+    .split(/\s+/)
+    .map((part) => part[0])
+    .filter((_, i, parts) => i === 0 || i === parts.length - 1)
+    .join('');
   const selected = (to: string) => {
     const path = location.pathname;
-    if (path.startsWith('/dossiers/')) return ['/etudiant', '/coordination/conventions', '/entreprise/conventions', '/enseignant/encadrements'].includes(to);
-    if (path.startsWith('/soutenances/')) return ['/etudiant', '/coordination/soutenances', '/enseignant/jurys'].includes(to);
+    if (path.startsWith('/dossiers/'))
+      return ['/etudiant', '/coordination/conventions', '/entreprise/conventions', '/enseignant/encadrements'].includes(
+        to,
+      );
+    if (path.startsWith('/soutenances/'))
+      return ['/etudiant', '/coordination/soutenances', '/enseignant/jurys'].includes(to);
     if (path.startsWith('/coordination/offres/')) return to === '/coordination/validations';
     return path === to || (to !== '/etudiant' && to !== '/coordination' && path.startsWith(to + '/'));
   };
 
   return (
     <div className="workspace">
-      <a className="skip" href="#contenu">Aller au contenu</a>
+      <a className="skip" href="#contenu">
+        Aller au contenu
+      </a>
       <header className="app-header">
         <Link to="/" className="brand-link" aria-label="StageENSA, accueil" onClick={() => setOpen(false)}>
           <img className="brand" src="/stageensa-horizontal.svg" alt="StageENSA" width="182" height="44" />
         </Link>
         <NavLink className="header-link notifications-link" to="/notifications" onClick={() => setOpen(false)}>
-          <Bell size={20} aria-hidden /><span>Notifications</span>
-          {unread > 0 && <span className="count">{unread}<span className="visually-hidden"> non lues</span></span>}
+          <Bell size={20} aria-hidden />
+          <span>Notifications</span>
+          {unread > 0 && (
+            <span className="count">
+              {unread}
+              <span className="visually-hidden"> non lues</span>
+            </span>
+          )}
         </NavLink>
-        <button type="button" className="header-link menu-toggle" ref={menu}
-          aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>
+        <button
+          type="button"
+          className="header-link menu-toggle"
+          ref={menu}
+          aria-expanded={open}
+          aria-controls="navigation"
+          onClick={() => setOpen(!open)}
+        >
           {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />} Menu
         </button>
         <div id="navigation" className={open ? 'nav-body open' : 'nav-body'}>
@@ -120,17 +169,28 @@ export function Layout() {
           <nav className="tabs" aria-label="Navigation principale">
             {links.map(([to, label, Icon]) => (
               <Link key={to} to={to} aria-current={selected(to) ? 'page' : undefined} onClick={() => setOpen(false)}>
-                <Icon size={19} aria-hidden />{label}
+                <Icon size={19} aria-hidden />
+                {label}
               </Link>
             ))}
           </nav>
           <div className="account">
             <div className="identity">
-              <span className="initials" aria-hidden>{initials}</span>
+              <span className="initials" aria-hidden>
+                {initials}
+              </span>
               <strong>{me.fullName}</strong>
             </div>
-            <button type="button" className="header-link" onClick={async () => { await logout(); navigate('/connexion'); }}>
-              <LogOut size={18} aria-hidden />Déconnexion
+            <button
+              type="button"
+              className="header-link"
+              onClick={async () => {
+                await logout();
+                navigate('/connexion');
+              }}
+            >
+              <LogOut size={18} aria-hidden />
+              Déconnexion
             </button>
           </div>
         </div>

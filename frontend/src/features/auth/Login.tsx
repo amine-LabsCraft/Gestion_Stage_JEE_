@@ -17,27 +17,64 @@ export function LoginPage() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    void submit.run(() => login(email, password), (me) => navigate(from && from !== '/connexion' ? from : homeOf(me), { replace: true }));
+    void submit.run(
+      () => login(email, password),
+      (me) => navigate(from && from !== '/connexion' ? from : homeOf(me), { replace: true }),
+    );
   };
 
   return (
     <Access scene="campus">
       <PageIntro title="Connexion" text="Portail des stages et projets de fin d’études de l’ENSA Khouribga." />
-      {expired && <p className="warning" role="status">Votre session a expiré ou votre compte a été désactivé. Reconnectez-vous.</p>}
+      {expired && (
+        <p className="warning" role="status">
+          Votre session a expiré ou votre compte a été désactivé. Reconnectez-vous.
+        </p>
+      )}
       <form className="login-form" onSubmit={onSubmit} noValidate>
-        <ErrorSummary error={submit.error} form="login" labels={{ email: 'Adresse e-mail', password: 'Mot de passe' }} />
+        <ErrorSummary
+          error={submit.error}
+          form="login"
+          labels={{ email: 'Adresse e-mail', password: 'Mot de passe' }}
+        />
         <Field form="login" name="email" label="Adresse e-mail" error={submit.error}>
-          {(p) => <input {...p} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />}
+          {(p) => (
+            <input
+              {...p}
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          )}
         </Field>
         <Field form="login" name="password" label="Mot de passe" error={submit.error}>
-          {(p) => <PasswordInput {...p} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}
+          {(p) => (
+            <PasswordInput
+              {...p}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
         </Field>
-        <button className="action" type="submit" disabled={submit.pending}>{submit.pending ? 'Connexion…' : 'Se connecter'}</button>
+        <Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
+        <button className="action" type="submit" disabled={submit.pending}>
+          {submit.pending ? 'Connexion…' : 'Se connecter'}
+        </button>
       </form>
       <nav className="login-register" aria-label="Inscription">
         <p>Pas encore de compte ?</p>
-        <Link to="/inscription/etudiant"><GraduationCap size={19} aria-hidden />Inscription étudiant</Link>
-        <Link to="/inscription/entreprise"><Building2 size={18} aria-hidden />Inscription entreprise</Link>
+        <Link to="/inscription/etudiant">
+          <GraduationCap size={19} aria-hidden />
+          Inscription étudiant
+        </Link>
+        <Link to="/inscription/entreprise">
+          <Building2 size={18} aria-hidden />
+          Inscription entreprise
+        </Link>
       </nav>
     </Access>
   );

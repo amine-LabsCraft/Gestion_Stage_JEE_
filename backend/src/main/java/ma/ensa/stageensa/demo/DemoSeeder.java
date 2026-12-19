@@ -678,9 +678,22 @@ public class DemoSeeder implements ApplicationRunner {
         jdbc.update("UPDATE academic_year SET is_current = 1 WHERE id = ?", yearId);
     }
 
+    // Ce composant est exclusivement chargé en profil demo, pendant la suspension des envois.
+    private void initializeDemoPassword(long id) {
+        var schoolTime = new ma.ensa.stageensa.shared.time.SchoolTime(clock, zone);
+        jdbc.update("""
+                UPDATE account_token t JOIN mail_outbox m ON m.account_token_id = t.id
+                SET t.used_at = ?, m.body = '[contenu sensible effacé]', m.status = 'ECHEC',
+                    m.last_error = 'Compte de démonstration'
+                WHERE t.account_id = ? AND t.used_at IS NULL""", java.sql.Timestamp.from(schoolTime.now()), id);
+        jdbc.update("UPDATE account SET password_hash = ?, password_changed_at = ? WHERE id = ?",
+                encoder.encode(password), java.sql.Timestamp.from(schoolTime.now()), id);
+    }
+
     private void teacher(String key, String name, String department) {
         long id = accounts.createTeacher(coordInfo, new AccountDtos.TeacherCreation(name, email(name.replace("Pr. ", ""),
-                "ens"), department, password));
+                "ens"), department));
+        initializeDemoPassword(id);
         teachers.put(key, new Actor(id, Role.ENSEIGNANT, name, email(name.replace("Pr. ", ""), "ens")));
     }
 
@@ -692,7 +705,8 @@ public class DemoSeeder implements ApplicationRunner {
         accounts.decideCompany(coordInfo, companyId, true, null);
         Actor m = new Actor(managerId, Role.ENTREPRISE, manager, managerEmail);
         String tutorEmail = "tuteur@" + key + ".stageensa.example";
-        long tutorId = accounts.addTutor(m, new AccountDtos.TutorCreation(tutor, tutorEmail, "Ingénieur encadrant", password));
+        long tutorId = accounts.addTutor(m, new AccountDtos.TutorCreation(tutor, tutorEmail, "Ingénieur encadrant"));
+        initializeDemoPassword(tutorId);
         companies.put(key, new Co(key, companyId, m, new Actor(tutorId, Role.ENTREPRISE, tutor, tutorEmail), city));
     }
 

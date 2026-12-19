@@ -10,6 +10,12 @@
       "description": "Backend local (STAGEENSA_HTTP_PORT)"
     }
   ],
+  "tags": [
+    {
+      "name": "Accès au compte",
+      "description": "Invitation, récupération et changement de mot de passe sous CSRF."
+    }
+  ],
   "paths": {
     "/api/v1/me/profile": {
       "put": {
@@ -37,6 +43,36 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/me/password": {
+      "put": {
+        "tags": [
+          "Accès au compte"
+        ],
+        "description": "Vérifie le secret actuel et renouvelle la session du titulaire.",
+        "operationId": "change",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePassword"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Mot de passe modifié."
+          },
+          "400": {
+            "description": "Mot de passe actuel incorrect ou nouveau mot de passe refusé."
+          },
+          "401": {
+            "description": "Session absente ou expirée."
           }
         }
       }
@@ -487,6 +523,101 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/AgreementDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session/password/set": {
+      "post": {
+        "tags": [
+          "Accès au compte"
+        ],
+        "description": "Consomme le lien et révoque les autres liens et sessions sans ouvrir de session.",
+        "operationId": "set",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPassword"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Mot de passe enregistré."
+          },
+          "400": {
+            "description": "Politique de robustesse non respectée."
+          },
+          "410": {
+            "description": "TOKEN_INVALID, lien inconnu, expiré ou utilisé."
+          }
+        }
+      }
+    },
+    "/api/v1/session/password/forgot": {
+      "post": {
+        "tags": [
+          "Accès au compte"
+        ],
+        "description": "Réponse uniforme pour toute adresse valide. Au plus trois envois par compte et par heure.",
+        "operationId": "forgot",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Forgot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Demande reçue, sans indication sur le compte."
+          }
+        }
+      }
+    },
+    "/api/v1/session/password/check": {
+      "post": {
+        "tags": [
+          "Accès au compte"
+        ],
+        "description": "Vérifie le lien sans le consommer et masque l’adresse du titulaire.",
+        "operationId": "check",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Check"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Usage et adresse masquée.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "TOKEN_INVALID, lien inconnu, expiré ou utilisé.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Link"
                 }
               }
             }
@@ -1335,6 +1466,34 @@
         }
       }
     },
+    "/api/v1/coordination/teachers/{id}/invitation": {
+      "post": {
+        "tags": [
+          "Accès au compte"
+        ],
+        "description": "Renvoi réservé aux coordinateurs partageant une filière avec le créateur initial.",
+        "operationId": "teacher_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Nouvelle invitation en file."
+          },
+          "404": {
+            "description": "Invitation indisponible ou hors périmètre."
+          }
+        }
+      }
+    },
     "/api/v1/coordination/offers/{id}/decision": {
       "post": {
         "tags": [
@@ -1614,6 +1773,34 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/company/members/{id}/invitation": {
+      "post": {
+        "tags": [
+          "Accès au compte"
+        ],
+        "description": "Le responsable renvoie une invitation à un tuteur de son entreprise.",
+        "operationId": "tutor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Nouvelle invitation en file."
+          },
+          "404": {
+            "description": "Invitation indisponible ou hors périmètre."
           }
         }
       }
@@ -3391,6 +3578,19 @@
           }
         }
       },
+      "ChangePassword": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "newPassword": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
       "SupervisionRequest": {
         "type": "object",
         "properties": {
@@ -4312,6 +4512,57 @@
           "tutorId"
         ]
       },
+      "SetPassword": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "newPassword": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
+      "Forgot": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 190,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "Check": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "INVITATION",
+              "RESET"
+            ]
+          },
+          "maskedEmail": {
+            "type": "string"
+          }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "properties": {
@@ -4553,17 +4804,11 @@
             "type": "string",
             "maxLength": 120,
             "minLength": 0
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 72,
-            "minLength": 8
           }
         },
         "required": [
           "email",
-          "fullName",
-          "password"
+          "fullName"
         ]
       },
       "ReviewDecision": {
@@ -4610,17 +4855,11 @@
             "type": "string",
             "maxLength": 120,
             "minLength": 0
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 72,
-            "minLength": 8
           }
         },
         "required": [
           "email",
-          "fullName",
-          "password"
+          "fullName"
         ]
       },
       "ApplicationRow": {
@@ -5683,6 +5922,9 @@
           },
           "companyStatus": {
             "type": "string"
+          },
+          "invitationPending": {
+            "type": "boolean"
           }
         }
       },
@@ -5754,6 +5996,9 @@
             "type": "string"
           },
           "active": {
+            "type": "boolean"
+          },
+          "invitationPending": {
             "type": "boolean"
           }
         }

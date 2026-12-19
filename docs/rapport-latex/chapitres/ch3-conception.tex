@@ -76,7 +76,7 @@ Une année archivée reste consultable en lecture seule (RG48).
 \caption{D6 -- Modèle relationnel (complément)}\label{fig:d6}
 \end{figure}
 
-Le schéma livré compte \textbf{38 tables}, créées par la migration Flyway \code{V1\_\_schema.sql} et complétées par les données de référence de \code{V2}. Les invariants qui doivent tenir sous concurrence sont portés par la base elle-même :
+Le schéma livré compte \textbf{39 tables}, gérées par trois migrations Flyway : \code{V1} crée les 38 tables du diagramme, \code{V2} ajoute les données de référence et \code{V3}, postérieure au diagramme, ajoute la table \code{account\_token} des invitations et des réinitialisations de mot de passe. Les invariants qui doivent tenir sous concurrence sont portés par la base elle-même :
 \begin{itemize}
   \item des \textbf{unicités} : une candidature par étudiant et par offre, un numéro de convention unique, une réservation de salle par soutenance (\code{uq\_room\_booking\_defense}), un enseignant par créneau (\code{uq\_teacher\_booking}), une notification par événement et par destinataire ;
   \item une \textbf{unicité conditionnelle} grâce à la colonne générée \code{confirmed\_guard}, qui interdit deux candidatures confirmées du même type pour un même étudiant et une même année (RG23) ;

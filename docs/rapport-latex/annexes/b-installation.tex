@@ -22,12 +22,14 @@ Navigateur & Edge ou Chrome & Utilisation et tests de bout en bout \\
 \section{Lancement en une commande}
 
 \begin{lstlisting}[numbers=none, caption={Lancement automatique avec le jeu de démonstration}]
-.\docs\start-stageensa.ps1 -Seed     # démarre MySQL, Mailpit, l'API et l'interface
-.\docs\start-stageensa.ps1 -Status   # état des services
-.\docs\start-stageensa.ps1 -Stop     # arrêt (les données sont conservées)
+.\docs\start-stageensa.ps1            # démarre tout et affiche les comptes fictifs
+.\docs\start-stageensa.ps1 -Accounts  # réaffiche les comptes
+.\docs\start-stageensa.ps1 -Status    # état des services
+.\docs\start-stageensa.ps1 -Stop      # arrêt (les données sont conservées)
+.\docs\start-stageensa.ps1 -Seed      # remet la démonstration à zéro
 \end{lstlisting}
 
-Le script vérifie les prérequis et crée le fichier \code{.env} s'il manque, avec des secrets aléatoires jamais affichés. Il démarre ensuite les conteneurs, crée la base de démonstration et compile l'application si nécessaire. Il lance l'API et l'interface, attend qu'elles répondent, puis ouvre le navigateur.
+Le script vérifie les prérequis et crée le fichier \code{.env} s'il manque, avec des secrets aléatoires jamais affichés. Il démarre ensuite les conteneurs, crée la base de démonstration et compile l'application si nécessaire. Il lance l'API et l'interface, attend qu'elles répondent, vérifie une connexion par profil, affiche les comptes fictifs, puis ouvre le navigateur. Les essais sont conservés d'un lancement à l'autre ; seule l'option \code{-Seed} les efface. Le guide d'exploitation donne aussi une commande unique pour partager l'application par l'onglet \emph{Ports} de VS Code, sans la déployer.
 
 \section{Lancement manuel}
 
@@ -36,7 +38,7 @@ node scripts/init-env.mjs                  # 1. secrets locaux dans .env
 docker compose up -d --wait                # 2. MySQL 8.4 et Mailpit
 
 cd backend                                 # 3. API (terminal 1)
-.\mvnw.cmd -B -ntp clean verify            #    compilation et 73 tests
+.\mvnw.cmd -B -ntp clean verify            #    compilation et 103 tests
 $env:SPRING_PROFILES_ACTIVE='demo'; $env:STAGEENSA_DB_NAME='stageensa_demo'
 $env:STAGEENSA_DEMO_SEED='true'; java -jar target\stageensa-1.0.0.jar
 
@@ -65,7 +67,7 @@ Courriels capturés (Mailpit) & \url{http://127.0.0.1:8025} \\
 \section{Exécution des tests}
 
 \begin{lstlisting}[numbers=none, caption={Commandes de test}]
-cd backend;  .\mvnw.cmd -B -ntp clean verify                 # 73 tests sur MySQL
+cd backend;  .\mvnw.cmd -B -ntp clean verify                 # 103 tests sur MySQL
 cd frontend; npm run lint; npm run typecheck; npm test; npm run build
 $env:STAGEENSA_E2E_WRITE='1'; $env:STAGEENSA_CAPTURES='1'; npm run test:e2e
 \end{lstlisting}

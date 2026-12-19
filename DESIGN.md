@@ -39,3 +39,7 @@ La connexion et les inscriptions partagent un formulaire sur fond calcaire et un
 Le [prototype HTML](docs/ui/maquettes.html) utilise des données fictives et montre les espaces des quatre rôles, le catalogue et la planification. Ses onglets, sa recherche et son filtre illustrent un parcours réel dans les données de maquette. Les opérations qui nécessitent l’application restent en aperçu.
 
 Les listes d’étapes et résumés d’erreur reprennent les principes du [GOV.UK Task List](https://design-system.service.gov.uk/components/task-list/) et du [GOV.UK Error Summary](https://design-system.service.gov.uk/components/error-summary/). La cible de validation est [WCAG 2.2 AA](https://www.w3.org/WAI/WCAG22/quickref/).
+
+## Accès au compte · C1
+
+Les pages de récupération reprennent le panneau gauche et la photographie du campus de la connexion. Sur mobile, la démarche précède la photographie. DM Sans, encre #172e32, vert #0b6059, texte #49605f, papier #ffffff et fond d'accès #f8f7f1. Le lien d'oubli reste près du champ. Un seul champ pour le nouveau mot de passe, avec affichage à la demande et aide en texte. Le serveur décide de la robustesse. Un lien expiré mène à une nouvelle demande. La sécurité est dans Mon profil pour les quatre rôles. Les listes distinguent « Invitation en attente » et « Actif ».

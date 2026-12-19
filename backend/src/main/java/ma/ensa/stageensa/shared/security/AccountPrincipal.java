@@ -8,7 +8,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 /** Principal stocké en session. Le mot de passe haché n'est conservé que pendant l'authentification. */
-public class AccountPrincipal implements UserDetails {
+public class AccountPrincipal implements UserDetails, org.springframework.security.core.CredentialsContainer {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -19,8 +19,15 @@ public class AccountPrincipal implements UserDetails {
     private final String fullName;
     private final boolean active;
     private String passwordHash;
+    private final int version;
 
     public AccountPrincipal(long id, String email, Role role, String fullName, boolean active, String passwordHash) {
+        this(id, email, role, fullName, active, passwordHash, 0);
+    }
+
+    public AccountPrincipal(long id, String email, Role role, String fullName, boolean active, String passwordHash,
+                            int version) {
+        this.version = version;
         this.id = id;
         this.email = email;
         this.role = role;
@@ -69,6 +76,11 @@ public class AccountPrincipal implements UserDetails {
         return active;
     }
 
+    public int version() {
+        return version;
+    }
+
+    @Override
     public void eraseCredentials() {
         this.passwordHash = null;
     }

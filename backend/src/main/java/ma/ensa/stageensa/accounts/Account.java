@@ -27,7 +27,8 @@ public class Account {
     @Column(name = "email_normalized", nullable = false)
     private String emailNormalized;
 
-    @Column(name = "password_hash", nullable = false)
+    // Après l'insertion, seul PasswordService remplace ce champ et incrémente la version.
+    @Column(name = "password_hash", nullable = false, updatable = false)
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)

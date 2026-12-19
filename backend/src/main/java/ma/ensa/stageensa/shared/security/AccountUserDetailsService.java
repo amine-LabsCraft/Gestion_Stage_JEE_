@@ -19,10 +19,11 @@ public class AccountUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) {
         List<AccountPrincipal> found = jdbc.query(
-                "SELECT id, email, role, full_name, active, password_hash FROM account WHERE email_normalized = ?",
+                "SELECT id, email, role, full_name, active, password_hash, credentials_version "
+                        + "FROM account WHERE email_normalized = ?",
                 (rs, i) -> new AccountPrincipal(rs.getLong("id"), rs.getString("email"),
                         Role.valueOf(rs.getString("role")), rs.getString("full_name"), rs.getBoolean("active"),
-                        rs.getString("password_hash")),
+                        rs.getString("password_hash"), rs.getInt("credentials_version")),
                 EmailNormalizer.normalize(username));
         if (found.isEmpty()) {
             throw new UsernameNotFoundException("unknown");

@@ -38,12 +38,16 @@ public class AccountService {
     private final Scopes scopes;
     private final SchoolTime time;
     private final JdbcTemplate jdbc;
+    private final PasswordService passwords;
+    private final PasswordPolicy policy;
+    private final TokenService tokens;
 
     public AccountService(AccountRepository accounts, StudentRepository students, TeacherRepository teachers,
                           CompanyRepository companies, CompanyMemberRepository members, ProgramRepository programs,
                           EnrollmentRepository enrollments, PasswordEncoder encoder, YearService years,
                           AuditService audit, NotificationService notifications, DocumentService documents,
-                          Scopes scopes, SchoolTime time, JdbcTemplate jdbc) {
+                          Scopes scopes, SchoolTime time, JdbcTemplate jdbc, PasswordService passwords,
+                          PasswordPolicy policy, TokenService tokens) {
         this.accounts = accounts;
         this.students = students;
         this.teachers = teachers;
@@ -59,6 +63,9 @@ public class AccountService {
         this.scopes = scopes;
         this.time = time;
         this.jdbc = jdbc;
+        this.passwords = passwords;
+        this.policy = policy;
+        this.tokens = tokens;
     }
 
     private Account newAccount(String email, String password, Role role, String name) {
@@ -93,6 +100,7 @@ public class AccountService {
                     java.util.List.of(new BusinessException.FieldError("studentNumber", "Numéro déjà utilisé.")),
                     java.util.Map.of());
         }
+        policy.validate(r.password(), r.email(), r.fullName());
         Account account = newAccount(r.email(), r.password(), Role.ETUDIANT, r.fullName());
         try {
             students.saveAndFlush(new Student(account.getId(), number));
@@ -109,6 +117,7 @@ public class AccountService {
     @Transactional
     public long registerCompany(AccountDtos.CompanyRegistration r) {
         Company company = companies.save(new Company(r.companyName(), r.sector(), r.city(), time.now()));
+        policy.validate(r.password(), r.email(), r.managerName());
         Account account = newAccount(r.email(), r.password(), Role.ENTREPRISE, r.managerName());
         members.save(new CompanyMember(account.getId(), company.getId(), true, r.jobTitle()));
         audit.record(new Actor(account.getId(), Role.ENTREPRISE, account.getFullName(), account.getEmail()),
@@ -127,8 +136,9 @@ public class AccountService {
     @Transactional
     public long createTeacher(Actor actor, AccountDtos.TeacherCreation r) {
         actor.require(Role.COORDINATEUR);
-        Account account = newAccount(r.email(), r.password(), Role.ENSEIGNANT, r.fullName());
+        Account account = newAccount(r.email(), TokenService.secret(), Role.ENSEIGNANT, r.fullName());
         teachers.save(new Teacher(account.getId(), r.department()));
+        passwords.invite(actor, account.getId());
         audit.record(actor, "CREATION_ENSEIGNANT", "COMPTE", account.getId(), null, null, null, account.getEmail());
         return account.getId();
     }
@@ -164,6 +174,8 @@ public class AccountService {
             account.activate();
         } else {
             account.deactivate(time.now());
+            tokens.revoke(accountId, null);
+            jdbc.update("UPDATE account SET credentials_version = credentials_version + 1 WHERE id = ?", accountId);
         }
         audit.record(actor, active ? "COMPTE_ACTIVE" : "COMPTE_DESACTIVE", "COMPTE", accountId, null,
                 programOfStudent(account), reason, account.getEmail());
@@ -200,6 +212,9 @@ public class AccountService {
                     "Ce compte figure dans les effectifs d'une année archivée, consultables en lecture seule : "
                             + "il peut seulement être désactivé.");
         }
+        jdbc.update("""
+                DELETE m FROM mail_outbox m JOIN account_token t ON t.id = m.account_token_id
+                WHERE t.account_id = ?""", accountId);
         jdbc.update("DELETE o FROM mail_outbox o JOIN notification n ON n.id = o.notification_id WHERE n.recipient_id = ?",
                 accountId);
         jdbc.update("DELETE FROM notification WHERE recipient_id = ?", accountId);
@@ -239,7 +254,8 @@ public class AccountService {
     public void updateStudentProfile(Actor actor, AccountDtos.StudentProfileUpdate r) {
         actor.require(Role.ETUDIANT);
         Student student = students.findById(actor.id()).orElseThrow(() -> BusinessException.notFound("Profil"));
-        Account account = accounts.findById(actor.id()).orElseThrow();
+        Account account = accounts.lockById(actor.id()).filter(Account::isActive)
+                .orElseThrow(() -> BusinessException.notFound("Profil"));
         if (r.fullName() != null && !r.fullName().isBlank()) {
             account.rename(r.fullName());
         }
@@ -260,8 +276,9 @@ public class AccountService {
     @Transactional
     public long addTutor(Actor actor, AccountDtos.TutorCreation r) {
         Scopes.Membership m = scopes.requireManager(actor);
-        Account account = newAccount(r.email(), r.password(), Role.ENTREPRISE, r.fullName());
+        Account account = newAccount(r.email(), TokenService.secret(), Role.ENTREPRISE, r.fullName());
         members.save(new CompanyMember(account.getId(), m.companyId(), false, r.jobTitle()));
+        passwords.invite(actor, account.getId());
         audit.record(actor, "CREATION_TUTEUR", "COMPTE", account.getId(), null, null, null, account.getEmail());
         return account.getId();
     }

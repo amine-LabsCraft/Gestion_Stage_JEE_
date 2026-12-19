@@ -36,15 +36,13 @@ public final class AccountDtos {
     public record TeacherCreation(
             @NotBlank(message = "Nom complet obligatoire.") @Size(max = 160) String fullName,
             @NotBlank @Email(message = "Adresse e-mail invalide.") @Size(max = 190) String email,
-            @Size(max = 120) String department,
-            @NotBlank @Size(min = 8, max = 72, message = "Le mot de passe doit contenir entre 8 et 72 caractères.") String password) {
+            @Size(max = 120) String department) {
     }
 
     public record TutorCreation(
             @NotBlank(message = "Nom complet obligatoire.") @Size(max = 160) String fullName,
             @NotBlank @Email(message = "Adresse e-mail invalide.") @Size(max = 190) String email,
-            @Size(max = 120) String jobTitle,
-            @NotBlank @Size(min = 8, max = 72, message = "Le mot de passe doit contenir entre 8 et 72 caractères.") String password) {
+            @Size(max = 120) String jobTitle) {
     }
 
     public record StudentProfileUpdate(@Size(max = 160) String fullName, @Size(max = 30) String phone,

@@ -1,17 +1,37 @@
 # Vérification et recette
 
-Les noms de scénarios ci-dessous désignent des tests à implémenter si la preuve liée ne figure pas dans `docs/TRACABILITE.md`. Garder les données fictives, utiliser une horloge fixe et isoler la base d’essais. L’ordre des opérations, la réponse et le contenu persisté font partie de l’assertion. Le [préflight MySQL](docs/validation/README.md) exerce le schéma de vérification avant P02. En P08, reproduire ces courses via le service réel sur deux connexions InnoDB et vérifier la conservation de l’ancien créneau si une replanification échoue.
+Ce document donne les commandes de test, leurs prérequis et les scénarios de recette. Les preuves d’exécution sont dans la [matrice de traçabilité](docs/TRACABILITE.md), le [journal](TASKS.md#journal-des-preuves) et les [bilans datés](docs/validation/README.md). Les données sont fictives, l’horloge des tests est fixée et la base d’essais est isolée.
 
-## Commandes de recette cible
+## Lancer les tests
 
-1. Backend depuis `backend/` avec `./mvnw clean verify` ou `./mvnw.cmd clean verify`. JUnit et Mockito pour règles pures, tests Spring et MySQL pour le HTTP, les transactions et les requêtes. Exécuter les tests DB via Testcontainers ou une instance MySQL explicitement réservée aux tests.
-   `NotificationMailIT` et `MailDispatcherIT` lisent Mailpit sur `STAGEENSA_MAILPIT_API` (par défaut `http://127.0.0.1:8025`) ; le SMTP de test suit `STAGEENSA_SMTP_HOST` et `STAGEENSA_SMTP_PORT`.
-2. Frontend depuis `frontend/` avec `npm ci`, `npm run lint`, `npm run test` et `npm run build`. Vérifier les formulaires, transitions d’interface et états d’erreur avec données fictives.
-3. Lance `npm run test:e2e` dans `frontend/` sur la base de démonstration isolée. Le serveur doit utiliser le profil `demo`, le SMTP local Mailpit, des PDF fictifs et le même `STAGEENSA_DEMO_PASSWORD` que Playwright. Edge est utilisé par défaut. Définis `STAGEENSA_BROWSER=chrome` pour Chrome. Si le front est déjà lancé, `STAGEENSA_E2E_URL` indique son URL et désactive le démarrage automatique de Vite. Dans le cas contraire, Vite utilise le port 5173 et son proxy cible `STAGEENSA_API` ou le port 8080 local.
-   - Les tests de lecture couvrent la navigation, le clavier, les rôles, les filtres, les listes et la synchronisation des sessions. Le test de reprise des notifications simule une seule coupure côté navigateur. La nouvelle tentative atteint l’API réelle.
-   - `STAGEENSA_E2E_WRITE=1` active les écritures, dont les deux inscriptions. Utilise une base de démonstration vierge avec le jeu de données initial. Recrée cette base jetable avant la prochaine exécution complète.
-   - `STAGEENSA_CAPTURES=1` produit les captures du rapport. Positionne `STAGEENSA_CAPTURES_DIR` vers un dossier distinct pour examiner les nouveaux fichiers avant de mettre à jour les images de référence.
-4. Revérifier l’OpenAPI et rejouer les scénarios de `docs/DEMONSTRATION.md`. Un résultat doit être relié à la version testée. Une commande indisponible reste en attente de preuve.
+| Suite | Commande | Prérequis |
+| --- | --- | --- |
+| Backend | `cd backend`, puis `./mvnw -B -ntp clean verify` (`.\mvnw.cmd` sous PowerShell) | MySQL et Mailpit démarrés, `STAGEENSA_MAIL_KEY`, application arrêtée, historique Git avec `origin/main` |
+| Frontend | `cd frontend`, puis `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` et `npm run build` | Application arrêtée pour `npm ci` |
+| Bout en bout | `npm run test:e2e` dans `frontend/` | API en profil `demo` sur une base jetable, `STAGEENSA_DEMO_PASSWORD` |
+| Script de lancement | `powershell -ExecutionPolicy Bypass -File scripts\test-start-stageensa.ps1` | Aucun |
+| Générateur de `.env` | `node --test scripts/init-env.test.mjs` | Aucun |
+| Assistant (optionnel) | `python -m unittest discover -s backend/rag` | Environnement Python de l’assistant |
+
+La suite backend **vide sa base** : `stageensa_test` par défaut, ou celle que désignent les variables `STAGEENSA_TEST_DB_*`. Ne jamais y mettre une base de travail.
+
+Variables des suites :
+
+- `NotificationMailIT`, `MailDispatcherIT` et les tests d’invitation lisent Mailpit sur `STAGEENSA_MAILPIT_API` (par défaut `http://127.0.0.1:8025`). Le SMTP de test suit `STAGEENSA_SMTP_HOST` et `STAGEENSA_SMTP_PORT`.
+- Playwright utilise Edge, ou Chrome avec `STAGEENSA_BROWSER=chrome`. Si l’interface tourne déjà, `STAGEENSA_E2E_URL` donne son adresse. Sinon, Vite démarre sur le port 5173 et relaie vers `STAGEENSA_API` ou le port 8080.
+- `STAGEENSA_E2E_WRITE=1` ajoute les parcours d’écriture. Ils modifient la démonstration : relancer le seed ensuite.
+- `STAGEENSA_CAPTURES=1` et `STAGEENSA_VISUAL_DIR` produisent les captures.
+- Pour les parcours d’invitation, ajouter `-- --trace off` : une trace Playwright contiendrait les liens et les mots de passe.
+
+## Derniers résultats
+
+| Suite | Résultat | Date |
+| --- | --- | --- |
+| Backend | **103 tests, 0 échec, 0 ignoré** | 19 décembre 2026 |
+| Frontend | **25 tests Vitest**, ESLint et TypeScript sans erreur, build réussi | 19 décembre 2026 |
+| Script de lancement | **17 contrôles** sous Windows PowerShell 5.1 | 18 décembre 2026 |
+| Bout en bout | **34 parcours** sur Chrome | [Recette du lot 0](docs/lot-0/RECETTE.md) |
+| Assistant | 9 tests Python et 4 parcours navigateur | [12 décembre 2026](docs/validation/VERIFICATION-PASSAGE.md) |
 
 ## Scénarios prioritaires
 
@@ -32,7 +52,16 @@ Les noms de scénarios ci-dessous désignent des tests à implémenter si la pre
 | TRA-01 · Notifications et historique | Même événement en interne et par SMTP, échec puis reprise, déduplication d’un job relancé, présence de qui/quand/motif, isolation des destinataires. DB et Mailpit. |
 | TRA-02 · Pilotage et année | Placement par étudiants distincts sur la filière, dénominateur zéro, secteurs, villes, charge, CSV cohérent et formule neutralisée. Année archivée lisible, mutations et jobs concurrents refusés. DB, API et navigateur. |
 | DIAG-01 · Régressions D01–D12 | `MailDispatcherIT` (réservation, bail, reprises bornées, Mailpit), `DiagnosticRegressionIT` (D03, D06, D07, D08, D10, D11), `DossierCoherenceIT` (D02, D04, D05), `MinutesRectificationIT` (D09), `ArchivedAccountIT` (D12), `ListFiltersIT` (filtres serveur). MySQL, horloge contrôlée. Bilan : `docs/validation/RECETTE-2026-12-12.md`. |
+| INV-01 · Invitation et mot de passe | Lien valable 72 h (invitation) ou 1 h (oubli), utilisable une seule fois, double consommation concurrente refusée, renvoi limité au périmètre, réponse identique pour une adresse inconnue, autres sessions fermées après changement. `PasswordLifecycleIT`, `PasswordPolicyTest`, `TokenServiceTest`, `MailKeyTest`, `Passwords.test.tsx`. DB, Mailpit et navigateur. |
+| DEM-01 · Comptes de démonstration | Annuaire exporté sur une base `_demo` seulement, domaine fictif seulement, mot de passe affiché uniquement si la connexion réussit. `DemoAccountsExporterIT`, `scripts/test-start-stageensa.ps1`. |
 | REC-01 · Interface | Navigation clavier, focus, zoom 200 %, pages à 360, 768 et 1440 px, aucun débordement, erreurs annoncées, alternative structurée aux graphiques. Navigateur, audit a11y et vérification manuelle. |
 | REC-02 · Installation et performance | Nouvelle base avec migrations et démo, redémarrage, parcours E2E. Mesurer p95 des listes principales avec 500 étudiants fictifs et 2 000 candidatures. Cible de projet p95 ≤ 500 ms sur environnement local après préchauffage. Rejouable : `docs/validation/rec02-volume.sql` sur `stageensa_demo` fraîche, backend démo sans seed, puis `docs/validation/rec02-mesure.sh` ; relancer le seed ensuite. Relever matériel, requêtes, jeu et résultats. |
 
 En audit, classer les défauts par effet observable. Vérifier que les journaux excluent secrets et pièces, que les autorisations couvrent les exports, que les migrations se font sur une base vide et qu’une restauration de test fonctionne. Attacher des extraits de commandes et des captures contenant des données synthétiques. Pour les valeurs limites temporelles, renseigner instant, fuseau, durée de transaction et comportement exact attendu.
+
+## Contrôles de qualité
+
+- `clean verify` échoue si une règle d’architecture est enfreinte, si la couverture baisse sous les seuils, si un fichier modifié est mal formaté ou si SpotBugs trouve un défaut.
+- Les écarts d’architecture historiques sont listés dans `backend/src/test/resources/architecture`. Ne modifier cette référence que pour retirer un écart supprimé.
+- `npm run coverage` produit le rapport de couverture du frontend.
+- Les commandes complètes sous Windows, avec leurs résultats et leurs limites, sont dans la [recette du lot 0](docs/lot-0/RECETTE.md).

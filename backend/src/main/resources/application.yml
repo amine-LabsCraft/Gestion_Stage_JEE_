@@ -83,6 +83,7 @@ stageensa:
     from: ${STAGEENSA_MAIL_FROM:stageensa@example.invalid}
     app-url: ${STAGEENSA_APP_URL:http://localhost:5173}
     max-attempts: 5
+    key: ${STAGEENSA_MAIL_KEY:}
     batch-size: 20
   jobs:
     enabled: ${STAGEENSA_JOBS_ENABLED:true}

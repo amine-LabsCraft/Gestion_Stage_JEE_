@@ -2,7 +2,7 @@
 
 ## Contrat et périmètre
 
-L’[énoncé](Projet_JEE_StageENSA.pdf) fixe les fonctionnalités F1.1 à F7.5 et les règles RG1 à RG48. Les sections de travail et de livraison détaillent D1 à D5, dont trois séquences et trois diagrammes d’états. Le calendrier mentionne D6 et D7 sans les décrire. Le modèle relationnel et le diagramme de composants sont proposés comme compléments, sous réserve d’une précision de l’encadrant. Une ligne LLM figure parmi les technologies recommandées. Aucune fonctionnalité ne requiert un fournisseur LLM. Les intégrations utiles sont MySQL, la génération locale de PDF et SMTP.
+L’énoncé fixe les fonctionnalités F1.1 à F7.5 et les règles RG1 à RG48. Les sections de travail et de livraison détaillent D1 à D5, dont trois séquences et trois diagrammes d’états. Le calendrier mentionne D6 et D7 sans les décrire. Le modèle relationnel et le diagramme de composants sont proposés comme compléments, sous réserve d’une précision de l’encadrant. Une ligne LLM figure parmi les technologies recommandées. Aucune fonctionnalité ne requiert un fournisseur LLM. Les intégrations utiles sont MySQL, la génération locale de PDF et SMTP.
 
 ## Décisions et validation technique
 
@@ -16,28 +16,36 @@ L’[énoncé](Projet_JEE_StageENSA.pdf) fixe les fonctionnalités F1.1 à F7.5 
 | Documents | OpenPDF permet une composition Java simple. JasperReports ajoute un moteur de rapports. iText demande une analyse de licence. | OpenPDF compatible Java 21 pour les deux gabarits, polices embarquées sous licence appropriée, PDFBox utilisable en test pour vérifier le texte et en validation des téléversements. Générer à partir d’un instantané et vérifier accents, sauts de page et unicité. [OpenPDF](https://github.com/LibrePDF/OpenPDF) |
 | Fichiers | Répertoire disque simple mais incident entre commit et renommage. Objet externe nécessite un service et une politique de réconciliation. | Binaires privés en `LONGBLOB`, métadonnées distinctes et projections légères sans binaire. Régler et tester la taille des paquets JDBC ainsi que celle des téléversements avec un PDF fictif proche de la limite. Surveiller croissance et restauration. |
 | Notifications | Envoi en transaction allonge le verrou et peut partir malgré un échec DB. Un broker ajoute une infrastructure. | Notification interne et élément de file persistés dans la transaction métier. Spring Scheduler et Spring Mail envoient avec reprise, clé stable et état d’échec observable. SMTP peut délivrer deux fois après un incident entre envoi et acquittement. Mailpit capte les essais locaux. [Mailpit](https://github.com/axllent/mailpit) |
+| Mots de passe | Mot de passe fixé par un tiers, simple mais partagé. Lien à usage unique, qui demande une file d’envoi protégée. | Invitation de 72 h et réinitialisation d’une heure. Empreinte SHA-256 du jeton en base, courriel chiffré en AES-GCM avec `STAGEENSA_MAIL_KEY`, révocation au changement. Voir la [décision 0001](docs/adr/0001-courriels-sensibles.md) et la [spécification](docs/specs/invitation.md). |
 | Exploitation | Docker Compose réduit les écarts entre postes. Une instance MySQL et un SMTP locaux restent possibles. | Compose local, ports et variables documentés, même origine via proxy Vite ou distribution SPA servie avec le backend. Versions épinglées, `.env.example` sans valeurs sensibles. Vérifier installation depuis un dossier propre et une base vide. |
 
 ## Packages et direction des appels
 
 ```text
 backend/src/main/java/ma/ensa/stageensa/
-  accounts/     comptes, profils, inscription et organisation
+  accounts/     comptes, profils, inscription, organisation, invitations et mots de passe
   offers/       catalogue, édition, modération, clôture
   applications/ candidature, entretien, disponibilité et confirmation
   agreements/   convention, avenant, signature et documents générés
   internships/  affectation, rapports, commentaires et évaluation
   defenses/     jury, réservations, notes et procès-verbal
   reporting/    projections SQL, tableaux de bord, CSV et historique
-  shared/       sécurité, paramètres, erreurs, horloge et notifications
+  shared/       sécurité, paramètres, erreurs, horloge, PDF, audit et notifications
+  demo/         jeu fictif et annuaire des comptes, profil demo uniquement
+  chat/         assistant documentaire optionnel
+backend/rag/    processus Python de l’assistant optionnel
 frontend/src/
-  app/          navigation, session, contrôle d’accès ergonomique
-  features/     comptes, offres, candidatures, conventions, suivi, soutenances, pilotage
+  App.tsx       navigation et contrôle d’accès ergonomique
+  api/          client HTTP commun (session, CSRF, erreurs) et types
+  features/     auth, student, company, teacher, coordination, agreements, defenses, assistant, common
   components/   primitives UI, états accessibles, documents et formulaires
-  lib/          transport HTTP, dates et types partagés
+  session/      session et synchronisation entre onglets
+  lib/          dates, libellés et fonctions partagées
 ```
 
 Dans chaque module, contrôleur REST et DTO d’entrée délèguent au service de cas d’usage. Le service vérifie périmètre, année, état et invariants, puis écrit via repositories JPA. Les entités encapsulent les transitions locales. Les DTO de réponse exposent uniquement les champs utiles. Une requête de lecture peut utiliser une projection SQL directe. Désactiver Open Session in View. `ProblemDetail` centralise les erreurs, avec codes métier stables. `Clock` injectée, instant en UTC, calendrier civil à `Africa/Casablanca`. La planification s’appuie sur les intervalles demi-ouverts `[début, fin)`.
+
+`ArchitectureTest` vérifie ces règles à chaque compilation : contrôleurs sans accès direct aux repositories, horloge injectée, indépendance de `shared`, absence de nouveau cycle entre modules et injection par constructeur. Les écarts antérieurs sont listés et ne peuvent pas augmenter.
 
 ## Invariants et gestion de la concurrence
 
