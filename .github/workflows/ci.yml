@@ -79,6 +79,16 @@ jobs:
       - run: npm --prefix frontend audit --audit-level=high
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with: {distribution: temurin, java-version: '21', cache: maven}
+      - name: Préparer Maven pour Trivy
+        working-directory: backend
+        run: |
+          # Seul l'amorçage du wrapper est rejoué en cas d'indisponibilité du dépôt.
+          for delay in 0 5 15; do
+            sleep "$delay"
+            if bash mvnw -B -ntp --version; then exit 0; fi
+          done
+          echo "Maven indisponible après trois tentatives." >&2
+          exit 1
       - name: Dépendances connues de Trivy
         working-directory: backend
         run: bash mvnw -B -ntp dependency:resolve
