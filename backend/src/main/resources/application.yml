@@ -76,6 +76,8 @@ springdoc:
     path: /api/v1/openapi
   swagger-ui:
     path: /api/v1/docs
+    # Doit suivre swagger-ui.version dans pom.xml : springdoc s'en sert pour trouver les fichiers.
+    version: 5.36.0
 
 stageensa:
   zone-id: ${STAGEENSA_ZONE_ID:Africa/Casablanca}
