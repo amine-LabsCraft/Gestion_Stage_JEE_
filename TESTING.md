@@ -28,9 +28,9 @@ Variables des suites :
 | Suite | Résultat | Date |
 | --- | --- | --- |
 | Backend | **103 tests, 0 échec, 0 ignoré** | 19 décembre 2026 |
-| Frontend | **25 tests Vitest**, ESLint et TypeScript sans erreur, build réussi | 19 décembre 2026 |
+| Frontend | **26 tests Vitest**, ESLint et TypeScript sans erreur, build réussi | 19 décembre 2026 |
 | Script de lancement | **17 contrôles** sous Windows PowerShell 5.1 | 18 décembre 2026 |
-| Bout en bout | **34 parcours** sur Chrome | [Recette du lot 0](docs/lot-0/RECETTE.md) |
+| Bout en bout | **34 parcours** sur Chrome, base fictive jetable | 19 décembre 2026 |
 | Assistant | 9 tests Python et 4 parcours navigateur | [12 décembre 2026](docs/validation/VERIFICATION-PASSAGE.md) |
 
 ## Scénarios prioritaires

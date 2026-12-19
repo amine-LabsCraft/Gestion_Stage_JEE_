@@ -11,17 +11,33 @@ const SCREENS: Record<keyof typeof ACCOUNTS, string[]> = {
   entreprise: ['/entreprise/offres', '/entreprise/candidatures', '/entreprise/conventions', '/entreprise/equipe'],
   tuteur: ['/entreprise/conventions'],
   enseignante: ['/enseignant/encadrements', '/enseignant/jurys', '/enseignant/indisponibilites'],
-  coordinatrice: ['/coordination', '/coordination/validations', '/coordination/conventions', '/coordination/soutenances',
-    '/coordination/comptes', '/coordination/annees', '/coordination/historique'],
+  coordinatrice: [
+    '/coordination',
+    '/coordination/validations',
+    '/coordination/conventions',
+    '/coordination/soutenances',
+    '/coordination/comptes',
+    '/coordination/annees',
+    '/coordination/historique',
+  ],
 };
 
 for (const [who, paths] of Object.entries(SCREENS) as [keyof typeof ACCOUNTS, string[]][]) {
-  test(`${who} : écrans accessibles, sans erreur ni débordement (1440, 768, 720 = zoom 200 %, 375 px)`, async ({ page }) => {
+  test(`${who} : écrans accessibles, sans erreur ni débordement (1440, 768, 720 = zoom 200 %, 375 px)`, async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    page.on('response', (r) => { if (r.url().includes('/api/') && r.status() >= 500) errors.push(`${r.status()} ${r.url()}`); });
+    page.on('response', (r) => {
+      if (r.url().includes('/api/') && r.status() >= 500) errors.push(`${r.status()} ${r.url()}`);
+    });
     await login(page, ACCOUNTS[who]);
-    for (const viewport of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 720, height: 450 }, { width: 375, height: 812 }]) {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 768, height: 1024 },
+      { width: 720, height: 450 },
+      { width: 375, height: 812 },
+    ]) {
       await page.setViewportSize(viewport);
       for (const path of paths) {
         await page.goto(path);
@@ -104,8 +120,12 @@ test('soutenances : compteurs et filtres d’état de préparation', async ({ pa
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   await page.getByRole('button', { name: /^Prêtes à planifier/ }).click();
   await expect(page).toHaveURL(/etat=PRETE/);
-  for (const cell of await page.locator('td[data-label="Préparation"]').all()) await expect(cell).toContainText('Prête à planifier');
+  // L’adresse change avant le tableau : attendre le filtre appliqué avant de lire les lignes.
+  await expect(page.getByRole('button', { name: /^Prêtes à planifier/ })).toHaveAttribute('aria-pressed', 'true');
+  for (const cell of await page.locator('td[data-label="Préparation"]').all())
+    await expect(cell).toContainText('Prête à planifier');
   await page.getByRole('button', { name: /^Prérequis manquants/ }).click();
+  await expect(page.getByRole('button', { name: /^Prérequis manquants/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('td[data-label="Préparation"]').first()).toContainText(/attendu|à constituer|à affecter/);
   await page.getByRole('button', { name: /^Planifiées/ }).click();
   await expect(page.getByRole('button', { name: /^Planifiées/ })).toHaveAttribute('aria-pressed', 'true');
@@ -116,10 +136,24 @@ test('coordination : un conflit de salle et de juré est refusé et expliqué', 
   const rows = await page.evaluate(() => fetch('/api/v1/defenses').then((r) => r.json()));
   const omar = rows.find((r: { studentName: string }) => r.studentName === 'Omar Tahiri');
   const aya = rows.find((r: { studentName: string }) => r.studentName === 'Aya Bennis');
-  test.skip(!omar?.startsAt || aya?.status !== 'JURY_CONSTITUE', 'Seed déjà utilisé : relancer le seed de démonstration.');
+  test.skip(
+    !omar?.startsAt || aya?.status !== 'JURY_CONSTITUE',
+    'Seed déjà utilisé : relancer le seed de démonstration.',
+  );
   const local = await page.evaluate((iso: string) => {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit',
-      day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Africa/Casablanca',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      })
+        .formatToParts(new Date(iso))
+        .map((x) => [x.type, x.value]),
+    );
     return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
   }, omar.startsAt);
   await page.goto(`/soutenances/${aya.defenseId}`);
@@ -139,7 +173,10 @@ test('rôles : une entreprise ne voit pas l’espace coordination', async ({ pag
   expect(status).toBe(403);
 });
 
-test('session : une connexion dans un autre onglet fait basculer l’onglet ouvert au lieu d’un refus', async ({ page, context }) => {
+test('session : une connexion dans un autre onglet fait basculer l’onglet ouvert au lieu d’un refus', async ({
+  page,
+  context,
+}) => {
   await login(page, ACCOUNTS.etudiant);
   await page.goto('/etudiant/candidatures');
   await expect(page.getByRole('heading', { name: 'Mes candidatures' })).toBeVisible();
@@ -185,7 +222,10 @@ test('pilotage : filière et année conservées vers les listes et au retour', a
   const [programId] = await program.selectOption({ label: 'IID' });
   expect(programId).toMatch(/^\d+$/);
   await expect(program).toHaveValue(programId);
-  await expect(page.getByRole('link', { name: 'Voir les soutenances' })).toHaveAttribute('href', `/coordination/soutenances?programId=${programId}`);
+  await expect(page.getByRole('link', { name: 'Voir les soutenances' })).toHaveAttribute(
+    'href',
+    `/coordination/soutenances?programId=${programId}`,
+  );
   const validations = page.getByRole('link', { name: 'Toutes les validations' });
   await expect(validations).toHaveAttribute('href', `/coordination/validations?programId=${programId}`);
   await validations.click();
@@ -196,7 +236,10 @@ test('pilotage : filière et année conservées vers les listes et au retour', a
   const archived = await year.locator('option').filter({ hasText: 'archivée' }).first().getAttribute('value');
   await year.selectOption(archived!);
   const conventions = page.getByRole('link', { name: 'Consulter les conventions' });
-  await expect(conventions).toHaveAttribute('href', `/coordination/conventions?yearId=${archived}&programId=${programId}`);
+  await expect(conventions).toHaveAttribute(
+    'href',
+    `/coordination/conventions?yearId=${archived}&programId=${programId}`,
+  );
   await conventions.click();
   await expect(year).toHaveValue(archived!);
   await expect(program).toHaveValue(programId);
@@ -283,7 +326,9 @@ test('candidatures : liens PDF et action de retrait lisibles dans la largeur dis
   for (const width of [1440, 1024, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expectNoHorizontalScroll(page);
-    const heights = await attachments.or(withdraw).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
+    const heights = await attachments
+      .or(withdraw)
+      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
     expect(Math.max(...heights), `Les libellés courts doivent tenir sur une ligne à ${width}px`).toBeLessThan(50);
     expect(await page.locator('.table-wrap').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   }

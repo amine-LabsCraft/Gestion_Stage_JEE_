@@ -10,9 +10,15 @@
 - Une [commande unique](docs/RUNBOOK.md#35-tout-lancer-en-une-seule-commande-et-partager-le-port-avec-vs-code) lance le projet et prépare son partage par l'onglet Ports de VS Code.
 - Une clé de courriel de secours, protégée par Windows, permet de lancer la démonstration avec un ancien `.env`.
 
+### Corrections et contrôles GitHub
+
+- Catalogue : le champ de recherche reste accordé à l'adresse quand on revient en arrière juste après avoir retiré un critère.
+- Tomcat 10.1.63 et Swagger UI 5.36.0, pour des correctifs de sécurité publiés après Spring Boot 3.5.16.
+- Workflow GitHub utilisable sans secret. Deux failles de Spring MVC sans correctif en 6.2, dans des fonctions non utilisées, sont acceptées jusqu'au 31 mars 2027 ([détail](docs/RUNBOOK.md#11-contrôles-de-qualité-et-intégration-continue)).
+
 ### Documentation
 
-- README, guide d'exploitation, démonstration et rapport remis en accord avec le code : 39 tables, migrations V1 à V3, 103 tests Java, 25 tests Vitest, invitations et lanceur.
+- README, guide d'exploitation, démonstration et rapport remis en accord avec le code : 39 tables, migrations V1 à V3, 103 tests Java, 26 tests Vitest, invitations et lanceur.
 
 ### Lot 0 · C0, contrôles de qualité
 

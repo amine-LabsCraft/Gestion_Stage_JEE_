@@ -15,7 +15,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
   <img alt="MySQL 8.4" src="https://img.shields.io/badge/MySQL-8.4%20LTS-4479A1">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-103%20JUnit%20%C2%B7%2025%20Vitest%20%C2%B7%2034%20Playwright-success">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-103%20JUnit%20%C2%B7%2026%20Vitest%20%C2%B7%2034%20Playwright-success">
 </p>
 
 <p align="center">
@@ -517,8 +517,8 @@ flowchart LR
 | Niveau | Commande | Résultat |
 | --- | --- | --- |
 | Backend (unitaires + intégration MySQL) | `cd backend && ./mvnw -B -ntp clean verify` | **103 tests, 0 échec** : droits, validation, règles métier, concurrence, notes, CSV, PDF, archivage, invitations, architecture et parcours PFE. La même commande contrôle la couverture (JaCoCo), le format (Spotless) et les défauts connus (SpotBugs). |
-| Frontend | `npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont accessibilité jsx-a11y), TypeScript strict, **25 tests Vitest** |
-| Bout en bout | `npm run test:e2e` | **34 parcours** lors de la [recette du lot 0](docs/lot-0/RECETTE.md) : 21 de lecture, 8 d’écriture, 1 de captures et 4 de comparaison visuelle. Aucun manquement détecté par axe sur les pages testées (WCAG 2.1 A et AA). |
+| Frontend | `npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont accessibilité jsx-a11y), TypeScript strict, **26 tests Vitest** |
+| Bout en bout | `npm run test:e2e` | **34 parcours** le 19 décembre 2026 : 21 de lecture, 8 d’écriture, 1 de captures et 4 de comparaison visuelle. Aucun manquement détecté par axe sur les pages testées (WCAG 2.1 A et AA). |
 | Script de lancement | `powershell -File scripts/test-start-stageensa.ps1` | **17 contrôles** : comptes affichés, mot de passe masqué, reconstruction du JAR et des dépendances |
 | Extension Passage | `python -m unittest discover -s backend/rag` | 9 tests Python et 4 parcours navigateur. Voir le [bilan de vérification](docs/validation/VERIFICATION-PASSAGE.md). |
 

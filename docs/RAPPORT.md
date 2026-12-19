@@ -192,8 +192,8 @@ Le profil `demo` (`demo/DemoSeeder`) recrée la base `stageensa_demo` et rejoue 
 | Suite | Résultat |
 | --- | --- |
 | Backend, `clean verify` sur MySQL 8.4 et Mailpit jetables | **103 tests, 0 échec, 0 ignoré** |
-| Composants, Vitest | **25 tests** |
-| Bout en bout, Playwright sur Chrome (recette du lot 0) | **34 parcours** : 21 de lecture, 8 d’écriture, 1 de captures, 4 de comparaison visuelle |
+| Composants, Vitest | **26 tests** |
+| Bout en bout, Playwright sur Chrome | **34 parcours** : 21 de lecture, 8 d’écriture, 1 de captures, 4 de comparaison visuelle |
 | Script de lancement | **17 contrôles** |
 
 Par rapport à la recette du 12 décembre, les nouveaux tests couvrent les règles d’architecture, le cycle de vie des mots de passe, le chiffrement des courriels et l’annuaire de démonstration. La même commande contrôle maintenant la couverture, le format et les défauts connus du code Java. Le détail est dans la [recette du lot 0](lot-0/RECETTE.md). Les campagnes précédentes suivent, dans leur état d’origine.

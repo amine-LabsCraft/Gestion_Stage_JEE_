@@ -11,7 +11,7 @@
   \fill[ensableu!55] (1.8,1.4) -- (7.2,1.4) -- (5.85,2.4) -- (3.15,2.4) -- cycle;
   \fill[ensarouge!70] (3.15,2.5) -- (5.85,2.5) -- (4.5,3.5) -- cycle;
   \node[white, align=center] at (4.5,0.62) {\textbf{Backend : JUnit 5 sur MySQL réel}\\ 103 tests (règles, sécurité, concurrence, PDF, CSV)};
-  \node[white, align=center] at (4.5,1.88) {\textbf{Composants : Vitest}\\ 25 tests};
+  \node[white, align=center] at (4.5,1.88) {\textbf{Composants : Vitest}\\ 26 tests};
   \node[white, align=center] at (4.5,2.95) {\textbf{E2E}\\ 34};
   \node[anchor=west, text width=5.2cm, color=gristexte] at (9.4,2.95) {Playwright dans le navigateur, axe-core (WCAG 2.1 AA), captures};
   \node[anchor=west, text width=5.2cm, color=gristexte] at (9.4,1.88) {Testing Library : focus, filtres, affichage du dossier};
@@ -99,9 +99,9 @@ PdfServiceTest & 2 & Contenu et accents des PDF générés \\
 \textbf{Suite} & \textbf{Commande} & \textbf{Résultat} \\
 \midrule
 Qualité statique & \code{npm run lint}, \code{npm run typecheck} & 0 avertissement ESLint (règles d'accessibilité jsx-a11y comprises) ; TypeScript strict sans erreur \\
-Composants & \code{npm test} (Vitest) & \textbf{25 tests réussis} : focus du catalogue, dossier à deux stages, résultat hors PFE, écrans de mot de passe\ldots \\
+Composants & \code{npm test} (Vitest) & \textbf{26 tests réussis} : focus du catalogue, dossier à deux stages, résultat hors PFE, écrans de mot de passe\ldots \\
 Build & \code{npm run build} & Paquet JavaScript de 450 ko (129 ko compressé) \\
-Bout en bout & \code{npm run test:e2e} avec écritures et captures & \textbf{34 tests réussis} lors de la recette du lot 0 : 21 parcours et affichages, 8 scénarios d'écriture, 1 scénario de génération des 15 captures, 4 comparaisons visuelles \\
+Bout en bout & \code{npm run test:e2e} avec écritures et captures & \textbf{34 tests réussis} le 19 décembre 2026 : 21 parcours et affichages, 8 scénarios d'écriture, 1 scénario de génération des 15 captures, 4 comparaisons visuelles \\
 Dépendances & \code{npm audit} & Aucune vulnérabilité haute ou critique ; quatre alertes modérées limitées aux outils de développement \\
 \bottomrule
 \end{tabularx}
@@ -213,4 +213,4 @@ Livrables obligatoires & 2 & \statut{ok}{2} & 0 \\
 \end{itemize}
 \end{alerte}
 
-\conclusionchapitre{Tous les tests automatisés sont au vert : 103 tests backend, 25 tests de composants et 34 scénarios de bout en bout. Les invariants concurrents tiennent sur le vrai moteur de base de données, les temps de réponse restent très en deçà de la cible et l'audit d'accessibilité ne relève aucune violation. Les points ouverts sont identifiés et documentés.}
+\conclusionchapitre{Tous les tests automatisés sont au vert : 103 tests backend, 26 tests de composants et 34 scénarios de bout en bout. Les invariants concurrents tiennent sur le vrai moteur de base de données, les temps de réponse restent très en deçà de la cible et l'audit d'accessibilité ne relève aucune violation. Les points ouverts sont identifiés et documentés.}
