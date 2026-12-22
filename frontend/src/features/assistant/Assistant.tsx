@@ -80,8 +80,11 @@ function Conversation() {
       if (controller.signal.aborted) return;
       setTurns(previous);
       setDraft(question);
-      setError(reason instanceof Error && !(reason instanceof TypeError)
-        ? reason.message : 'Connexion interrompue. Vérifiez votre réseau et réessayez.');
+      setError(
+        reason instanceof Error && !(reason instanceof TypeError)
+          ? reason.message
+          : 'Connexion interrompue. Vérifiez votre réseau et réessayez.',
+      );
     } finally {
       if (request.current === controller) {
         request.current = null;
@@ -93,8 +96,15 @@ function Conversation() {
 
   return (
     <>
-      <button className="passage-launch" aria-label="Ouvrir l’assistant StageENSA" aria-haspopup="dialog"
-        onClick={() => { panel.current?.showModal(); field.current?.focus(); }}>
+      <button
+        className="passage-launch"
+        aria-label="Ouvrir l’assistant StageENSA"
+        aria-haspopup="dialog"
+        onClick={() => {
+          panel.current?.showModal();
+          field.current?.focus();
+        }}
+      >
         <img src={logo} alt="" width="42" height="42" />
       </button>
       <dialog ref={panel} aria-labelledby="passage-title" className="passage-chat" closedby="any">
@@ -113,37 +123,72 @@ function Conversation() {
             </button>
           </header>
           <div className="passage-messages" ref={messages} role="region" aria-label="Conversation">
-            {!turns.length && !error && <div className="passage-welcome">
-              <h3>Comment puis-je vous aider&#8239;?</h3>
-              <p>Posez une question sur les règles de stage ou consultez les informations de votre dossier.</p>
-            </div>}
+            {!turns.length && !error && (
+              <div className="passage-welcome">
+                <h3>Comment puis-je vous aider&#8239;?</h3>
+                <p>Posez une question sur les règles de stage ou consultez les informations de votre dossier.</p>
+              </div>
+            )}
             <div role="log" aria-label="Messages" aria-live="polite">
-              {turns.map((turn, index) => <div className="passage-turn" key={index}>
-                <p className="passage-question">{turn.question.replace(/ \?$/, ' ?')}</p>
-                {turn.passages.map(({ source, text }, i) => <div key={i} className="passage-excerpt">
-                  <p>{text}</p>
-                  {source && <small><FileText aria-hidden size={14} />{source}</small>}
-                </div>)}
-              </div>)}
+              {turns.map((turn, index) => (
+                <div className="passage-turn" key={index}>
+                  <p className="passage-question">{turn.question.replace(/ \?$/, ' ?')}</p>
+                  {turn.passages.map(({ source, text }, i) => (
+                    <div key={i} className="passage-excerpt">
+                      <p>{text}</p>
+                      {source && (
+                        <small>
+                          <FileText aria-hidden size={14} />
+                          {source}
+                        </small>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
-            {busy && <p className="muted" role="status">Recherche dans les sources…</p>}
-            {error && <p className="passage-error" role="alert">{error}</p>}
-            {questions.length > 0 && <div className="passage-next">
-              <strong>{turns.length ? 'Pour aller plus loin' : 'Questions fréquentes'}</strong>
-              {questions.map((q) => <button type="button" key={q} onClick={() => void submit(q)}>
-                <CornerDownRight size={16} aria-hidden /><span>{q.replace(/ \?$/, ' ?')}</span>
-              </button>)}
-            </div>}
+            {busy && (
+              <p className="muted" role="status">
+                Recherche dans les sources…
+              </p>
+            )}
+            {error && (
+              <p className="passage-error" role="alert">
+                {error}
+              </p>
+            )}
+            {questions.length > 0 && (
+              <div className="passage-next">
+                <strong>{turns.length ? 'Pour aller plus loin' : 'Questions fréquentes'}</strong>
+                {questions.map((q) => (
+                  <button type="button" key={q} onClick={() => void submit(q)}>
+                    <CornerDownRight size={16} aria-hidden />
+                    <span>{q.replace(/ \?$/, ' ?')}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); void submit(draft); }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit(draft);
+            }}
+          >
             <div>
-              <input aria-label="Votre question" placeholder="Votre question…" value={draft} ref={field}
-                maxLength={500} readOnly={busy} onChange={(e) => setDraft(e.target.value)} />
+              <input
+                aria-label="Votre question"
+                placeholder="Votre question…"
+                value={draft}
+                ref={field}
+                maxLength={500}
+                readOnly={busy}
+                onChange={(e) => setDraft(e.target.value)}
+              />
               <button type="submit" disabled={!draft.trim() || busy} aria-label="Envoyer la question">
                 <ArrowUp aria-hidden size={21} />
               </button>
             </div>
-            <small>Question traitée par NVIDIA. Évitez les données privées.</small>
           </form>
         </div>
       </dialog>

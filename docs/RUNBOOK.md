@@ -280,7 +280,8 @@ Les scénarios détaillés sont dans [TESTING.md](../TESTING.md), et les preuves
 
 | Symptôme | Cause probable | Solution |
 | --- | --- | --- |
-| `Le port 8080 est déjà utilisé` | Une API tourne déjà | `.\docs\start-stageensa.ps1 -Status`, puis `-Stop`, ou `-ApiPort 8081` |
+| `Port 8080 occupé par un autre programme` | Un autre projet, souvent un conteneur Docker, utilise ce port | Rien à faire : le lanceur prend le port libre suivant pour l'API. L'adresse du site ne change pas |
+| `Le port 5173 appartient à un autre programme` | Un autre serveur occupe le port du site | `.\docs\start-stageensa.ps1 -Status`, puis `-Stop`, ou `-WebPort 5174` |
 | `Le moteur Docker ne répond pas` | Docker Desktop arrêté | Démarrer Docker Desktop. Le script tente de le lancer lui-même. |
 | `Communications link failure` dans `.run\backend.log` | MySQL arrêté ou mauvais port | `docker compose ps`. Vérifier `STAGEENSA_DB_PORT` (3307 avec Docker). |
 | `Seed de démonstration refusé : la base « … » ne se termine pas par _demo` | Seed demandé sur une base de travail | Utiliser `stageensa_demo` ou un autre nom en `_demo` |
@@ -367,6 +368,6 @@ Le workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) rejoue ces
 
 **Analyse OWASP.** Elle tourne chaque nuit, ou à la demande depuis l'onglet Actions (« Run workflow »), et n'est pas bloquante : un avertissement et le rapport `rapport-owasp` donnent le résultat. Sans clé, la base NVD peut refuser les requêtes et l'analyse reste incomplète. Une clé gratuite se demande sur le site du NVD, puis s'ajoute dans les secrets Actions du dépôt sous le nom `NVD_API_KEY`. État au 19 décembre 2026 : `CVE-2026-144292` (DOMPurify 3.4.17, dans Swagger UI 5.36.0) reste signalée. Elle vise l'option `SAFE_FOR_TEMPLATES`, que Swagger UI n'active pas. Mettre à jour `swagger-ui.version` dès qu'une version embarque DOMPurify 3.5.0.
 
-**Exceptions de sécurité.** Trivy bloque toute vulnérabilité critique qui a un correctif. Deux failles de `spring-webmvc` 6.2.19 sont acceptées jusqu'au 31 mars 2027 dans [`.trivyignore.yaml`](../.trivyignore.yaml) : `CVE-2026-47884` (`XsltView`) et `CVE-2026-47890` (fragments de vue envoyés par SSE). StageENSA n'utilise aucune de ces fonctions et la série 6.2 n'a pas de correctif public : il faut Spring 7, donc Spring Boot 4. Avant l'échéance, migrer ou réexaminer ces exceptions. Ne pas ajouter de vue XSLT ni de fragments SSE d'ici là.
+**Exceptions de sécurité.** Trivy bloque toute vulnérabilité critique qui a un correctif. Deux failles de `spring-webmvc` 6.2.19 sont acceptées jusqu'au 31 mars 2027 dans [`.trivyignore.yaml`](../.trivyignore.yaml) : `CVE-2026-47884` (`XsltView`) et `CVE-2026-47890` (fragments de vue envoyés par SSE). StageENSA n'utilise aucune de ces fonctions (l'assistant envoie du JSON par SSE, sans fragment de vue) et la série 6.2 n'a pas de correctif public : il faut Spring 7, donc Spring Boot 4. Avant l'échéance, migrer ou réexaminer ces exceptions. Ne pas ajouter de vue XSLT ni de fragments SSE d'ici là.
 
 Ne jamais diriger les tests ni le seed vers une base de travail.

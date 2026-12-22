@@ -1,15 +1,18 @@
-"""Index public versionné. Les informations de compte restent hors de Chroma."""
+"""Corpus public : recherche locale par mots, ou vectorielle en option. Aucune donnée de compte."""
 import hashlib
 import json
+import math
 import os
 import re
 import unicodedata
 import uuid
+from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 import pymupdf
 
-from nim import HERE
+from nim import HERE, LOG, Unavailable
 
 ROOT = HERE.parents[1]
 INDEX = HERE / ".index"
@@ -94,7 +97,7 @@ def ingest(nim):
     return len(docs)
 
 
-def retrieve(db, nim, query):
+def vector_search(db, nim, query):
     pointer = json.loads(POINTER.read_text())
     if pointer["model"] != nim.embed_model:
         raise ValueError("Réindexation requise")
@@ -108,3 +111,66 @@ def retrieve(db, nim, query):
         if score > 0.30:
             ranked.append((score, label, text))
     return [(label, text) for _, label, text in sorted(ranked, reverse=True)[:6]]
+
+
+# Mots courants des étudiants → mots de l'énoncé.
+SYNONYMS = {
+    "prof": "enseignant encadrer", "professeur": "enseignant encadrer", "suivre": "encadrer",
+    "eleve": "etudiant", "societe": "entreprise", "boite": "entreprise", "etape": "cycle",
+    "statut": "cycle", "moyenne": "note", "oral": "soutenance", "postuler": "candidature",
+}
+EMPTY = set(
+    "le la les un une des du de au aux et ou en est ce se sa son ses mon ma mes que qui quoi quel quelle "
+    "quels quelles comment combien quand pour dans par sur avec sans il elle je tu on nous vous ils ne pas "
+    "plus peut puis peux doit faut faire etre sont ont ai si moi donne dis stageensa".split()
+)
+
+
+def terms(text):
+    """Racines approchées des mots : les cinq premières lettres rapprochent valider et validation."""
+    found = [w for w in re.findall(r"[a-z0-9]+", normalize(text)) if len(w) > 1 and w not in EMPTY]
+    found += [s for w in found for s in SYNONYMS.get(w.removesuffix("s"), "").split()]
+    return [w[:5] for w in found]
+
+
+@lru_cache(maxsize=1)
+def local_index():
+    docs = list(chunks())
+    counts = [Counter(terms(f"{label} {text}")) for label, text in docs]
+    return docs, counts, Counter(w for count in counts for w in count)
+
+
+def local_search(query, limit=9):
+    """Classement BM25 en mémoire : ni réseau, ni index à préparer."""
+    docs, counts, frequency = local_index()
+    average = sum(c.total() for c in counts) / len(counts)
+    wanted, ranked = set(terms(query)), []
+    for position, count in enumerate(counts):
+        score = 0
+        common = wanted & count.keys()
+        rule = re.search(r" · (?:F\d|RG)", docs[position][0])
+        # Un seul mot commun avec un texte général est souvent une coïncidence.
+        if not rule and len(common) < 2:
+            continue
+        for word in common:
+            rarity = math.log(1 + (len(docs) - frequency[word] + 0.5) / (frequency[word] + 0.5))
+            score += rarity * count[word] * 2.2 / (count[word] + 0.3 + 0.9 * count.total() / average)
+        if score:
+            # À score proche, préférer une fonctionnalité ou une règle numérotée.
+            ranked.append((score * (1.15 if rule else 1), -position))
+    return [docs[-position] for _, position in sorted(ranked, reverse=True)[:limit]]
+
+
+def covers(query, passage):
+    """Vrai si le passage contient presque tous les mots de la question : seuil prudent, sans modèle."""
+    wanted = set(terms(query))
+    return len(wanted) >= 2 and len(wanted & set(terms(" ".join(passage)))) >= 0.75 * len(wanted)
+
+
+def retrieve(nim, query):
+    if nim.vectors:
+        try:
+            return vector_search(database(), nim, query)
+        except (Unavailable, OSError, ValueError) as error:
+            LOG.warning("Recherche vectorielle indisponible (%s) : recherche locale", type(error).__name__)
+    return local_search(query)

@@ -3,7 +3,7 @@ import json
 import re
 import sys
 
-from corpus import POINTER, database, ingest, normalize, retrieve, words
+from corpus import covers, ingest, local_index, normalize, retrieve, words
 from nim import Nim, Unavailable, settings
 
 UNKNOWN = "Je ne sais pas. Les sources de StageENSA ne permettent pas de répondre à cette question."
@@ -61,7 +61,7 @@ def personal_fact(question, facts):
     return None
 
 
-def answer(db, nim, request, send):
+def answer(nim, request, send):
     question = request["question"].strip()
     live = request.get("facts", [])
     history = request.get("history", [])[-2:]
@@ -77,14 +77,7 @@ def answer(db, nim, request, send):
         query = question
         if follow_up and history:
             query += " " + history[-1]
-        try:
-            passages = retrieve(db, nim, query)
-        except Unavailable:
-            # En panne de l'API, une question sans aucun terme du corpus reste hors sujet.
-            from corpus import chunks
-            vocabulary = words(" ".join(text for _, text in chunks()))
-            if words(query) & vocabulary:
-                raise
+        passages = retrieve(nim, query)
         options = [text for _, text in passages]
 
         def publish(token):
@@ -101,7 +94,14 @@ def answer(db, nim, request, send):
             send(dict(event="passage", source=label, text=text))
 
         if options:
-            nim.select(question, dict(enumerate(options, 1)), history if follow_up else [], publish)
+            try:
+                nim.select(question, dict(enumerate(options, 1)), history if follow_up else [], publish)
+            except Unavailable:
+                # Sans modèle, ne citer le meilleur passage que s'il recouvre nettement la question.
+                if not selected and not covers(query, passages[0]):
+                    raise
+                if not selected:
+                    publish("1")
     if not selected:
         send(dict(event="passage", text=UNKNOWN))
     send(dict(event="done", suggestions=suggestions(question, selected, passages, live),
@@ -112,28 +112,30 @@ def send(value):
     print(json.dumps(value, ensure_ascii=False), flush=True)
 
 
+def index(nim):
+    """Relire le corpus. L'index vectoriel n'est construit que s'il est activé."""
+    local_index.cache_clear()
+    count = len(local_index()[0])
+    if count < 84:
+        raise ValueError("Corpus incomplet")
+    return ingest(nim) if nim.vectors else count
+
+
 def main():
     nim = Nim(settings())
     if sys.argv[1:] == ["--ingest"]:
-        print(f"{ingest(nim)} passages indexés")
+        print(f"{index(nim)} passages indexés")
         return
-    db = None
     for line in sys.stdin:
         try:
             request = json.loads(line)
             if request["action"] == "ingest":
-                send(dict(event="done", count=ingest(nim)))
+                send(dict(event="done", count=index(nim)))
             elif request["action"] == "health":
-                ready = POINTER.exists() and bool(nim.keys)
-                if ready:
-                    db = db or database()
-                    active = json.loads(POINTER.read_text())
-                    ready = active["model"] == nim.embed_model and db.get_collection(
-                        active["name"], embedding_function=None).count() >= 84
+                ready = bool(nim.keys) and len(local_index()[0]) >= 84
                 send(dict(event="done", ready=ready, backup=len(nim.keys) == 2))
             else:
-                db = db or database()
-                answer(db, nim, request, send)
+                answer(nim, request, send)
         except Exception as error:
             print("RAG indisponible : " + type(error).__name__, file=sys.stderr, flush=True)
             send(dict(event="error"))

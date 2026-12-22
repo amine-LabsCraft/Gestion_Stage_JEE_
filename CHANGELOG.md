@@ -2,6 +2,16 @@
 
 ## Non publié
 
+### Assistant
+
+- L'assistant fonctionne de nouveau. Il cherche les passages localement au lieu d'appeler le modèle d'embeddings NVIDIA, en panne le 22 décembre 2026.
+- Réponse médiane d'environ 0,4 seconde. Si NVIDIA ne répond pas, un passage évident est tout de même cité.
+- La mention sous le champ de question est retirée.
+
+### Lanceur
+
+- Si le port 8080 est pris par un autre programme, l'API démarre sur le port libre suivant au lieu d'échouer.
+
 ### Lancement et comptes de démonstration
 
 - `docs/start-stageensa.ps1` lance tout, vérifie une connexion par profil et affiche les 74 comptes fictifs avec leur mot de passe. `-Accounts` les réaffiche, `-HideAccounts` les masque. `DemoAccountsExporter` fournit la liste, en profil `demo` et sur une base `_demo` seulement.
