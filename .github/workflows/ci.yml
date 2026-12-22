@@ -37,6 +37,16 @@ jobs:
           done
           echo "MySQL ne répond pas." >&2
           exit 1
+      - name: Préparer Maven
+        working-directory: backend
+        run: |
+          # Seul l'amorçage du wrapper est rejoué en cas d'indisponibilité du dépôt.
+          for delay in 0 5 15; do
+            sleep "$delay"
+            if bash mvnw -B -ntp --version; then exit 0; fi
+          done
+          echo "Maven indisponible après trois tentatives." >&2
+          exit 1
       - name: Contrôles Java et MySQL
         working-directory: backend
         env:
