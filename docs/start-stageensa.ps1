@@ -376,6 +376,15 @@ if ($existing -and ((Test-StageProcess $existing 'backend') -or (Test-StageProce
   Stop-WithError 'Instance incomplète. Vérifier -Status et utiliser -Stop avant de relancer.'
 }
 if ($ApiPort -eq $WebPort) { Stop-WithError 'Choisir des ports distincts pour les deux services.' }
+# L'adresse de l'API n'est pas saisie par l'utilisateur : sans choix explicite, prendre le port libre suivant.
+if (-not $PSBoundParameters.ContainsKey('ApiPort') -and (Test-PortListening $ApiPort)) {
+  $free = ($ApiPort + 1)..($ApiPort + 20) | Where-Object { $_ -ne $WebPort -and -not (Test-PortListening $_) } |
+    Select-Object -First 1
+  if ($free) {
+    Write-Warn "Port $ApiPort occupé par un autre programme, laissé intact. L'API utilise le port $free."
+    $ApiPort = $free
+  }
+}
 foreach ($port in $ApiPort, $WebPort) {
   if (Test-PortListening $port) {
     Stop-WithError "Le port $port appartient à un autre programme. Aucun arrêt effectué. Choisir -ApiPort / -WebPort."
