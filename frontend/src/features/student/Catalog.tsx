@@ -136,11 +136,10 @@ export function CatalogPageView() {
             onClick={() => setOpen((o) => !o)}
           >
             <SlidersHorizontal size={17} aria-hidden />
-            Filtres
+            Filtres{' '}
             {activeFilters > 0 && (
               <span className="count-pill">
-                {activeFilters}
-                <span className="visually-hidden"> {activeFilters > 1 ? 'actifs' : 'actif'}</span>
+                {activeFilters} <span className="visually-hidden">{activeFilters > 1 ? 'actifs' : 'actif'}</span>
               </span>
             )}
           </button>
