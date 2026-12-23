@@ -52,10 +52,11 @@ Ce dossier regroupe la conception, le rapport, les preuves de recette et l'explo
 | [RAPPORT.md](RAPPORT.md) | Rapport technique en 7 chapitres, version Markdown de travail | Livrable 2 (source) |
 | [TRACABILITE.md](TRACABILITE.md) | Matrice F et RG, avec conception, tests, preuve et statut | Conception, chapitre 3 du rapport |
 | [DEMONSTRATION.md](DEMONSTRATION.md) | Jeu fictif, comptes, déroulé en six moments, recettes constatées | Démonstration du 7 janvier 2027 |
-| [uml/](uml/README.md) | D1 à D7 en PlantUML et leurs rendus SVG | Conception |
+| [uml/](uml/README.md) | D1 à D7 en PlantUML, leurs rendus SVG et les vues par domaine | Conception |
 | [api/](api/README.md) | Contrat OpenAPI exporté depuis l'application lancée | Documentation d'API |
-| [rapport/captures/](rapport/captures) | 15 captures Playwright de référence utilisées par le rapport | Chapitre 5 |
-| [rapport/exemples/](rapport/exemples) | Convention, PV et pièce PDF générés sur données fictives | Chapitre 5 |
+| [rapport/captures/](rapport/captures) | 16 captures Playwright de référence utilisées par le rapport | Chapitre 5 |
+| [rapport/exemples/](rapport/exemples) | Convention, PV, CV, lettre et rapports PDF générés sur données fictives | Chapitre 5 |
+| [modeles/](modeles/generer_modeles.py) | Générateur des quatre modèles Word proposés dans l'application (`frontend/public/modeles/`) | Outil |
 | [validation/](validation/README.md) | Recettes datées, diagnostics D01 à D12, mesures de performance, questions ouvertes | Chapitre 6 |
 | [lot-0/](lot-0/RECETTE.md) | [Audit](lot-0/AUDIT.md), [plan](lot-0/PLAN.md), [recette](lot-0/RECETTE.md), [différences de contrat](lot-0/OASDIFF.md) et [galerie d'écrans](lot-0/VISUEL.html) des contrôles de qualité (C0) et des invitations (C1) | Évolution après la recette du 12 décembre |
 | [specs/invitation.md](specs/invitation.md) | Règles de l'invitation et du mot de passe | Conception |
@@ -79,11 +80,11 @@ Ce dossier regroupe la conception, le rapport, les preuves de recette et l'explo
 
 ## Points ouverts
 
-- **F1.5** (édition du profil par les rôles autres qu'étudiant), **D09** (barème d'une rectification de PV) et **D11** (remplacement après annulation de convention) attendent la décision de l'encadrant : [validation/QUESTIONS-ENCADRANT.md](validation/QUESTIONS-ENCADRANT.md).
+- **F1.5** (portée du profil pour les rôles autres qu'étudiant), **D09** (barème d'une rectification de PV) et **D11** (remplacement après annulation de convention) attendent la décision de l'encadrant : [validation/QUESTIONS-ENCADRANT.md](validation/QUESTIONS-ENCADRANT.md).
 - Swagger UI (`/api/v1/docs`) et le contrat JSON (`/api/v1/openapi`) sont publics depuis le 12 décembre 2026. Les essais de routes protégées demandent une session : voir [RUNBOOK § 8](RUNBOOK.md#8-dépannage).
-- Les SVG de D3 S3 et de D5 candidature ont été retouchés à la main, à l'identique de leurs sources. Une régénération complète demande PlantUML et Graphviz ([uml/README.md](uml/README.md)).
+- Régénérer les diagrammes demande PlantUML et Graphviz : voir [uml/README.md](uml/README.md).
 
-- Le lot 0 est ouvert : C0, C1 et le lanceur sont livrés, C2 à C12 restent à traiter ([plan](lot-0/PLAN.md)). Les diagrammes D2 et D6 ne montrent pas encore la table `account_token`.
+- Le lot 0 est ouvert : C0, C1 et le lanceur sont livrés, C2 à C12 restent à traiter ([plan](lot-0/PLAN.md)).
 
 ## Règles de confidentialité
 

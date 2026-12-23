@@ -38,7 +38,7 @@ node scripts/init-env.mjs                  # 1. secrets locaux dans .env
 docker compose up -d --wait                # 2. MySQL 8.4 et Mailpit
 
 cd backend                                 # 3. API (terminal 1)
-.\mvnw.cmd -B -ntp clean verify            #    compilation et 103 tests
+.\mvnw.cmd -B -ntp clean verify            #    compilation et 115 tests
 $env:SPRING_PROFILES_ACTIVE='demo'; $env:STAGEENSA_DB_NAME='stageensa_demo'
 $env:STAGEENSA_DEMO_SEED='true'; java -jar target\stageensa-1.0.0.jar
 
@@ -67,7 +67,7 @@ Courriels capturés (Mailpit) & \url{http://127.0.0.1:8025} \\
 \section{Exécution des tests}
 
 \begin{lstlisting}[numbers=none, caption={Commandes de test}]
-cd backend;  .\mvnw.cmd -B -ntp clean verify                 # 103 tests sur MySQL
+cd backend;  .\mvnw.cmd -B -ntp clean verify                 # 115 tests sur MySQL
 cd frontend; npm run lint; npm run typecheck; npm test; npm run build
 $env:STAGEENSA_E2E_WRITE='1'; $env:STAGEENSA_CAPTURES='1'; npm run test:e2e
 \end{lstlisting}

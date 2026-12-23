@@ -1,8 +1,8 @@
 # StageENSA — Rapport technique
 
-Équipe : Amine Ait Ali et Yahya Abid · ENSA Khouribga · Module JEE · Année 2026-2027 · Remise le 4 janvier 2027
+Équipe : Amine AIT ALI et Yahya ABID · Encadrant : Pr. Noreddine GHERABI · ENSA Khouribga · Module JEE · Année 2026-2027 · Remise le 4 janvier 2027
 
-> Version de travail en Markdown. La version remise est le [rapport PDF](rapport-latex/StageENSA-Rapport-JEE.pdf). Les chiffres et captures proviennent d’exécutions réelles consignées dans le [journal des preuves](../TASKS.md#journal-des-preuves). Les captures, du 12 décembre 2026, montrent la base de démonstration fictive (`docs/rapport/captures/`), jamais les maquettes. Dernière mise à jour : 19 décembre 2026.
+> Version de travail en Markdown. La version remise est le [rapport PDF](rapport-latex/StageENSA-Rapport-JEE.pdf). Les chiffres et captures proviennent d’exécutions réelles consignées dans le [journal des preuves](../TASKS.md#journal-des-preuves). Les captures, du 23 décembre 2026, montrent la base de démonstration fictive (`docs/rapport/captures/`), jamais les maquettes. Dernière mise à jour : 23 décembre 2026.
 
 ## 1. Introduction et objectifs
 
@@ -22,7 +22,7 @@ L’énoncé cite les LLM parmi les technologies recommandées, sans qu’aucune
 
 | Acteur | Besoins principaux (références de l’énoncé) |
 | --- | --- |
-| Étudiant | S’inscrire (F1.1), gérer son profil et son CV (F1.5), chercher et filtrer les offres (F2.4), candidater (F3.1), suivre et retirer ses candidatures (F3.2, F3.5), confirmer un stage (F3.6), déposer convention signée, rapports et rapport final (F4.5, F5.2, F6.1), voir son tableau de bord (F7.2) |
+| Étudiant | S’inscrire (F1.1), gérer son profil, sa photo et son CV (F1.5), chercher et filtrer les offres (F2.4), candidater (F3.1), suivre et retirer ses candidatures (F3.2, F3.5), confirmer un stage (F3.6), déposer convention signée, rapports et rapport final (F4.5, F5.2, F6.1), voir son tableau de bord (F7.2) |
 | Entreprise | S’inscrire et attendre la validation (F1.2), publier des offres (F2.1, F2.2), traiter les candidatures et planifier des entretiens (F3.3, F3.4), compléter la convention (F4.2), commenter et évaluer via ses tuteurs (F5.3, F5.4) |
 | Enseignant | Encadrer, commenter les rapports (F5.3), siéger en jury et noter (F6.5), déclarer ses indisponibilités |
 | Coordinateur | Valider comptes, offres et conventions (F1.6, F2.3, F4.3), affecter les encadrants (F5.1), constituer les jurys et planifier (F6.2, F6.3), valider le PV, piloter, exporter et consulter l’historique (F7.3–F7.5), gérer paramètres et années |
@@ -48,7 +48,7 @@ Un `Account` porte l’authentification ; les profils `Student`, `CompanyMember`
 
 ![D6 – Modèle relationnel](uml/rendered/D6-modele-relationnel.svg)
 
-Le schéma livré compte **39 tables**, gérées par trois migrations Flyway : `V1` (38 tables), `V2` (données de référence) et `V3` (table `account_token` des invitations et réinitialisations, ajoutée après ce diagramme). Les invariants qui doivent tenir sous concurrence sont portés par la base : unicités (`uq_room_booking_defense`, `uq_teacher_booking`, numéro de convention unique, une notification par événement et destinataire), contrôles (`ck_room_booking CHECK (ends_at > starts_at)`, statuts du courriel sortant) et clés étrangères.
+Le schéma livré compte **40 tables**, gérées par quatre migrations Flyway : `V1` (38 tables), `V2` (données de référence), `V3` (table `account_token` des invitations et réinitialisations) et `V4` (table `account_profile` et code Apogée). Les invariants qui doivent tenir sous concurrence sont portés par la base : unicités (`uq_room_booking_defense`, `uq_teacher_booking`, numéro de convention unique, une notification par événement et destinataire), contrôles (`ck_room_booking CHECK (ends_at > starts_at)`, statuts du courriel sortant) et clés étrangères.
 
 ### 3.3 Séquences (D3)
 
@@ -66,7 +66,7 @@ Le schéma livré compte **39 tables**, gérées par trois migrations Flyway : `
 | --- | --- | --- |
 | ![D5 offre](uml/rendered/D5-offre.svg) | ![D5 candidature](uml/rendered/D5-candidature.svg) | ![D5 convention](uml/rendered/D5-convention.svg) |
 
-Les transitions des diagrammes D5 sont exactement celles du code : par exemple `ApplicationStatus.canMoveTo` n’autorise le refus qu’après un entretien (`ENTRETIEN → REFUSEE`), ce que le seed de démonstration a d’ailleurs rappelé en échouant au premier essai.
+Les transitions des diagrammes D5 ont été relues dans le code : par exemple `ApplicationStatus.canMoveTo` n’autorise le refus qu’après un entretien (`ENTRETIEN → REFUSEE`), ce que le seed de démonstration a d’ailleurs rappelé en échouant au premier essai.
 
 ### 3.5 Hypothèses et interprétations
 
@@ -86,7 +86,7 @@ La [matrice complète](TRACABILITE.md) relie chacune des 48 règles à sa page d
 | RG39–RG43 | Jury, créneaux, notes, mentions, PV | D3 S3, D4 | `DefenseService`, `GradeCalculator` | GradeCalculatorTest, ConcurrencyIT, ParcoursPfeIT, MinutesRectificationIT | 5 conformes |
 | RG44–RG48 | Notifications, historique, paramètres, placement, archivage | D2, D6, D7 | `NotificationService`, `MailDispatcher`, `AuditService`, `ParameterService`, `YearAdminService` | NotificationMailIT, MailDispatcherIT, BusinessRulesIT, YearArchiveIT, ArchivedAccountIT | 5 conformes |
 
-Les 48 règles sont conformes. Côté fonctionnalités, 35 sont conformes et F1.5 est « à clarifier » pour les rôles autres qu'étudiant. Les interprétations qui restent à confirmer (F1.5, D09 pour RG43 et RG46, D11 pour RG23) sont formulées dans les [questions à l'encadrant](validation/QUESTIONS-ENCADRANT.md).
+Les 48 règles sont conformes. Côté fonctionnalités, 35 sont conformes et F1.5 est « à clarifier » : le profil est ouvert aux quatre rôles, une portée que l'encadrant doit confirmer. Les interprétations qui restent à confirmer (F1.5, D09 pour RG43 et RG46, D11 pour RG23) sont formulées dans les [questions à l'encadrant](validation/QUESTIONS-ENCADRANT.md).
 
 ## 4. Architecture et technologies
 
@@ -106,7 +106,7 @@ Les 48 règles sont conformes. Côté fonctionnalités, 35 sont conformes et F1.
 | Exploitation | [Script de lancement](start-stageensa.ps1) et [RUNBOOK](RUNBOOK.md) : Compose, API, Vite, comptes fictifs, partage, arrêt, dépannage | Démarrage reproductible le jour de la démonstration |
 | Extension LLM (optionnelle) | Assistant Passage : processus Python local (recherche locale, modèle NVIDIA) piloté par Spring (package `chat`), [documentation](../backend/rag/README.md) | Technologie « LLM » citée parmi les recommandations ; aucune fonctionnalité F ni règle RG n’en dépend |
 
-Organisation du code au 19 décembre 2026 : 103 fichiers Java hors tests (11 741 lignes), 45 fichiers TypeScript hors tests (5 849 lignes) et, pour l’extension optionnelle, 4 fichiers Python (473 lignes, tests compris) : un package par fonctionnalité (`accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared`, `demo` pour le jeu fictif et `chat` pour l’extension optionnelle). Les contrôleurs convertissent les DTO et délèguent ; les services portent transitions, autorisations contextualisées et verrous ; les requêtes de lecture (`*Queries`) appliquent le périmètre RG6 en SQL. Le temps passe par une `Clock` injectée (`SchoolTime`), ce qui rend les tests et le seed de démonstration déterministes.
+Organisation du code au 23 décembre 2026 : 107 fichiers Java hors tests (environ 12 500 lignes), 50 fichiers TypeScript hors tests (environ 9 800 lignes) et, pour l’extension optionnelle, 4 fichiers Python (473 lignes, tests compris) : un package par fonctionnalité (`accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared`, `demo` pour le jeu fictif et `chat` pour l’extension optionnelle). Les contrôleurs convertissent les DTO et délèguent ; les services portent transitions, autorisations contextualisées et verrous ; les requêtes de lecture (`*Queries`) appliquent le périmètre RG6 en SQL. Le temps passe par une `Clock` injectée (`SchoolTime`), ce qui rend les tests et le seed de démonstration déterministes.
 
 ## 5. Réalisation
 
@@ -137,7 +137,7 @@ Deux confirmations simultanées du même étudiant sont sérialisées par le ver
 
 La convention brouillon est créée à la confirmation (F4.1). L’entreprise désigne le tuteur, le sujet, les missions et la gratification (F4.2) ; un montant manquant est refusé avec un récapitulatif d’erreurs relié aux champs (RG25). La soumission envoie la convention à la coordination de la filière.
 
-À la validation, le PDF est composé à partir de l’instantané validé (`AgreementService.renderAgreement`, `PdfService.convention`) : en-tête de l’établissement et cartouche du numéro `CONV-AAAA-nnnn`, parties « entre les soussignés », sept articles (objet, période et lieu, missions renumérotées, encadrement, gratification au format « 4 000,00 MAD », statut du stagiaire, avenant), mention « Fait à Khouribga, le … » et cadres de signature nommés ; chaque page porte « Page x / y ». Le procès-verbal de soutenance et les pièces partagent le même en-tête et le même pied de page ; le PV présente les notes du jury en tableau et le résultat (note finale, mention, décision) dans un encadré. Exemples générés sur données fictives : [convention](rapport/exemples/convention-exemple.pdf), [procès-verbal](rapport/exemples/pv-exemple.pdf), [pièce](rapport/exemples/piece-exemple.pdf).
+À la validation, le PDF est composé à partir de l’instantané validé (`AgreementService.renderAgreement`, `PdfService.convention`) : en-tête aux deux logos, numéro `CONV-AAAA-nnnn`, bandeau des dates et de la ville, trois parties, sept articles (objet, période et lieu, missions renumérotées, encadrement, gratification au format « 4 000,00 MAD », statut du stagiaire, avenant), mention « Fait à Khouribga, le … » et cadres de signature nommés ; chaque page porte « Page x / y ». Le procès-verbal de soutenance et les pièces partagent le même en-tête et le même pied de page ; le PV présente les notes du jury en tableau et le résultat (note finale, mention, décision) dans un encadré. Quatre modèles Word de la même charte aident l’étudiant à rédiger ses pièces. Exemples générés sur données fictives : [convention](rapport/exemples/convention-exemple.pdf), [procès-verbal](rapport/exemples/pv-exemple.pdf), [CV](rapport/exemples/cv-exemple.pdf), [lettre](rapport/exemples/lettre-exemple.pdf), [rapport d’avancement](rapport/exemples/avancement-exemple.pdf), [rapport de stage](rapport/exemples/rapport-exemple.pdf).
 
 ### 5.3 Coordination : validations, soutenances et PV
 
@@ -181,19 +181,25 @@ Le coordinateur crée un enseignant et le responsable d’entreprise ajoute un t
 
 Ces choix sont détaillés dans la [spécification](specs/invitation.md) et la [décision d’architecture](adr/0001-courriels-sensibles.md).
 
-### 5.5 Jeu de démonstration
+### 5.5 Profil personnel
+
+![Profil](rapport/captures/16-profil.png)
+
+Chaque utilisateur complète son profil avec une photo, son CIN, son téléphone et son adresse universitaire. Le code Apogée, les compétences, les liens et le CV sont réservés à l’étudiant. Seul le titulaire voit ces données. Le nom des entreprises, enseignants et coordinateurs reste verrouillé, car il figure sur des dossiers validés (RG3). La photo est réencodée par le serveur, ce qui écarte un fichier déguisé et retire ses métadonnées.
+
+### 5.6 Jeu de démonstration
 
 Le profil `demo` (`demo/DemoSeeder`) recrée la base `stageensa_demo` et rejoue un historique fictif **par les services métier** : 42 étudiants, 12 entreprises, 28 offres, 71 candidatures, 18 conventions, 10 soutenances et une année 2025-2026 archivée. Une horloge de démonstration fixe les instants simulés pendant le seed sans jamais dépasser l’heure réelle, puis revient à l’heure système : les dates de la machine ne sont pas modifiées. Le détail et les comptes figurent dans [la démonstration](DEMONSTRATION.md).
 
 ## 6. Tests et résultats
 
-**État au 19 décembre 2026**
+**État au 23 décembre 2026**
 
 | Suite | Résultat |
 | --- | --- |
-| Backend, `clean verify` sur MySQL 8.4 et Mailpit jetables | **103 tests, 0 échec, 0 ignoré** |
-| Composants, Vitest | **26 tests** |
-| Bout en bout, Playwright sur Chrome | **34 parcours** : 21 de lecture, 8 d’écriture, 1 de captures, 4 de comparaison visuelle |
+| Backend, `clean verify` sur MySQL 8.4 et Mailpit jetables | **115 tests, 0 échec, 0 ignoré** |
+| Composants, Vitest | **31 tests** |
+| Bout en bout, Playwright sur Chrome | **74 parcours** : 59 de lecture et de décision, 10 d’écriture, 1 de captures, 4 de comparaison visuelle |
 | Script de lancement | **17 contrôles** |
 
 Par rapport à la recette du 12 décembre, les nouveaux tests couvrent les règles d’architecture, le cycle de vie des mots de passe, le chiffrement des courriels et l’annuaire de démonstration. La même commande contrôle maintenant la couverture, le format et les défauts connus du code Java. Le détail est dans la [recette du lot 0](lot-0/RECETTE.md). Les campagnes précédentes suivent, dans leur état d’origine.
@@ -248,7 +254,7 @@ Fuseau horaire : le JDK 21.0.8 (tzdata 2025b) plaçait Casablanca à UTC+01 en d
 
 ## 7. Conclusion et perspectives
 
-Les cinq objectifs de l’introduction sont atteints et prouvés par exécution. Sur les 36 fonctionnalités, 35 sont conformes et F1.5 reste à clarifier pour les rôles autres qu’étudiant. Les 48 règles sont conformes, avec une preuve dans la matrice issue des tests backend sur MySQL, des parcours e2e dans le navigateur ou de contrôles SQL. Les invariants concurrents sont tenus par la transaction et la base. Les quatre profils disposent d’écrans accessibles (0 violation axe) et utilisables sur mobile. Le jeu de démonstration est fictif et relançable.
+Les cinq objectifs de l’introduction sont atteints et prouvés par exécution. Sur les 36 fonctionnalités, 35 sont conformes et F1.5 reste à clarifier, car l’encadrant doit confirmer sa portée. Les 48 règles sont conformes, avec une preuve dans la matrice issue des tests backend sur MySQL, des parcours e2e dans le navigateur ou de contrôles SQL. Les invariants concurrents sont tenus par la transaction et la base. Les quatre profils disposent d’écrans accessibles (0 violation axe) et utilisables sur mobile. Le jeu de démonstration est fictif et relançable.
 
 Prolongements proposés :
 

@@ -1,27 +1,40 @@
 @startuml
+!include style.iuml
 title D7 — Composants de StageENSA (complément)
 left to right direction
+skinparam ranksep 35
+skinparam nodesep 25
 actor "Utilisateur" as U
-component "React / TypeScript" as UI
-node "Spring Boot / Java 21" {
-  component "Sécurité et contrôleurs REST" as API
-  component "Services transactionnels\nComptes · Offres · Candidatures\nConventions · Suivi · Soutenances" as S
-  component "Projections SQL et exports" as R
-  component "Génération PDF" as P
-  component "Spring Scheduler" as J
-  component "Spring Mail" as M
+component "React 19 / TypeScript\nécrans par rôle" as UI
+node "Spring Boot 3.5 / Java 21" {
+  component "Sécurité et contrôleurs REST\nsession, CSRF, DTO" as API
+  component "Services transactionnels\ncomptes et profils · offres · candidatures\nconventions · suivi · soutenances" as S
+  component "Lectures SQL, tableaux\nde bord et exports CSV" as R
+  component "Documents\ncontrôle PDF, accès, photos" as D
+  component "PdfService (OpenPDF)\nconvention, PV" as P
+  component "Tâches planifiées" as J
+  component "Répartiteur de courriels" as M
+  component "Assistant « Passage »\n(option hors énoncé)" as A
 }
-database "MySQL\nFlyway · Documents · Audit\nNotifications · File SMTP" as DB
+database "MySQL 8.4\nFlyway V1 à V4 · fichiers\nhistorique · file des courriels" as DB
 cloud "SMTP\nMailpit en développement" as SMTP
+component "Processus Python local\nrecherche dans l’énoncé" as PY
+cloud "API NVIDIA" as NIM
 U --> UI
-UI --> API : JSON et fichiers, session + CSRF
+UI --> API : JSON et fichiers
 API --> S
 API --> R
-S --> DB : JPA et transactions
+API --> D
+API ..> A
 S --> P : instantané
-R --> DB : agrégats
+S --> D
+S --> DB : JPA, JDBC, verrous
+R --> DB : lectures filtrées (RG6)
+D --> DB
 J --> S : échéances
-J --> DB : relire la file SMTP
 J --> M
+M --> DB : lire la file
 M --> SMTP
+A ..> PY : tubes privés
+PY ..> NIM : choix du passage
 @enduml

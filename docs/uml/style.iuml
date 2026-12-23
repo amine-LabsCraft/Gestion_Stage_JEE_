@@ -1,0 +1,79 @@
+' Style commun aux diagrammes StageENSA (couleurs de docs/ui, police sans empattement).
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #1D4E9A
+skinparam ArrowFontColor #22314A
+skinparam ArrowFontSize 12
+skinparam titleFontColor #1D4E9A
+skinparam titleFontSize 18
+skinparam titleFontStyle bold
+skinparam note {
+  BackgroundColor #FFF8EA
+  BorderColor #F2A72E
+}
+skinparam package {
+  BorderColor #8AA3CC
+  FontColor #1D4E9A
+}
+skinparam class {
+  BackgroundColor #F4F7FC
+  HeaderBackgroundColor #DCE6F5
+  BorderColor #1D4E9A
+  ArrowColor #1D4E9A
+}
+skinparam enum {
+  HeaderBackgroundColor #FBE4E6
+}
+skinparam entity {
+  BackgroundColor #F4F7FC
+  BorderColor #1D4E9A
+}
+skinparam state {
+  BackgroundColor #F4F7FC
+  BorderColor #1D4E9A
+  StartColor #1D4E9A
+  EndColor #D7192B
+}
+skinparam activity {
+  BackgroundColor #F4F7FC
+  BorderColor #1D4E9A
+  DiamondBackgroundColor #FFF8EA
+  DiamondBorderColor #F2A72E
+  StartColor #1D4E9A
+  EndColor #D7192B
+}
+skinparam swimlane {
+  BorderColor #8AA3CC
+  TitleFontColor #1D4E9A
+  TitleFontStyle bold
+}
+skinparam usecase {
+  BackgroundColor #F4F7FC
+  BorderColor #1D4E9A
+}
+skinparam actor {
+  BackgroundColor #DCE6F5
+  BorderColor #1D4E9A
+}
+skinparam component {
+  BackgroundColor #F4F7FC
+  BorderColor #1D4E9A
+}
+skinparam database {
+  BackgroundColor #DCE6F5
+  BorderColor #1D4E9A
+}
+skinparam sequence {
+  LifeLineBorderColor #8AA3CC
+  ParticipantBackgroundColor #DCE6F5
+  ParticipantBorderColor #1D4E9A
+  GroupBorderColor #1D4E9A
+  GroupHeaderFontColor #1D4E9A
+}
+skinparam legend {
+  BackgroundColor #FFF8EA
+  BorderColor #F2A72E
+}

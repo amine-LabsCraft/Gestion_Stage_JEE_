@@ -2,14 +2,15 @@
 
 L’extension Passage utilise les routes authentifiées `POST /api/chat`, `POST /api/chat/stream`, `POST /api/ingest` et `GET /api/health`. La [documentation de l’assistant](backend/rag/README.md#contrat-http) précise les événements SSE, les droits et les limites.
 
-Préfixe `/api/v1`. Le contrat exact (86 chemins, 96 opérations) est généré par l’application : Swagger UI sur `/api/v1/docs`, JSON sur `/api/v1/openapi`, copie versionnée dans [docs/api/openapi.json](docs/api/README.md). Cette page en résume les règles. Dates civiles ISO 8601, heures avec décalage, IDs numériques. L’autorisation combine rôle, propriété, filière, affectation/jury et année. Les actions métier ont un endpoint nommé afin de documenter précisément les transitions autorisées.
+Préfixe `/api/v1`. Le contrat exact (87 chemins, 100 opérations) est généré par l’application : Swagger UI sur `/api/v1/docs`, JSON sur `/api/v1/openapi`, copie versionnée dans [docs/api/openapi.json](docs/api/README.md). Cette page en résume les règles. Dates civiles ISO 8601, heures avec décalage, IDs numériques. L’autorisation combine rôle, propriété, filière, affectation/jury et année. Les actions métier ont un endpoint nommé afin de documenter précisément les transitions autorisées.
 
 | Routes | Opérations principales | Portée |
 | --- | --- | --- |
 | `/session/csrf`, `/session/login`, `/session/logout`, `/session/me` | Lecture du jeton CSRF, connexion, déconnexion, profil et rôles de session | Invité ou compte connecté selon méthode |
 | `/session/password/forgot`, `/session/password/check`, `/session/password/set`, `/me/password` | Oubli, contrôle du lien, choix et changement du mot de passe | Public avec CSRF, ou compte connecté pour `/me/password` |
 | `/coordination/teachers/{id}/invitation`, `/company/members/{id}/invitation` | Renvoyer une invitation | Coordination partageant une filière avec le créateur, ou responsable de l’entreprise |
-| `/registration/students`, `/registration/companies`, `/me/profile`, `/me/cv` | Inscription, profil, dépôt du CV | Inscription publique, profil propriétaire |
+| `/registration/students`, `/registration/companies`, `/me/cv` | Inscription, dépôt du CV | Inscription publique, CV propriétaire |
+| `/me/profile` (GET, PUT), `/me/photo` (GET, POST, DELETE) | Téléphone, CIN, adresse universitaire et photo pour les quatre rôles ; code Apogée, compétences et liens pour l’étudiant seulement | Titulaire du compte uniquement |
 | `/coordination/accounts`, `/coordination/teachers`, `/coordination/companies/{id}/decision` | Liste, activation/désactivation, création enseignant, validation/refus entreprise | Coordinations autorisées, filtrage par filière et périmètre entreprise |
 | `/catalog/offers`, `/catalog/offers/{id}`, `/company/offers`, `/company/offers/{id}/submit`, `/coordination/offers/{id}/decision` | Recherche paginée, détail, brouillon, soumission et décision motivée | Étudiant admissible, entreprise propriétaire et coordination de la filière |
 | `/offers/{id}/applications`, `/me/applications`, `/company/applications/{id}` | Candidater avec pièces et message, consulter les dossiers accessibles | Étudiant ou entreprise qui publie l’offre |

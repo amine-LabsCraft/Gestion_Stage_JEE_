@@ -1,49 +1,90 @@
 @startuml
+!include style.iuml
 title D1 — Cas d’utilisation de StageENSA
 left to right direction
-actor Étudiant as E
-actor Entreprise as C
-actor Enseignant as T
-actor Coordinateur as P
-actor Système as S
-rectangle StageENSA {
-  usecase "S’inscrire, se connecter et\ngérer son profil" as Account
-  usecase "Publier et gérer une offre" as Offer
-  usecase "Chercher une offre et candidater" as Apply
-  usecase "Traiter une candidature et\nplanifier l’entretien" as Review
-  usecase "Confirmer ou retirer\nune candidature" as Confirm
-  usecase "Compléter, valider, générer\net signer la convention" as Agreement
-  usecase "Affecter l’encadrant" as Assign
-  usecase "Déposer et commenter\nles rapports" as Follow
-  usecase "Évaluer le stagiaire" as Evaluate
-  usecase "Planifier la soutenance,\nsaisir les notes et valider le PV" as Defense
-  usecase "Consulter le tableau de bord" as Dash
-  usecase "Valider comptes et offres,\ngérer l’accès" as Moderate
-  usecase "Consulter l’historique, exporter,\nparamétrer et archiver" as Manage
-  usecase "Notifier, clôturer,\nexpirer et rappeler" as Jobs
+skinparam nodesep 4
+skinparam ranksep 50
+skinparam usecase {
+  FontSize 18
 }
-E -- Account
-C -- Account
-T -- Account
-P -- Account
-C -- Offer
-P -- Moderate
+skinparam actor {
+  FontSize 18
+}
+skinparam noteFontSize 16
+actor "Étudiant" as E
+actor "Entreprise" as C
+actor "Utilisateur\nconnecté" as U <<abstrait>>
+actor "Enseignant" as T
+actor "Coordinateur" as P
+actor "Système" as S
+rectangle StageENSA {
+  usecase "S’inscrire" as Register
+  usecase "Chercher une offre et candidater" as Apply
+  usecase "Retirer une candidature" as Withdraw
+  usecase "Confirmer une offre acceptée" as Confirm
+  usecase "Déposer les rapports" as Report
+  usecase "Consulter la soutenance et son résultat" as Result
+  usecase "Publier et gérer une offre" as Offer
+  usecase "Traiter une candidature,\nplanifier l’entretien" as Review
+  usecase "Compléter et soumettre la convention" as Fill
+  usecase "Évaluer le stagiaire (tuteur)" as Evaluate
+  usecase "Déposer la convention signée" as Sign
+  usecase "Commenter les rapports" as Comment
+  usecase "Se connecter, gérer son mot de passe" as Login
+  usecase "Gérer son profil et sa photo" as Profile
+  usecase "Lire ses notifications" as Notif
+  usecase "Déclarer une indisponibilité" as Busy
+  usecase "Saisir sa note de jury" as Grade
+  usecase "Consulter le tableau de bord" as Dash
+  usecase "Valider entreprises et offres,\ngérer les comptes" as Moderate
+  usecase "Valider ou refuser la convention" as Validate
+  usecase "Affecter l’encadrant" as Assign
+  usecase "Constituer le jury,\nplanifier la soutenance" as Schedule
+  usecase "Valider le procès-verbal" as Minutes
+  usecase "Exporter, consulter l’historique" as Manage
+  usecase "Paramétrer et archiver une année" as Year
+  usecase "Clôturer les offres, expirer\nles acceptations, relancer" as Jobs
+  usecase "Envoyer les courriels" as Mail
+}
+E -- Register
 E -- Apply
-C -- Review
+E -- Withdraw
 E -- Confirm
-C -- Agreement
-P -- Agreement
-E -- Agreement
-P -- Assign
-E -- Follow
-T -- Follow
-C -- Follow
-C -- Evaluate
-P -- Defense
-T -- Defense
-E -- Defense : consulter
+E -- Report
+E -- Result
 E -- Dash
-P -- Dash
-P -- Manage
-S -- Jobs
+E -- Sign
+C -- Register
+C -- Sign
+C -- Comment
+C -- Offer
+C -- Review
+C -- Fill
+C -- Evaluate
+U -- Login
+U -- Profile
+U -- Notif
+Comment -- T
+Busy -- T
+Grade -- T
+Sign -- P
+Dash -- P
+Moderate -- P
+Validate -- P
+Assign -- P
+Schedule -- P
+Minutes -- P
+Manage -- P
+Year -- P
+Jobs -- S
+Mail -- S
+note bottom of U
+  L’étudiant, l’entreprise, l’enseignant et le
+  coordinateur sont des utilisateurs connectés.
+end note
+note bottom of S
+  Confirmer crée la convention brouillon.
+  Valider la convention ou le procès-verbal
+  génère et conserve son PDF.
+end note
 @enduml

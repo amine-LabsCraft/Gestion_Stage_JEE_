@@ -1,12 +1,13 @@
 # Base de données — StageENSA
 
-MySQL 8.4 LTS, moteur InnoDB et schéma versionné par Flyway. Les identifiants techniques sont `BIGINT AUTO_INCREMENT`. Les états sont des `VARCHAR` à collation `ascii_bin` avec `CHECK` et des énumérations Java sérialisées par nom. Utiliser `DATETIME(6)` normalisé en UTC pour les événements et créneaux, `DATE` pour les dates civiles et `DECIMAL` pour montant, pondération et note. Utiliser `utf8mb4` pour les textes. Configurer explicitement l’isolation `READ COMMITTED` et le fuseau UTC côté connexion. Le calendrier civil utilise `Africa/Casablanca`. Le schéma compte **39 tables**.
+MySQL 8.4 LTS, moteur InnoDB et schéma versionné par Flyway. Les identifiants techniques sont `BIGINT AUTO_INCREMENT`. Les états sont des `VARCHAR` à collation `ascii_bin` avec `CHECK` et des énumérations Java sérialisées par nom. Utiliser `DATETIME(6)` normalisé en UTC pour les événements et créneaux, `DATE` pour les dates civiles et `DECIMAL` pour montant, pondération et note. Utiliser `utf8mb4` pour les textes. Configurer explicitement l’isolation `READ COMMITTED` et le fuseau UTC côté connexion. Le calendrier civil utilise `Africa/Casablanca`. Le schéma compte **40 tables**.
 
 | Migration | Contenu |
 | --- | --- |
 | `V1__schema.sql` | 38 tables, contraintes et index |
 | `V2__reference_data.sql` | Données de référence : filières, année, salles, critères, paramètres |
 | `V3__account_tokens.sql` | Table `account_token`, version des mots de passe, courriels chiffrés |
+| `V4__account_profile.sql` | Table `account_profile` (photo, CIN, téléphone, adresse universitaire) et code Apogée de l’étudiant |
 
 Une migration appliquée n’est jamais modifiée. Toute évolution doit conserver les invariants et mettre à jour D2, D6 et les migrations.
 
@@ -14,7 +15,7 @@ Une migration appliquée n’est jamais modifiée. Toute évolution doit conserv
 
 | Tables | Clés et invariants |
 | --- | --- |
-| `account`, `account_token`, `student`, `teacher`, `company`, `company_member`, `coordinator_program` | Normaliser l’e-mail dans un seul service, puis appliquer `UNIQUE(email_normalized)` avec `utf8mb4_0900_bin` sur la valeur canonique. Contrôler le rôle par `CHECK`. Statut d’activation séparé du statut de validation entreprise. Profils en composition et `student.number` unique. Plusieurs comptes entreprise peuvent être rattachés à une organisation. Accès des tuteurs limité aux dossiers assignés. |
+| `account`, `account_profile`, `account_token`, `student`, `teacher`, `company`, `company_member`, `coordinator_program` | Normaliser l’e-mail dans un seul service, puis appliquer `UNIQUE(email_normalized)` avec `utf8mb4_0900_bin` sur la valeur canonique. Contrôler le rôle par `CHECK`. Statut d’activation séparé du statut de validation entreprise. Profils en composition et `student.number` unique. Plusieurs comptes entreprise peuvent être rattachés à une organisation. Accès des tuteurs limité aux dossiers assignés. |
 | `program`, `academic_year`, `enrollment`, `room` | Années et filières stables. `enrollment(student_id, year_id)` unique avec filière, année d’étude, indicateur dernière année dérivé de la filière. Les dossiers historiques référencent une inscription précise. Salle avec code unique et état d’activation. |
 | `offer`, `offer_program`, `offer_skill`, `offer_review` | FK entreprise et année. Une filière minimale à la soumission. `offer_program` et `offer_skill` matérialisent les associations. Une décision par filière et tour, avec auteur, date et motif. `check(places > 0)` et cohérence structurelle des dates. La durée et les dates limites liées à `Clock` se contrôlent dans le service. |
 | `application`, `interview`, `document`, `document_content` | `UNIQUE(student_id, offer_id)` permanent. Les trois clés étudiant, année et type sont `NOT NULL`. La colonne générée `confirmed_guard` vaut `1` si l’état est `CONFIRMEE` et `NULL` sinon. `UNIQUE(student_id, year_id, offer_type, confirmed_guard)` laisse coexister les dossiers non confirmés et protège RG23. Année et type figés par FK composite vers une clé unique de l’offre. Échéance persistée à l’acceptation. Stocker les pièces en `LONGBLOB` avec métadonnées distinctes. [Colonnes générées](https://dev.mysql.com/doc/refman/8.4/en/create-table-generated-columns.html) · [Index uniques](https://dev.mysql.com/doc/refman/8.4/en/create-index.html) |
@@ -53,3 +54,17 @@ La migration est additive : V1 et V2 ne changent pas, et les comptes antérieurs
 - **Créateur d’origine** : la première ligne `INVITATION` d’un compte identifie qui l’a invité, même si le lien a expiré. Ne pas la purger tant que l’invitation est en attente : le droit de renvoi en dépend.
 - **Corps chiffré** : AES-GCM, authentifié avec l’identifiant du jeton et le destinataire. Il est effacé après l’envoi, la révocation ou l’expiration.
 - `sensitive` est un mot réservé de MySQL 8.4 : l’entourer d’accents graves dans le SQL.
+
+## Migration V4 · profil personnel
+
+La migration est additive : aucune colonne n’est modifiée ni supprimée.
+
+| Élément | Rôle |
+| --- | --- |
+| `account_profile` | Une ligne au plus par compte : téléphone, adresse universitaire, CIN, photo et sa version. Supprimée avec le compte |
+| `student.apogee_code` | Code Apogée, réservé à l’étudiant, unique, 6 à 10 chiffres (`CHECK`) |
+| `ck_profile_cin` | Une ou deux lettres puis 4 à 7 chiffres |
+
+- Les téléphones déjà saisis par les étudiants sont recopiés dans `account_profile`. La colonne `student.phone` reste en place mais n’est plus lue.
+- Seul le titulaire lit et modifie ces données (`ProfileService`). Seul le code Apogée est unique en base ; le CIN et l’adresse universitaire ne le sont pas.
+- La photo est décodée, recadrée puis réencodée en JPEG avant l’enregistrement. Les métadonnées du fichier d’origine sont perdues.

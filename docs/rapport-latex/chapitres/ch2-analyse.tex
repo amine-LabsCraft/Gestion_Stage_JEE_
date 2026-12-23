@@ -16,8 +16,8 @@ L'énoncé définit quatre profils humains et un acteur technique. Le tableau~\r
 \textbf{Acteur} & \textbf{Besoins principaux (références de l'énoncé)} \\
 \midrule
 \endhead
-Étudiant & S'inscrire (F1.1), gérer son profil et son CV (F1.5), chercher et filtrer les offres (F2.4), candidater (F3.1), suivre et retirer ses candidatures (F3.2, F3.5), confirmer un stage (F3.6), déposer la convention signée, les rapports et le rapport final (F4.5, F5.2, F6.1), consulter son tableau de bord (F7.2). \\
-Entreprise & S'inscrire et attendre la validation (F1.2), publier des offres (F2.1, F2.2), traiter les candidatures et planifier des entretiens (F3.3, F3.4), compléter la convention (F4.2), commenter et évaluer par l'intermédiaire de ses tuteurs (F5.3, F5.4). \\
+Étudiant & S'inscrire (F1.1), gérer son profil, sa photo et son CV (F1.5), chercher et filtrer les offres (F2.4), candidater (F3.1), suivre et retirer ses candidatures (F3.2, F3.5), confirmer un stage (F3.6), déposer la convention signée, les rapports et le rapport final (F4.5, F5.2, F6.1), consulter son tableau de bord (F7.2). \\
+Entreprise & S'inscrire et attendre la validation (F1.2), compléter son profil (F1.5), publier des offres (F2.1, F2.2), traiter les candidatures et planifier des entretiens (F3.3, F3.4), compléter la convention (F4.2), commenter et évaluer par l'intermédiaire de ses tuteurs (F5.3, F5.4). \\
 Enseignant & Encadrer, commenter les rapports d'avancement (F5.3), siéger en jury et saisir ses notes (F6.5), déclarer ses indisponibilités. \\
 Coordinateur & Valider les comptes, les offres et les conventions (F1.6, F2.3, F4.3), affecter les encadrants (F5.1), constituer les jurys et planifier les soutenances (F6.2, F6.3), valider le PV, piloter, exporter et consulter l'historique (F7.3 à F7.5), gérer les paramètres et les années universitaires. \\
 Système & Clore les offres échues (RG13), faire expirer les acceptations non confirmées (RG22), alerter avant le début d'un stage sans convention signée (RG28), relancer les rapports en retard (RG33), envoyer les courriels en file (F7.1). \\
@@ -42,8 +42,8 @@ L'énoncé organise les fonctionnalités en sept modules. Les tableaux suivants 
 \input{generes/fonctionnalites}
 }
 
-\begin{alerte}[title=Point ouvert : F1.5]
-L'énoncé décrit la gestion du profil en ne détaillant que les champs de l'étudiant : CV au format PDF, compétences et liens. L'implémentation actuelle réserve donc l'édition du profil à l'étudiant. L'entreprise gère son équipe de tuteurs, l'enseignant est créé par le coordinateur et le coordinateur par l'amorçage. Étendre l'édition aux trois autres rôles modifierait le périmètre : une entreprise pourrait, par exemple, changer sa raison sociale après sa validation (RG3). La décision a été demandée à l'encadrant ; l'extension est prête à être appliquée si elle est retenue.
+\begin{alerte}[title=Profil des quatre rôles : F1.5]
+L'énoncé détaille surtout le profil de l'étudiant : CV au format PDF, compétences et liens. À la demande du binôme, chaque utilisateur peut aussi compléter son propre profil avec une photo, son numéro de CIN, son téléphone et son adresse électronique universitaire. Le code Apogée s'ajoute pour l'étudiant seulement. Le nom d'un compte entreprise, enseignant ou coordinateur reste en revanche verrouillé, car il figure sur des dossiers déjà validés (RG3) ; sa correction passe par la coordination. Cette lecture de F1.5 est soumise à l'encadrant.
 \end{alerte}
 
 \section{Règles de gestion}

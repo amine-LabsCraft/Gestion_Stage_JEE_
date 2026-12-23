@@ -1,32 +1,46 @@
 @startuml
+!include style.iuml
+skinparam maxMessageSize 270
 title D3 S2 — Valider une convention et générer le PDF
-actor Coordinateur as C
-boundary REST
-control "Service Conventions" as S
-database MySQL as DB
-participant "Générateur PDF" as P
-C -> REST : POST conventions/{id}/decision
-REST -> S : décider(convention, choix, motif)
-group Transaction — verrou et autorisation
-  S -> DB : vérifier année / filière et verrouiller la convention
-  alt Refus avec motif, dossier A_VALIDER
-    S -> DB : REFUSEE, audit, notification et file SMTP
-  else Validation avant début, dossier complet et A_VALIDER
-    S -> DB : réserver CONV-ANNEE-NNNN, figer les champs
-    S -> P : formater instantané
-    alt PDF correctement généré
-      P --> S : octets
-      S -> DB : PDF privé, VALIDEE, audit, notification et file SMTP
-    else Échec PDF
-      P --> S : exception contrôlée
-      S -> DB : rollback intégral
+actor "Coordinateur" as C
+boundary "API REST" as API
+control "AgreementService" as S
+participant "AgreementNumbering" as N
+participant "PdfService" as P
+participant "DocumentService" as D
+database "MySQL" as DB
+C -> API : POST /agreements/{id}/decision (choix, motif)
+API -> S : decide(acteur, convention, choix, motif)
+group Transaction
+  S -> DB : vérifier la filière du coordinateur (RG6)
+  S -> DB : verrouiller l’année (partagé) puis la convention
+  alt Refus avec motif, convention A_VALIDER
+    S -> DB : REFUSEE, historique, notifications et file des courriels
+    S --> API : décision enregistrée
+  else Validation avant la date de début, convention A_VALIDER
+    S -> N : next(première année)
+    N -> DB : incrémenter la séquence de l’année
+    N --> S : CONV-AAAA-NNNN
+    S -> DB : lire les parties et composer l’instantané
+    S -> P : convention(instantané)
+    alt PDF composé
+      P --> S : octets du PDF
+      S -> D : storeGenerated(CONVENTION, octets)
+      D -> DB : document privé et empreinte SHA-256
+      S -> DB : VALIDEE, numéro et instantané figés,\nhistorique, notifications et file des courriels
+      S --> API : décision enregistrée
+    else Échec de la composition
+      P --> S : exception
+      S -> DB : annulation complète, numéro non consommé
+      S --> API : erreur interne journalisée
     end
-  else Action invalide ou hors périmètre
-    S --> REST : problème HTTP
+  else État incompatible, date dépassée ou motif absent
+    S --> API : code métier, aucune écriture
   end
 end
-C -> REST : GET conventions/{id}/pdf
-REST -> S : vérifier accès et lire le PDF stocké
-S --> REST : PDF de la version validée
-REST --> C : fichier PDF
+API --> C : résultat ou problème HTTP
+C -> API : GET /documents/{documentId}
+API -> D : contrôler l’accès et lire le PDF enregistré
+D -> DB : lecture du contenu
+API --> C : PDF de la version validée, jamais recomposé
 @enduml

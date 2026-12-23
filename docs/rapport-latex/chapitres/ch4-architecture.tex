@@ -42,11 +42,9 @@ Chaque couche a une responsabilité précise :
 
 \section{Diagramme de composants (D7)}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{uml/D7-composants.pdf}
-\caption{D7 -- Diagramme de composants (complément)}\label{fig:d7}
-\end{figure}
+\planche{uml/D7-composants.pdf}{D7 -- Diagramme de composants (complément)}{fig:d7}
+
+La figure~\ref{fig:d7} montre les composants réellement déployés : l'interface React, l'API et ses modules, la base MySQL, le serveur de courriel et le stockage des documents. L'assistant documentaire y figure comme un composant facultatif, dont aucun parcours métier ne dépend.
 
 \section{Choix technologiques}
 
@@ -65,7 +63,7 @@ Base de données & MySQL 8.4 LTS (InnoDB), Flyway & Verrous de lignes (\texttt{F
 Persistance & Hibernate en mode \code{validate}, JdbcTemplate pour les projections & Le schéma est défini par les migrations, jamais généré ; les lectures agrégées restent en SQL explicite \\
 Authentification & Session Spring Security, cookie HttpOnly, CSRF par cookie \code{XSRF-TOKEN}, BCrypt & Un seul client navigateur sur la même origine ; révocation immédiate d'un compte désactivé \\
 Mots de passe & Invitation et réinitialisation par lien à usage unique ; empreinte SHA-256 du jeton en base, courriel en attente chiffré en AES-GCM & Le titulaire est seul à connaître son mot de passe \\
-Documents & OpenPDF (génération), PDFBox (contrôle des dépôts et des tests) & Bibliothèques libres compatibles Java 21 ; composition côté serveur \\
+Documents & OpenPDF (génération), PDFBox (contrôle des dépôts et des tests) & Bibliothèques libres compatibles Java 21 ; composition côté serveur, aux couleurs de l'école \\
 Courriels & Spring Mail, file \code{mail\_outbox}, Mailpit en développement & Envoi hors transaction avec reprise ; aucun courriel réel en test \\
 Interface & React 19, TypeScript 6 (mode strict), Vite 8, React Router 7 & Écrans par fonctionnalité, client HTTP commun, typage de bout en bout \\
 Tests & JUnit 5 sur MySQL réel, Spring Security Test, Vitest et Testing Library, Playwright et axe-core & Concurrence et agrégations vérifiées sur le vrai moteur ; accessibilité contrôlée automatiquement \\
@@ -78,7 +76,7 @@ Modélisation & PlantUML & Diagrammes versionnés avec le code \\
 \section{Organisation du code}
 
 \subsection{Backend}
-Le backend compte 103 fichiers Java (environ 11\,700 lignes), répartis en un package par fonctionnalité :
+Le backend compte 107 fichiers Java (environ 12\,500 lignes), répartis en un package par fonctionnalité :
 
 \begin{lstlisting}[numbers=none, caption={Organisation des packages du backend}, label=lst:packages]
 ma.ensa.stageensa
@@ -97,7 +95,7 @@ ma.ensa.stageensa
 Le temps n'est jamais lu directement : il passe par une \code{Clock} injectée (\code{SchoolTime}). Les instants sont stockés en UTC et les dates civiles suivent le fuseau \code{Africa/Casablanca}. Ce choix rend les tests et le jeu de démonstration déterministes.
 
 \subsection{Frontend}
-Le frontend compte 45 fichiers TypeScript hors tests (environ 5\,800 lignes). Il repose sur un client HTTP commun, qui gère la session, le jeton CSRF et les erreurs au format \code{application/}\allowbreak\code{problem+json}, et sur des modules par fonctionnalité (\code{features/}\allowbreak\code{student}, \code{company}, \code{coordination}, \code{defenses}, \code{agreements}\ldots). Des composants accessibles partagés complètent l'ensemble. Une quarantaine de routes couvrent les quatre profils ; une route interdite à un rôle affiche « Page introuvable ».
+Le frontend compte 50 fichiers TypeScript hors tests (environ 9\,800 lignes). Il repose sur un client HTTP commun, qui gère la session, le jeton CSRF et les erreurs au format \code{application/}\allowbreak\code{problem+json}, et sur des modules par fonctionnalité (\code{features/}\allowbreak\code{student}, \code{company}, \code{coordination}, \code{defenses}, \code{agreements}\ldots). Des composants accessibles partagés complètent l'ensemble. Une quarantaine de routes couvrent les quatre profils ; une route interdite à un rôle affiche « Page introuvable ».
 
 \section{Mécanismes transverses}
 
@@ -125,7 +123,7 @@ Chaque traitement est rejouable sans doublon grâce à des clés fonctionnelles 
 Une action métier enregistre, dans sa propre transaction, la notification interne et une ligne de la file \code{mail\_outbox}. Le répartiteur réserve ensuite chaque ligne par une mise à jour conditionnelle, avec un bail de cinq minutes, puis l'envoie par SMTP hors transaction. Un échec est retenté ; un état d'échec définitif reste observable. Les convocations portent un numéro de révision, si bien qu'un changement de salle produit un nouveau message, alors qu'une simple reprise n'en produit aucun.
 
 \subsection{API REST et documentation}
-L'API expose 80 chemins et 90 opérations sous le préfixe \code{/api/v1}. Les actions métier ont des routes nommées, par exemple \code{/applications/\{id\}/}\allowbreak\code{confirm} ou \code{/agreements/\{id\}/}\allowbreak\code{decision}, plutôt que des mises à jour génériques, ce qui documente chaque transition. Les erreurs suivent le format \code{ProblemDetail} avec un code métier stable, par exemple \code{TYPE\_ALREADY\_CONFIRMED}, \code{DEFENSE\_BOOKING\_CONFLICT} ou \code{YEAR\_ARCHIVED}. Le contrat OpenAPI 3.1 est servi sur \code{/api/v1/openapi}, Swagger UI sur \code{/api/v1/docs}, et une copie exportée est versionnée dans le dépôt pour l'import dans Postman.
+L'API expose 87 chemins et 100 opérations sous le préfixe \code{/api/v1}. Les actions métier ont des routes nommées, par exemple \code{/applications/\{id\}/}\allowbreak\code{confirm} ou \code{/agreements/\{id\}/}\allowbreak\code{decision}, plutôt que des mises à jour génériques, ce qui documente chaque transition. Les erreurs suivent le format \code{ProblemDetail} avec un code métier stable, par exemple \code{TYPE\_ALREADY\_CONFIRMED}, \code{DEFENSE\_BOOKING\_CONFLICT} ou \code{YEAR\_ARCHIVED}. Le contrat OpenAPI 3.1 est servi sur \code{/api/v1/openapi}, Swagger UI sur \code{/api/v1/docs}, et une copie exportée est versionnée dans le dépôt pour l'import dans Postman.
 
 \section{Environnement d'exécution}
 

@@ -1,40 +1,38 @@
 @startuml
+!include style.iuml
+skinparam wrapWidth 165
 title D4 — Parcours complet d’un PFE
+|Étudiant|
+|Entreprise|
+|Coordinateur|
+|Système|
+|Enseignant|
 |Entreprise|
 start
-:Créer le brouillon d’offre;
 repeat
+  :Rédiger ou corriger l’offre;
   :Soumettre l’offre;
   |Coordinateur|
-  :Examiner l’offre pour la filière;
-  if (Offre refusée ?) then (oui)
-    :Renseigner le motif;
-    |Entreprise|
-    if (Corriger et soumettre à nouveau ?) then (oui)
-      :Corriger le brouillon;
-    else (non)
-      stop
-    endif
-  endif
-repeat while (Offre encore refusée ou à corriger ?) is (oui) not (non)
-|Coordinateur|
-:Publier après toutes les validations;
+  :Examiner l’offre pour sa filière;
+repeat while (Approuvée par toutes les filières ?) is (non, motif) not (oui)
+|Système|
+:Publier l’offre au catalogue;
 |Étudiant|
-:Rechercher et candidater;
+:Chercher et candidater;
 |Entreprise|
-:Examiner et organiser l’entretien;
+:Examiner la candidature et tenir l’entretien;
 if (Candidature acceptée ?) then (oui)
-  :Réserver une place;
+  :Accepter : une place est réservée;
 else (non)
-  :Refuser et notifier le motif;
+  :Refuser avec un motif;
   stop
 endif
 |Étudiant|
-if (Confirmation avant l’échéance ?) then (oui)
+if (Confirmée à temps ?) then (oui)
   :Confirmer l’offre choisie;
 else (non)
   |Système|
-  :Expirer la proposition et libérer la place;
+  :Expirer l’acceptation, libérer la place;
   stop
 endif
 |Système|
@@ -42,53 +40,45 @@ endif
 :Créer la convention brouillon;
 |Entreprise|
 repeat
-  :Compléter ou corriger la convention;
+  :Compléter ou corriger la convention (tuteur, sujet, missions);
   :Soumettre la convention;
   |Coordinateur|
-  :Décider et tracer;
-repeat while (Refus avec nouvelle soumission ?) is (oui) not (non)
-if (Convention validée ?) then (oui)
-  :Valider la convention;
-else (non)
-  stop
-endif
+  :Examiner la convention;
+repeat while (Convention validée ?) is (non, motif) not (oui)
 |Système|
-:Générer le PDF de la version validée;
+:Numéroter et générer le PDF;
+' COUPE
 |Coordinateur|
-:Affecter un encadrant;
-|Étudiant|
-if (Version signée déposée ?) then (oui)
-  :Commencer après signature;
-else (non)
-  |Système|
-  :Rappeler la signature au coordinateur;
-  :Stage bloqué;
-  stop
-endif
+:Affecter l’encadrant;
+|Système|
+while (Version signée déposée ?) is (non)
+  :Alerter le coordinateur 7 jours avant le début;
+endwhile (oui)
+:Ouvrir le suivi du stage;
 |Étudiant|
 :Déposer les rapports d’avancement;
 |Enseignant|
-:Commenter les rapports;
+:Commenter les rapports (encadrant);
 |Entreprise|
-:Commenter et évaluer le stage terminé;
+:Commenter, puis évaluer après la fin du stage (tuteur);
 |Étudiant|
-:Déposer le rapport final PDF;
+:Déposer le rapport final;
 |Coordinateur|
-:Constituer le jury;
+:Constituer le jury de trois enseignants;
 repeat
-  :Proposer un créneau et une salle;
+  :Proposer une salle et un créneau;
   |Système|
-  :Contrôler les disponibilités;
+  :Contrôler la salle et les jurés;
 repeat while (Conflit d’horaire ?) is (oui) not (non)
-:Notifier le jury et l’étudiant;
+:Convoquer l’étudiant et le jury;
 |Enseignant|
-:Saisir les trois notes du jury;
+:Soutenance : chaque juré saisit sa note;
 |Système|
 :Calculer la note finale et la mention;
 |Coordinateur|
-:Valider et verrouiller le procès-verbal;
+:Valider le procès-verbal;
 |Système|
-:Générer le PDF du PV;
+:Verrouiller les notes, générer le PDF du PV;
 |Étudiant|
 :Consulter le résultat;
 stop

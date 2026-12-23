@@ -142,7 +142,7 @@ Mode développement, sur la base `stageensa` :
 cd backend; .\mvnw.cmd -B -ntp spring-boot:run
 ```
 
-Les migrations Flyway V1 à V3 s'appliquent au premier démarrage. Si aucun coordinateur n'existe, un compte d'amorçage est créé à partir des variables `STAGEENSA_BOOTSTRAP_COORDINATOR_*`.
+Les migrations Flyway V1 à V4 s'appliquent au premier démarrage. Si aucun coordinateur n'existe, un compte d'amorçage est créé à partir des variables `STAGEENSA_BOOTSTRAP_COORDINATOR_*`.
 
 Mode démonstration avec le jar, comme le jour de la soutenance :
 
@@ -282,6 +282,7 @@ Les scénarios détaillés sont dans [TESTING.md](../TESTING.md), et les preuves
 | --- | --- | --- |
 | `Port 8080 occupé par un autre programme` | Un autre projet, souvent un conteneur Docker, utilise ce port | Rien à faire : le lanceur prend le port libre suivant pour l'API. L'adresse du site ne change pas |
 | `Le port 5173 appartient à un autre programme` | Un autre serveur occupe le port du site | `.\docs\start-stageensa.ps1 -Status`, puis `-Stop`, ou `-WebPort 5174` |
+| `Method 'GET' is not supported` ou un écran récent qui ne charge pas | L'interface se met à jour seule, mais l'API tourne encore avec l'ancienne version | `.\docs\start-stageensa.ps1 -Stop`, puis `.\docs\start-stageensa.ps1`. Les données sont conservées. |
 | `Le moteur Docker ne répond pas` | Docker Desktop arrêté | Démarrer Docker Desktop. Le script tente de le lancer lui-même. |
 | `Communications link failure` dans `.run\backend.log` | MySQL arrêté ou mauvais port | `docker compose ps`. Vérifier `STAGEENSA_DB_PORT` (3307 avec Docker). |
 | `Seed de démonstration refusé : la base « … » ne se termine pas par _demo` | Seed demandé sur une base de travail | Utiliser `stageensa_demo` ou un autre nom en `_demo` |
@@ -291,7 +292,7 @@ Les scénarios détaillés sont dans [TESTING.md](../TESTING.md), et les preuves
 | `Blocked request. This host … is not allowed` sur l'adresse partagée | Interface lancée sans autoriser le domaine du tunnel | Relancer la commande complète du § 3.5 |
 | `STAGEENSA_MAIL_KEY doit contenir 32 octets en Base64` | Clé absente d'un ancien `.env` | Lancer avec le script ou la commande du § 3.5, ou ajouter la clé (§ 10) |
 | Heures de soutenance décalées d'une heure | JDK antérieur à 21.0.13 (base de fuseaux de Casablanca) | Installer JDK 21.0.13 ou plus récent |
-| `403` sur une requête POST faite à la main | Jeton CSRF absent | Lire `/api/v1/session/csrf` et renvoyer l'en-tête `X-XSRF-TOKEN` avec le cookie |
+| `403` sur une requête POST faite à la main | Jeton CSRF absent | Appeler `GET /api/v1/session/csrf`, puis recopier la valeur du **cookie** `XSRF-TOKEN` dans l'en-tête `X-XSRF-TOKEN`. La valeur change à la connexion : la relire. Exemple complet dans le [README](../README.md#15-api) |
 | « Try it out » dans Swagger renvoie `401` ou `403` | La page est publique, mais les routes métier exigent une session et le jeton CSRF | Se connecter dans l'application, puis ouvrir Swagger par la même origine : http://127.0.0.1:5173/api/v1/docs. Les cookies de session sont alors partagés. |
 | Aucun courriel dans Mailpit | SMTP mal dirigé ou tâches planifiées désactivées | `STAGEENSA_SMTP_HOST` et `STAGEENSA_SMTP_PORT` vers Mailpit, `STAGEENSA_JOBS_ENABLED=true`. Envoi environ 10 s après l'action. |
 | Le script refuse de s'exécuter | Politique d'exécution de PowerShell | Lancer `docs\start-stageensa.cmd`, ou `powershell -ExecutionPolicy Bypass -File docs\start-stageensa.ps1` |
@@ -346,7 +347,7 @@ Si le lien a expiré, la personne qui a le droit d'inviter peut le renvoyer. Un 
 1. Garder `STAGEENSA_DEMO_SEED=false` : le seed efface la base.
 2. Arrêter les anciennes instances, puis sauvegarder la base.
 3. Restaurer la sauvegarde sur une instance isolée pour la vérifier.
-4. Configurer la clé et démarrer la nouvelle version. Flyway applique V3.
+4. Configurer la clé et démarrer la nouvelle version. Flyway applique les migrations manquantes (V3, puis V4).
 5. Contrôler l'historique Flyway et la connexion d'un compte antérieur.
 
 Pour revenir en arrière, arrêter l'application, restaurer la sauvegarde V2 sur une instance distincte, la contrôler, puis y connecter l'ancienne version. Invalider les sessions et les liens en circulation. Ne jamais modifier une migration déjà appliquée. Ce retour arrière n'a pas été testé de bout en bout. Si des données ont été écrites depuis la mise à jour, préférer une nouvelle migration corrective.

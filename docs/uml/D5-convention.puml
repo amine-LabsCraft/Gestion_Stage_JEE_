@@ -1,21 +1,29 @@
 @startuml
+!include style.iuml
 title D5 — États de la convention (RG24 à RG31)
-[*] --> BROUILLON : création automatique après confirmation
-BROUILLON --> BROUILLON : compléter [entreprise du dossier]
-BROUILLON --> A_VALIDER : soumettre [tuteur, missions, sujet, période, gratification valide]
-A_VALIDER --> VALIDEE : valider par coordinateur [avant début]\n/ numéro, PDF, audit, notifications
-A_VALIDER --> REFUSEE : refuser [motif] / audit et notifications
-REFUSEE --> BROUILLON : reprendre le dossier / audit
-VALIDEE --> SIGNEE : enregistrer PDF signé [tuteur et encadrant]
-BROUILLON --> ANNULEE : annuler [décision tracée]
-A_VALIDER --> ANNULEE : annuler [décision tracée]
-REFUSEE --> ANNULEE : annuler [décision tracée]
-VALIDEE --> ANNULEE : annuler [décision tracée]
-VALIDEE --> VALIDEE : rappel J−7 si non signée
-SIGNEE --> SIGNEE : avenant approuvé / version autonome et audit
-ANNULEE --> [*]
-note right of SIGNEE
-  Original et PDF validé immuables.
-  Signature et affectation autorisent le suivi.
-end note
+hide empty description
+state "BROUILLON" as B
+state "A_VALIDER" as A
+state "VALIDEE" as V
+state "SIGNEE" as S
+state "REFUSEE" as R
+state "ANNULEE" as U
+[*] -> B : confirmation de la candidature\n/ création automatique
+B --> B : compléter [responsable de l’entreprise]
+B --> A : soumettre [tuteur, sujet\net missions renseignés]\n/ nouveau tour, notifier
+A --> V : valider [avant la date de début]\n/ numéro, instantané, PDF, notifications
+A -> R : refuser [motif]\n/ tracer et notifier
+R -up-> B : compléter\nà nouveau / tracer
+V --> S : déposer le PDF signé\n[tuteur désigné, encadrant affecté]
+S --> S : avenant approuvé\n/ version tracée
+B --> U : annuler [motif]
+A --> U : annuler [motif]
+R --> U : annuler [motif]
+V --> U : annuler [motif]
+S --> [*]
+U --> [*]
+legend bottom
+SIGNEE : le numéro, l’instantané et le PDF validé ne changent plus ; le suivi du stage est ouvert.
+Tant que la convention n’est ni signée ni annulée, une alerte part 7 jours avant le début (RG28).
+end legend
 @enduml

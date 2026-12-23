@@ -30,14 +30,17 @@ cd docs/rapport-latex; tectonic -X compile StageENSA-Rapport-JEE.tex
 
 Avec MiKTeX ou TeX Live, `xelatex StageENSA-Rapport-JEE.tex` deux fois donne le même résultat. Le document utilise les polices TeX Gyre Termes et Heros ainsi que DejaVu Sans Mono, toutes fournies avec les distributions TeX. Le projet est aussi compilable sur Overleaf, avec le compilateur XeLaTeX.
 
-Les diagrammes de `figures/uml/` ont été convertis depuis `docs/uml/rendered/*.svg` avec PyMuPDF. Après une modification des SVG, les reconvertir :
+Les diagrammes de `figures/uml/` viennent de `docs/uml/rendered/*.svg`. Après une [régénération](../uml/README.md#régénérer), les reconvertir avec Chrome installé :
 
 ```powershell
-python -I -c "import pymupdf,glob,os; [pymupdf.open('pdf', pymupdf.open(f).convert_to_pdf()).save('docs/rapport-latex/figures/uml/'+os.path.basename(f)[:-4]+'.pdf') for f in glob.glob('docs/uml/rendered/*.svg')]"
+node docs/rapport-latex/outils/convertir_svg.mjs
 ```
+
+## Pages en paysage
+
+`\planche{fichier}{légende}{label}` place une figure seule sur une page horizontale, juste après la page en cours. `\deuxplanches` en met deux côte à côte. Ne pas les appeler avant un extrait de code qui passe d'une page à l'autre : la page horizontale couperait l'extrait.
 
 ## À compléter avant la remise
 
 - Faire relire la dédicace et les remerciements, qui sont personnels.
-- Si le rapport est remis en binôme, ajouter le second nom dans la macro `\Auteur` de `StageENSA-Rapport-JEE.tex`.
 - Mettre à jour les chiffres (tests, statuts) si une nouvelle recette est menée, puis recompiler.

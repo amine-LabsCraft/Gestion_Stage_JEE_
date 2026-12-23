@@ -1,46 +1,57 @@
 @startuml
+!include style.iuml
+skinparam maxMessageSize 270
 title D3 S1 — Candidater, accepter et confirmer
-actor Étudiant as E
-actor Entreprise as C
-boundary "REST" as API
-control "Service Candidatures" as Service
-database MySQL as DB
-E -> API : POST offre/candidatures (CV, lettre, message)
-API -> Service : postuler(compte, offre, pièces)
-group Transaction — création
-  Service -> DB : contrôler l’année et verrouiller l’inscription
-  Service -> DB : vérifier filière, niveau, plafond, délai et unicité
-  alt Offre admissible et place ouverte à la candidature
-    Service -> DB : dossier SOUMISE et pièces
+actor "Étudiant" as E
+actor "Entreprise" as C
+boundary "API REST" as API
+control "ApplicationService" as S
+database "MySQL" as DB
+== Candidature (F3.1) ==
+E -> API : POST /offers/{id}/applications (CV, lettre, message)
+API -> S : apply(acteur, offre, pièces)
+group Transaction
+  S -> DB : verrouiller l’année (partagé) puis l’étudiant
+  S -> DB : contrôler filière, offre publiée, date limite, dernière année,\nunicité et plafond de candidatures actives
+  alt Contrôles satisfaits
+    S -> DB : pièces, candidature SOUMISE, historique, notification
+    S --> API : identifiant
+    API --> E : 201 Créé
   else Contrôle en échec
-    Service --> API : erreur métier, aucune écriture
+    S --> API : code métier, aucune écriture
+    API --> E : 404, 409 ou 400
   end
 end
-C -> API : Examiner, programmer l’entretien puis accepter
-API -> Service : appliquer chaque transition
-group Transaction par action
-  Service -> DB : vérifier entreprise et verrouiller étudiant puis offre
-  Service -> DB : vérifier état et place, fixer expiration
-  Service -> DB : écrire notification interne et file SMTP
+== Traitement par l’entreprise (F3.3, F3.4) ==
+C -> API : POST /applications/{id}/review, puis /interview, puis /accept
+API -> S : review, scheduleInterview, accept
+group Une transaction par action
+  S -> DB : vérifier l’entreprise, verrouiller l’année puis l’étudiant
+  opt Acceptation
+    S -> DB : verrouiller l’offre et compter les places réservées
+    S -> DB : ACCEPTEE et échéance de confirmation
+  end
+  S -> DB : notification interne et file des courriels
 end
-E -> API : POST candidatures/{id}/confirm
-API -> Service : confirmer(compte, id)
+== Confirmation (F3.6, F4.1) ==
+E -> API : POST /applications/{id}/confirm
+API -> S : confirm(acteur, candidature)
 group Transaction — choix définitif
-  Service -> DB : verrouiller année, inscription et offres par ID
-  Service -> DB : revérifier expiration et unicité année/type
-  alt Déjà confirmée par le même étudiant
-    DB --> Service : convention existante
-    Service --> API : convention retrouvée
-  else Acceptation valide
-    Service -> DB : CONFIRMEE, annuler autres acceptations de l’année
-    Service -> DB : libérer places et clôturer l’offre pleine
-    Service -> DB : créer l’unique convention BROUILLON
-    Service -> DB : historique et notifications
-    DB --> Service : commit
-    Service --> API : convention créée
-  else Délai passé / stage déjà confirmé / hors périmètre
-    Service --> API : problème 409 ou 404
+  S -> DB : verrouiller l’année (partagé) puis l’étudiant
+  alt Déjà confirmée
+    S -> DB : lire la convention existante
+    S --> API : même convention, aucun doublon
+  else Acceptation en cours
+    S -> DB : verrouiller les offres par identifiant croissant
+    S -> DB : contrôler l’unicité par type et par année, puis l’échéance
+    S -> DB : CONFIRMEE ; autres acceptations ANNULEE, ou EXPIREE si échues
+    S -> DB : créer l’unique convention BROUILLON
+    S -> DB : clôturer l’offre si toutes les places sont confirmées
+    S -> DB : historique, notifications et file des courriels
+    S --> API : convention créée
+  else Délai dépassé, type déjà confirmé ou état incompatible
+    S --> API : code métier, aucune écriture
   end
 end
-API --> E : convention ou détail du problème
+API --> E : convention, ou problème 409
 @enduml

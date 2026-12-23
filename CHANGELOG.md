@@ -2,6 +2,24 @@
 
 ## Non publié
 
+### Portail ENSA
+
+- Les pièces et la convention se lisent avant la décision, avec un accès direct sur les pages longues.
+- Une candidature en examen ne propose plus « Accepter » ni « Refuser » avant l'entretien, ce que le serveur refusait (RG18).
+- Comptes par pages de 10, 20 ou 50, recherche sans accents, critères conservés au retour, historique en français. [Recette](docs/ui/RECETTE-FRONT-ENSA.md).
+
+### Profil, documents et conception
+
+- Connexion : coordonnées de l'école sous le formulaire. L'accès à l'Espace Numérique de Travail est dans l'espace étudiant (menu et profil). Les liens-boutons ne sont plus soulignés.
+- Profil des quatre rôles : photo, CIN, téléphone, adresse universitaire. Code Apogée pour les étudiants. Migration additive `V4`.
+- Convention, PV et pièces de démonstration redessinés à la charte de l'école. Quatre modèles Word à télécharger près des dépôts.
+- Les erreurs de saisie refusées par l'API sont en français et rattachées au bon champ. Elles arrivaient en anglais, sans le nom du champ.
+- Dialogue de confirmation : si la liste se recharge pendant qu'il est ouvert, le focus revient au contenu au lieu d'être perdu.
+- Lanceur : une instance déjà ouverte signale que le code du serveur a changé et qu'il faut l'arrêter puis la relancer.
+- Diagrammes UML comparés au code et régénérés, avec des vues par domaine. Rapport : pages en paysage, nouvelles captures, deux auteurs.
+- README réécrit : 19 sections courtes, 11 schémas, 16 captures et deux documents en image. Installation refaite depuis une copie propre, par le lanceur puis à la main.
+- Documentation de l'API : le jeton CSRF à renvoyer est la valeur du cookie `XSRF-TOKEN`, pas celle du corps de la réponse.
+
 ### Assistant
 
 - L'assistant fonctionne de nouveau. Il cherche les passages localement au lieu d'appeler le modèle d'embeddings NVIDIA, en panne le 22 décembre 2026.

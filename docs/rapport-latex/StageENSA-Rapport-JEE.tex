@@ -40,6 +40,7 @@
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{pdflscape}
+\usepackage{afterpage}
 \usepackage{booktabs,array,multirow,tabularx,longtable,xltabular}
 \usepackage[font=small,labelfont={bf,color=ensableu},labelsep=endash,skip=6pt]{caption}
 \usepackage{enumitem}
@@ -54,7 +55,7 @@
 \usepackage{eso-pic}
 \usepackage[hidelinks,bookmarksnumbered,pdfusetitle]{hyperref}
 \hypersetup{pdftitle={StageENSA -- Rapport de projet JEE},
-  pdfauthor={Amine Ait Ali}, pdfsubject={Plateforme de gestion des stages et des PFE},
+  pdfauthor={Amine AIT ALI, Yahya ABID}, pdfsubject={Plateforme de gestion des stages et des PFE},
   pdfkeywords={JEE, Spring Boot, React, MySQL, UML, stages, PFE}}
 \usepackage{bookmark}
 
@@ -129,8 +130,19 @@
 % ---------------------------------------------------------------------
 \newcommand{\statut}[2]{{\small\sffamily\bfseries\color{statut#1}#2}}
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\Auteur}{Amine \textsc{Ait Ali}}
-\newcommand{\Encadrant}{Pr. Noreddine \textsc{Gherabi}}
+\newcommand{\AuteurA}{Amine AIT ALI}
+\newcommand{\AuteurB}{Yahya ABID}
+\newcommand{\Encadrant}{Pr. Noreddine GHERABI}
+% Pages en paysage. Elles sortent après la page en cours, pour que le texte la remplisse.
+% \planche{fichier}{légende}{label} : une figure seule, centrée, sur une page A4 horizontale.
+\newcommand{\imagepaysage}[3]{\includegraphics[width=#1,height=13.6cm,keepaspectratio]{#2}\captionof{figure}{#3}}
+\newcommand{\planche}[3]{\afterpage{\begin{landscape}\vspace*{\fill}\begin{center}%
+  \imagepaysage{24.4cm}{#1}{#2}\label{#3}\end{center}\vspace*{\fill}\end{landscape}}}
+% \deuxplanches{fichier}{légende}{label}{fichier}{légende}{label} : deux figures côte à côte.
+\newcommand{\deuxplanches}[6]{\afterpage{\begin{landscape}\vspace*{\fill}\begin{center}%
+  \begin{minipage}[b]{0.49\linewidth}\centering\imagepaysage{\linewidth}{#1}{#2}\label{#3}\end{minipage}\hfill
+  \begin{minipage}[b]{0.49\linewidth}\centering\imagepaysage{\linewidth}{#4}{#5}\label{#6}\end{minipage}%
+  \end{center}\vspace*{\fill}\end{landscape}}}
 \newtcolorbox{encadre}[1][]{enhanced, colback=ensableu!4, colframe=ensableu, boxrule=0.6pt,
   arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt, fonttitle=\sffamily\bfseries, #1}
 \newtcolorbox{alerte}[1][]{enhanced, colback=usmsorange!8, colframe=usmsorange!90!black,

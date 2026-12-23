@@ -1,20 +1,31 @@
 @startuml
+!include style.iuml
 title D5 — États de la candidature (RG15 à RG24)
-[*] --> SOUMISE : postuler [offre, unicité, filière, année, plafond]
-SOUMISE --> EN_EXAMEN : examiner [entreprise propriétaire]
-EN_EXAMEN --> ENTRETIEN : planifier [date future] / notifier
-ENTRETIEN --> ENTRETIEN : replanifier [date future] / notifier
-ENTRETIEN --> ACCEPTEE : accepter [place disponible] / réserver et fixer le délai
-ENTRETIEN --> REFUSEE : refuser [motif] / auditer et notifier
-SOUMISE --> RETIREE : retirer par étudiant
-EN_EXAMEN --> RETIREE : retirer par étudiant
-ENTRETIEN --> RETIREE : retirer par étudiant
-ACCEPTEE --> CONFIRMEE : confirmer [non expirée, unicité type/année]\n/ créer convention et annuler les autres acceptations
-ACCEPTEE --> ANNULEE : autre confirmation [non échue] / libérer la place
-ACCEPTEE --> EXPIREE : délai atteint / libérer la place
-CONFIRMEE --> [*]
-REFUSEE --> [*]
-RETIREE --> [*]
-ANNULEE --> [*]
-EXPIREE --> [*]
+hide empty description
+state "SOUMISE" as S
+state "EN_EXAMEN" as X
+state "ENTRETIEN" as N
+state "ACCEPTEE" as A
+state "REFUSEE" as R
+state "RETIREE" as T
+state "CONFIRMEE" as C
+state "ANNULEE" as U
+state "EXPIREE" as E
+[*] --> S : postuler [offre publiée, filière, unicité, plafond]
+S --> X : examiner
+X --> N : planifier l’entretien [date future] / notifier
+N --> N : replanifier [date future] / notifier
+N --> A : accepter [place disponible]\n/ réserver la place, fixer l’échéance
+N --> R : refuser [motif] / tracer et notifier
+S --> T : retirer
+X --> T : retirer
+N --> T : retirer
+A --> C : confirmer [avant l’échéance, un stage par type et par année]\n/ créer la convention, annuler les autres acceptations
+A --> U : confirmation d’une autre offre [non échue]\n/ libérer la place
+A --> E : échéance atteinte / libérer la place
+C --> [*]
+R --> [*]
+T --> [*]
+U --> [*]
+E --> [*]
 @enduml

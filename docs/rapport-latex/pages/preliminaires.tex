@@ -7,20 +7,20 @@
 \begin{flushright}
 \begin{minipage}{0.72\linewidth}
 \itshape\large
-À mes parents, pour leur soutien constant et la confiance qu'ils m'accordent ;\\[10pt]
-À mes professeurs de l'ENSA Khouribga, qui m'ont transmis le goût de la rigueur ;\\[10pt]
-À mes camarades de la filière IID, compagnons de travail et d'entraide ;\\[10pt]
+À nos parents, pour leur soutien constant et la confiance qu'ils nous accordent ;\\[10pt]
+À nos professeurs de l'ENSA Khouribga, qui nous ont transmis le goût de la rigueur ;\\[10pt]
+À nos camarades de la filière IID, compagnons de travail et d'entraide ;\\[10pt]
 À toutes celles et à tous ceux qui ont contribué, de près ou de loin, à l'aboutissement de ce travail.
 \end{minipage}
 \end{flushright}
 
 \chapter*{Remerciements}
 \thispagestyle{plain}
-Je tiens à exprimer ma profonde gratitude à \textbf{\Encadrant}, enseignant du module JEE à l'École Nationale des Sciences Appliquées de Khouribga, pour la qualité de son enseignement et pour un sujet exigeant. Les règles de gestion qu'il a formulées ont fait de ce projet un véritable exercice de conception, bien au-delà d'une simple application de formulaires.
+Nous tenons à exprimer notre profonde gratitude à \textbf{\Encadrant}, enseignant du module JEE à l'École Nationale des Sciences Appliquées de Khouribga, pour la qualité de son enseignement et pour un sujet exigeant. Les règles de gestion qu'il a formulées ont fait de ce projet un véritable exercice de conception, bien au-delà d'une simple application de formulaires.
 
-Mes remerciements s'adressent également à l'ensemble du corps professoral du Département Mathématiques et Informatique, ainsi qu'à l'administration de l'ENSA Khouribga et de l'Université Sultan Moulay Slimane, pour la formation dispensée et les moyens mis à notre disposition.
+Nos remerciements s'adressent également à l'ensemble du corps professoral du Département Mathématiques et Informatique, ainsi qu'à l'administration de l'ENSA Khouribga et de l'Université Sultan Moulay Slimane, pour la formation dispensée et les moyens mis à notre disposition.
 
-Je remercie enfin les membres du jury, qui me font l'honneur d'évaluer ce travail, ainsi que toutes les personnes qui, par leurs remarques et leurs encouragements, ont aidé à le mener à bien.
+Nous remercions enfin les membres du jury, qui nous font l'honneur d'évaluer ce travail, ainsi que toutes les personnes qui, par leurs remarques et leurs encouragements, ont aidé à le mener à bien.
 
 \chapter*{Résumé}
 \thispagestyle{plain}
@@ -30,7 +30,7 @@ Ce rapport présente \textbf{StageENSA}, une application web JEE qui centralise 
 
 La conception UML (cas d'utilisation, classes, séquences, activité et états-transitions) précède une réalisation en monolithe modulaire : \emph{Spring Boot~3.5} et \emph{Java~21} côté serveur, \emph{React~19} et \emph{TypeScript} côté client, \emph{MySQL~8.4} versionné par \emph{Flyway}. Les 48 règles de gestion sont implémentées dans la couche service. Les invariants concurrents (dernière place d'une offre, confirmation unique, réservations de salles et de jurés) sont garantis par des verrous ordonnés et des contraintes en base. Le cloisonnement des données par filière, entreprise et affectation est appliqué jusque dans les requêtes SQL.
 
-La validation repose sur 103 tests Java exécutés sur un vrai serveur MySQL, 26 tests de composants et 34 scénarios de bout en bout dans le navigateur, avec un contrôle d'accessibilité WCAG~2.1~AA. Un jeu de démonstration fictif et rejouable complète l'ensemble : 42 étudiants, 12 entreprises, 28 offres et 71 candidatures. Au terme du projet, \nbFonctionsConformes{} fonctionnalités sur 36 et \nbReglesConformes{} règles sur 48 sont conformes et prouvées par exécution.
+La validation repose sur 115 tests Java exécutés sur un vrai serveur MySQL, 31 tests de composants et 74 scénarios de bout en bout dans le navigateur, avec un contrôle d'accessibilité WCAG~2.1~AA. Un jeu de démonstration fictif et rejouable complète l'ensemble : 42 étudiants, 12 entreprises, 28 offres et 71 candidatures. Au terme du projet, \nbFonctionsConformes{} fonctionnalités sur 36 et \nbReglesConformes{} règles sur 48 sont conformes et prouvées par exécution.
 
 \medskip
 \textbf{Mots-clés :} JEE, Spring Boot, Spring Security, JPA, React, MySQL, UML, gestion des stages, concurrence transactionnelle, traçabilité des exigences.
@@ -43,7 +43,7 @@ This report presents \textbf{StageENSA}, a JEE web application that centralises 
 
 A UML design (use cases, classes, sequences, activity and state machines) precedes a modular-monolith implementation: \emph{Spring Boot~3.5} and \emph{Java~21} on the server, \emph{React~19} and \emph{TypeScript} on the client, and \emph{MySQL~8.4} with \emph{Flyway} migrations. The 48 business rules are implemented in the service layer. Concurrent invariants (the last seat of an offer, a single confirmation, room and jury bookings) are guaranteed by ordered row locks and database constraints. Data isolation per programme, company and assignment is enforced down to the SQL queries.
 
-Validation relies on 103 Java tests run against a real MySQL server, 26 component tests and 34 end-to-end browser scenarios, including a WCAG~2.1~AA accessibility audit. A fictitious, replayable demonstration data set completes the work: 42 students, 12 companies, 28 offers and 71 applications. At the end of the project, \nbFonctionsConformes{} out of 36 features and \nbReglesConformes{} out of 48 business rules are compliant and proven by execution.
+Validation relies on 115 Java tests run against a real MySQL server, 31 component tests and 74 end-to-end browser scenarios, including a WCAG~2.1~AA accessibility audit. A fictitious, replayable demonstration data set completes the work: 42 students, 12 companies, 28 offers and 71 applications. At the end of the project, \nbFonctionsConformes{} out of 36 features and \nbReglesConformes{} out of 48 business rules are compliant and proven by execution.
 
 \medskip
 \textbf{Keywords:} JEE, Spring Boot, Spring Security, JPA, React, MySQL, UML, internship management, transactional concurrency, requirements traceability.

@@ -6,12 +6,13 @@ Le binôme a désigné l’encadrant pour trancher F1.5. D09 et D11 sont des int
 
 L’énoncé décrit « la gestion du profil » et ne détaille que les champs de l’étudiant : CV PDF, compétences et liens professionnels.
 
-**Actuellement.** Seul l’étudiant modifie son profil. L’entreprise gère son équipe de tuteurs, le coordinateur crée les enseignants et l’amorçage crée le coordinateur.
+**Actuellement.** Depuis le 23 décembre 2026, à la demande du binôme : chaque utilisateur complète son profil avec une photo, son CIN, son téléphone et son adresse universitaire. Le code Apogée, les compétences, les liens et le CV sont réservés à l’étudiant. Le nom des trois autres rôles reste verrouillé.
 
-**Question.** Les profils entreprise, enseignant et coordinateur doivent-ils aussi être modifiables par leur titulaire ?
+**Question.** Cette portée convient-elle, ou faut-il l’élargir (nom, fonction, secteur et ville de l’entreprise) ou la réduire au seul étudiant ?
 
-- **Non.** Aucun changement. F1.5 passe à « Conforme ».
-- **Oui.** Il faut préciser les champs modifiables pour chaque rôle, par exemple nom, téléphone et fonction ; pour l’entreprise, secteur et ville, ou seulement les coordonnées du responsable. Prévoir un écran « Mon profil » par rôle, des contrôles d’autorisation et des tests. L’adresse de connexion reste non modifiable sans validation (RG1).
+- **Elle convient.** Aucun changement. F1.5 passe à « Conforme ».
+- **La réduire.** Masquer les champs pour les trois autres rôles. La base n’a pas à changer.
+- **L’élargir.** Il faut préciser les champs pour chaque rôle et prévoir une nouvelle validation de l’entreprise si sa raison sociale ou sa ville change (RG3). L’adresse de connexion reste non modifiable sans validation (RG1).
 
 ## 2. D09 — Barème d’une rectification de PV (RG43, RG46)
 

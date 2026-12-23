@@ -1,33 +1,56 @@
 <p align="center">
-  <img src="docs/ui/logo/passage.svg" alt="Logo StageENSA" width="72">
+  <img src="frontend/public/universite.jpeg" alt="Logo de l’Université Sultan Moulay Slimane" height="72">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="frontend/public/stageensa-horizontal.svg" alt="Logo StageENSA" height="60">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="frontend/public/ensa.jpeg" alt="Logo de l’ENSA Khouribga" height="72">
 </p>
 
 <h1 align="center">StageENSA</h1>
 
 <p align="center">
-  <strong>Plateforme web de gestion des stages et des projets de fin d’études (PFE)</strong><br>
-  ENSA Khouribga · Projet JEE · Année universitaire 2026-2027
+  <strong>Toute la gestion des stages et des projets de fin d’études (PFE) d’une école, dans un seul dossier partagé.</strong><br>
+  ENSA Khouribga · Module JEE · Filière IID, 4e année · 2026-2027
+</p>
+
+<p align="center">
+  Réalisé par <strong>Amine AIT ALI</strong> et <strong>Yahya ABID</strong> · Encadré par <strong>Pr. Noreddine GHERABI</strong>
 </p>
 
 <p align="center">
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-007396">
   <img alt="Spring Boot 3.5" src="https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
-  <img alt="MySQL 8.4" src="https://img.shields.io/badge/MySQL-8.4%20LTS-4479A1">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-103%20JUnit%20%C2%B7%2026%20Vitest%20%C2%B7%2034%20Playwright-success">
+  <img alt="TypeScript 6" src="https://img.shields.io/badge/TypeScript-6-3178C6">
+  <img alt="MySQL 8.4 LTS" src="https://img.shields.io/badge/MySQL-8.4%20LTS-4479A1">
+  <img alt="Tests : 115 Java, 31 Vitest, 74 Playwright" src="https://img.shields.io/badge/tests-115%20Java%20%C2%B7%2031%20Vitest%20%C2%B7%2074%20Playwright-2E7D32">
 </p>
 
 <p align="center">
-  <a href="#10-installation">Installer</a> ·
-  <a href="#11-utiliser-la-démonstration">Essayer la démonstration</a> ·
-  <a href="docs/RUNBOOK.md">Guide d’exploitation</a> ·
+  <a href="#1-démarrage-rapide">Démarrer</a> ·
+  <a href="#4-visite-guidée">Voir les écrans</a> ·
+  <a href="#14-démonstration">Essayer</a> ·
+  <a href="docs/rapport-latex/StageENSA-Rapport-JEE.pdf">Rapport PDF</a> ·
   <a href="docs/README.md">Toute la documentation</a>
 </p>
 
-## Démarrage rapide
+---
 
-Avec Java 21, Node.js et Docker Desktop installés, depuis PowerShell :
+## Sommaire
+
+**Découvrir** : [1. Démarrage rapide](#1-démarrage-rapide) · [2. Le projet en une minute](#2-le-projet-en-une-minute) · [3. Fonctionnalités](#3-fonctionnalités) · [4. Visite guidée](#4-visite-guidée)
+
+**Comprendre** : [5. Parcours complet d’un PFE](#5-parcours-complet-dun-pfe) · [6. Cycles de vie](#6-cycles-de-vie) · [7. Règles de gestion](#7-règles-de-gestion) · [8. Documents produits](#8-documents-produits) · [9. Architecture](#9-architecture) · [10. Modèle de données](#10-modèle-de-données) · [11. Sécurité](#11-sécurité)
+
+**Utiliser** : [12. Installation](#12-installation) · [13. Dépannage](#13-dépannage) · [14. Démonstration](#14-démonstration) · [15. API](#15-api)
+
+**Vérifier** : [16. Tests et qualité](#16-tests-et-qualité) · [17. Organisation du dépôt](#17-organisation-du-dépôt) · [18. Limites et perspectives](#18-limites-et-perspectives) · [19. Livrables, auteurs et usage de l’IA](#19-livrables-auteurs-et-usage-de-lia)
+
+---
+
+## 1. Démarrage rapide
+
+Il faut Windows, Java 21, Node.js 22.12 et Docker Desktop démarré ([versions exactes](#prérequis)). Dans PowerShell :
 
 ```powershell
 git clone https://github.com/amine-LabsCraft/Gestion_Stage_JEE_.git
@@ -35,566 +58,897 @@ cd Gestion_Stage_JEE_
 .\docs\start-stageensa.ps1
 ```
 
-Le script prépare MySQL et Mailpit, démarre l’API et l’interface, vérifie un accès par profil puis ouvre http://127.0.0.1:5173. Relancer la même commande conserve l’instance prête. Si Windows bloque le script, double-cliquer sur `docs\start-stageensa.cmd`.
+Le script prépare la base, démarre les services et crée des données fictives. Il affiche ensuite les comptes de démonstration et ouvre le navigateur sur cet écran :
 
-**Le mot de passe commun apparaît dans le terminal.** Pour une présentation, utiliser `.\docs\start-stageensa.ps1 -HideAccounts` dès le premier lancement. Dans un terminal privé, `.\docs\start-stageensa.ps1 -Accounts` réaffiche les comptes fictifs. Utiliser `.\docs\start-stageensa.ps1 -Stop` pour arrêter les services en conservant les données. [Recette du lanceur](docs/validation/LANCEUR.md).
+![Page de connexion : logos de l’université et de l’ENSA, formulaire centré, coordonnées de l’école](docs/rapport/captures/01-connexion.png)
+
+*Page de connexion. Sous le formulaire se trouvent les deux inscriptions, étudiant et entreprise, puis les coordonnées de l’école.*
+
+| Service | Adresse |
+| --- | --- |
+| Application | http://127.0.0.1:5173 |
+| Documentation de l’API (Swagger) | http://127.0.0.1:8080/api/v1/docs |
+| Courriels envoyés par l’application (Mailpit) | http://127.0.0.1:8025 |
+
+Pour tout arrêter en gardant les données :
+
+```powershell
+.\docs\start-stageensa.ps1 -Stop
+```
+
+Si Windows refuse d’exécuter le script, double-cliquer sur `docs\start-stageensa.cmd`. Le mot de passe des comptes fictifs s’affiche dans le terminal : ajouter `-HideAccounts` avant de projeter l’écran.
 
 ---
 
-## Sommaire
+## 2. Le projet en une minute
 
-1. [En une minute](#1-en-une-minute)
-2. [Aperçu en images](#2-aperçu-en-images)
-3. [Qui fait quoi ? Les quatre profils](#3-qui-fait-quoi--les-quatre-profils)
-4. [Le parcours d’un stage, de l’offre au procès-verbal](#4-le-parcours-dun-stage-de-loffre-au-procès-verbal)
-5. [Cycles de vie (machines à états)](#5-cycles-de-vie-machines-à-états)
-6. [Règles métier importantes](#6-règles-métier-importantes)
-7. [Architecture technique](#7-architecture-technique)
-8. [Modèle de données](#8-modèle-de-données)
-9. [Sécurité et isolement des données](#9-sécurité-et-isolement-des-données)
-10. [Installation](#10-installation)
-11. [Utiliser la démonstration](#11-utiliser-la-démonstration)
-12. [Consulter la base de données](#12-consulter-la-base-de-données)
-13. [Tests et qualité](#13-tests-et-qualité)
-14. [Organisation du dépôt](#14-organisation-du-dépôt)
-15. [Documentation détaillée](#15-documentation-détaillée)
-16. [Auteurs](#16-auteurs)
+**Le problème.** Un stage passe entre les mains de l’étudiant, de l’entreprise, du coordinateur de filière et de l’enseignant encadrant. Quand chacun travaille avec ses courriels et ses tableurs, des informations se perdent : une place promise deux fois, une convention introuvable, deux soutenances dans la même salle.
 
----
-
-## 1. En une minute
-
-Dans une école d’ingénieurs, un stage passe par beaucoup de mains : l’**étudiant** cherche une offre, l’**entreprise** recrute, le **coordinateur de filière** valide la convention, un **enseignant** encadre puis siège au jury, et une note finale clôt le dossier. Sans outil commun, tout circule par courriel et tableur : places réservées deux fois, conventions perdues, salles de soutenance en conflit.
-
-**StageENSA** réunit tout le parcours dans un seul dossier partagé :
-
-| Étape | Ce que fait la plateforme |
-| --- | --- |
-| Comptes | Inscription des étudiants et des entreprises, invitation des enseignants et des tuteurs par courriel, mot de passe choisi par son titulaire |
-| Offres | L’entreprise publie, le coordinateur valide par filière, l’étudiant ne voit que les offres ouvertes de sa filière |
-| Candidatures | Pièces jointes, entretien, acceptation, plafond de 5 candidatures actives, confirmation d’un seul choix |
-| Convention | Générée automatiquement, complétée par l’entreprise, validée par la coordination, PDF signé déposé |
-| Suivi | Encadrant affecté, rapports d’avancement commentés, évaluation du tuteur |
-| Soutenance | Jury de 3 enseignants, créneau sans double réservation de salle ni de juré, notes, PV en PDF |
-| Pilotage | Tableau de bord, exports CSV, historique d’audit, année archivée en lecture seule |
-
-> Chaque écran répond à trois questions : **où en est le dossier, qui doit agir, et avant quelle date ?**
-
----
-
-## 2. Aperçu en images
-
-Captures du 12 décembre 2026 générées par Playwright sur la base de démonstration. La [connexion](docs/rapport/captures/01-connexion.png) et les inscriptions utilisent des [photos générées](docs/ui/REFONTE-CLAUDE.md#visuels-livrés). Toutes les données sont fictives.
-
-| Espace étudiant | |
-| --- | --- |
-| ![Dossier étudiant](docs/rapport/captures/02-etudiant-dossier.png) | **Mon dossier** : frise du parcours PFE avec une seule étape en cours, quota « 1 candidature active sur 5 », propositions à confirmer avec leur échéance et bouton « Comparer mes propositions ». |
-| ![Catalogue](docs/rapport/captures/03-etudiant-catalogue.png) | **Catalogue des offres** : recherche, filtres type / ville / entreprise / compétence conservés dans l’URL, état de chaque candidature affiché sur l’offre. |
-| ![Confirmation](docs/rapport/captures/05-etudiant-confirmation.png) | **Confirmation** : avant de confirmer, la boîte de dialogue annonce les autres acceptations qui seront annulées. |
-
-| Entreprise et enseignant | |
-| --- | --- |
-| ![Offres entreprise](docs/rapport/captures/07-entreprise-offres.png) | **Offres de l’entreprise** : brouillons, offres en validation, publiées ou clôturées, places restantes. |
-| ![Convention](docs/rapport/captures/08-entreprise-convention.png) | **Convention** : tuteur, sujet, missions, gratification, puis dépôt du PDF signé. |
-| ![Jurys](docs/rapport/captures/09-enseignant-jurys.png) | **Jurys de l’enseignant** : soutenances à venir et saisie de sa propre note. |
-
-| Coordination | |
-| --- | --- |
-| ![Pilotage](docs/rapport/captures/10-coordination-pilotage.png) | **Pilotage** : dossiers à traiter en tête, offres publiées, taux de placement par filière, charge des encadrants, répartitions par secteur et ville, exports CSV. |
-| ![Soutenances](docs/rapport/captures/12-coordination-soutenances.png) | **Soutenances** : compteurs « Prêtes à planifier », « Prérequis manquants », « Planifiées », filtres et action adaptée à chaque ligne. |
-| ![PV](docs/rapport/captures/13-coordination-pv.png) | **Procès-verbal** : notes du jury (60 %), note du tuteur (40 %), note finale, mention et PDF. |
-
-| Sur téléphone (375 px) | |
-| --- | --- |
-| <img src="docs/rapport/captures/06-mobile-etudiant-dossier.png" alt="Dossier sur mobile" width="260"> | L’action attendue et sa date restent visibles en premier. Aucun écran ne défile horizontalement (vérifié automatiquement sur 22 écrans). |
-
-Exemples de documents produits par l’application : [convention](docs/rapport/exemples/convention-exemple.pdf), [procès-verbal](docs/rapport/exemples/pv-exemple.pdf).
-
----
-
-## 3. Qui fait quoi ? Les quatre profils
+**La réponse.** StageENSA garde un seul dossier par stage, de l’offre au procès-verbal. Chacun y voit ce qui le concerne et ce qu’il doit faire.
 
 ```mermaid
 flowchart LR
-    E(["Étudiant"])
-    S(["Entreprise<br/>responsable ou tuteur"])
-    T(["Enseignant<br/>encadrant et juré"])
-    C(["Coordinateur<br/>de filière"])
-
-    E -- "consulte les offres,<br/>candidate, confirme" --> P[("StageENSA")]
-    S -- "publie des offres,<br/>traite les candidatures,<br/>complète la convention" --> P
-    T -- "commente les rapports,<br/>note en jury" --> P
-    C -- "valide, affecte, planifie,<br/>pilote et exporte" --> P
+    subgraph AV["Avant : des échanges dispersés"]
+        direction TB
+        A1["Étudiant"] <-- "courriels" --> A2["Entreprise"]
+        A2 <-- "papier" --> A3["Coordination"]
+        A3 <-- "tableur" --> A4["Enseignant"]
+    end
+    subgraph AP["Avec StageENSA : un dossier commun"]
+        direction TB
+        B1["Étudiant"] --> D[("Dossier<br/>du stage")]
+        B2["Entreprise"] --> D
+        B3["Coordination"] --> D
+        B4["Enseignant"] --> D
+    end
+    AV ~~~ AP
 ```
 
-| Profil | Peut faire | Ne peut pas faire |
-| --- | --- | --- |
-| **Étudiant** | Profil, CV et compétences ; catalogue ; candidatures avec CV et lettre ; confirmer une proposition ; déposer ses rapports ; suivre sa soutenance | Voir les offres d’une autre filière, dépasser 5 candidatures actives |
-| **Entreprise** (responsable) | Gérer l’équipe et inviter les tuteurs ; créer et soumettre des offres ; examiner, convoquer en entretien, accepter ou refuser ; compléter et signer la convention | Publier sans validation, refuser sans motif |
-| **Entreprise** (tuteur) | Commenter les rapports de son stagiaire ; saisir l’évaluation du tuteur | Voir les autres stagiaires |
-| **Enseignant** | Suivre ses encadrés, commenter les rapports, déclarer ses indisponibilités, noter en jury | Voir les jurys dont il n’est pas membre |
-| **Coordinateur** | Valider entreprises, offres et conventions de **ses** filières ; affecter les encadrants ; constituer les jurys ; planifier ; valider les PV ; gérer comptes, années et paramètres ; inviter les enseignants ; exporter | Agir sur une autre filière, modifier une année archivée |
+À retenir : les personnes ne changent pas, mais elles agissent sur le même dossier, et chaque décision y laisse une trace.
 
-Chaque profil change son mot de passe dans **Mon profil › Sécurité** et peut le réinitialiser depuis l’écran de connexion.
+| Profil | Ce que la plateforme change pour lui |
+| --- | --- |
+| **Étudiant** | Il voit les offres de sa filière, suit chaque candidature et sait quelle action faire avant quelle date. |
+| **Entreprise** (responsable, tuteur) | Elle publie ses offres et traite les candidatures. La convention se crée seule, et le tuteur commente puis évalue en ligne. |
+| **Enseignant** | Il retrouve ses étudiants encadrés, leurs rapports et ses jurys, et saisit sa note. |
+| **Coordinateur** | Il valide, affecte les encadrants, planifie sans conflit et suit les chiffres de ses filières. |
 
 ---
 
-## 4. Le parcours d’un stage, de l’offre au procès-verbal
+## 3. Fonctionnalités
+
+L’énoncé demande 36 fonctionnalités (notées F) en 7 modules. 35 sont conformes et testées. Une seule attend une décision de l’encadrant : la portée du profil, F1.5.
+
+| Module | En bref | État |
+| --- | --- | --- |
+| F1 · Comptes | Inscriptions, rôles, profils, validation des entreprises | 6 conformes, 1 à confirmer |
+| F2 · Offres | Rédaction, validation par filière, catalogue filtré | 4 conformes |
+| F3 · Candidatures | Dépôt, entretien, réponse, choix final | 6 conformes |
+| F4 · Conventions | Création automatique, validation, PDF, signature | 5 conformes |
+| F5 · Suivi | Encadrant, rapports, commentaires, évaluation | 4 conformes |
+| F6 · Soutenances | Rapport final, jury, planning, notes, PV | 5 conformes |
+| F7 · Pilotage | Notifications, tableaux de bord, exports, historique | 5 conformes |
+
+<details>
+<summary><strong>Voir les 36 fonctionnalités, une par ligne</strong></summary>
+
+| Réf. | Ce qu’on peut faire | État |
+| --- | --- | --- |
+| F1.1 | S’inscrire comme étudiant avec son numéro, sa filière et son année | Conforme |
+| F1.2 | Inscrire son entreprise, qui reste en attente jusqu’à sa validation | Conforme |
+| F1.3 | Créer un compte enseignant ; son titulaire reçoit un lien et choisit son mot de passe | Conforme |
+| F1.4 | Se connecter et n’accéder qu’aux écrans de son rôle | Conforme |
+| F1.5 | Compléter son profil : photo, CIN, téléphone et adresse universitaire pour tous ; code Apogée, CV, compétences et liens pour l’étudiant | Réalisé et testé, portée à confirmer |
+| F1.6 | Valider ou refuser une entreprise, avec un motif | Conforme |
+| F1.7 | Désactiver puis réactiver un compte sans perdre son historique | Conforme |
+| F2.1 | Rédiger une offre : type, durée, dates, lieu, compétences, places, filières | Conforme |
+| F2.2 | Garder l’offre en brouillon, la modifier, puis la soumettre | Conforme |
+| F2.3 | Valider ou refuser une offre pour sa filière, avec un motif | Conforme |
+| F2.4 | Chercher une offre et filtrer par type, ville, entreprise ou compétence | Conforme |
+| F3.1 | Candidater avec un CV, une lettre et un message | Conforme |
+| F3.2 | Suivre l’état de toutes ses candidatures | Conforme |
+| F3.3 | Examiner, convoquer, accepter ou refuser avec un motif | Conforme |
+| F3.4 | Fixer un entretien sur place ou en visio ; l’étudiant est prévenu | Conforme |
+| F3.5 | Retirer sa candidature tant qu’elle n’a pas reçu de réponse | Conforme |
+| F3.6 | Confirmer un stage ; les autres propositions s’annulent | Conforme |
+| F4.1 | Obtenir une convention préremplie dès la confirmation | Conforme |
+| F4.2 | Compléter le tuteur, le sujet, les missions et la gratification | Conforme |
+| F4.3 | Valider ou refuser la convention, avec un motif | Conforme |
+| F4.4 | Télécharger la convention en PDF, avec un numéro unique | Conforme |
+| F4.5 | Suivre l’état de la convention et déposer la version signée | Conforme |
+| F5.1 | Affecter un encadrant en voyant la charge de chacun | Conforme |
+| F5.2 | Déposer des rapports d’avancement réguliers | Conforme |
+| F5.3 | Commenter chaque rapport, comme encadrant ou comme tuteur | Conforme |
+| F5.4 | Évaluer le stagiaire sur une grille de critères | Conforme |
+| F6.1 | Déposer le rapport final en PDF | Conforme |
+| F6.2 | Composer un jury de trois enseignants | Conforme |
+| F6.3 | Planifier une soutenance ; un conflit de salle ou de juré est refusé | Conforme |
+| F6.4 | Prévenir l’étudiant et le jury | Conforme |
+| F6.5 | Saisir les notes ; la note finale et la mention se calculent | Conforme |
+| F7.1 | Recevoir chaque événement dans l’application et par courriel | Conforme |
+| F7.2 | Voir ses candidatures, sa convention et ses prochaines échéances | Conforme |
+| F7.3 | Suivre le placement, les offres, les secteurs, les villes et la charge des encadrants | Conforme |
+| F7.4 | Exporter trois listes en CSV | Conforme |
+| F7.5 | Consulter l’historique des décisions | Conforme |
+
+</details>
+
+La preuve de chaque ligne (code et test) est dans la [matrice de traçabilité](docs/TRACABILITE.md).
+
+---
+
+## 4. Visite guidée
+
+Captures du 23 décembre 2026, prises automatiquement sur une base fictive neuve. Cliquer sur une image pour l’agrandir.
+
+### L’étudiant
+
+![Dossier étudiant avec deux propositions à confirmer et la frise du parcours PFE](docs/rapport/captures/02-etudiant-dossier.png)
+
+*Mon dossier. Le bandeau bleu donne l’action attendue et sa date limite. La frise montre l’étape en cours et les suivantes.*
+
+| Trouver une offre | Suivre ses candidatures |
+| --- | --- |
+| ![Catalogue des offres avec recherche et quatre filtres](docs/rapport/captures/03-etudiant-catalogue.png) | ![Liste des candidatures avec leur état et leurs pièces](docs/rapport/captures/04-etudiant-candidatures.png) |
+| Catalogue de sa filière. L’état d’une candidature déjà envoyée apparaît sur l’offre. | Les propositions acceptées passent en tête, avec leur échéance. Chaque ligne garde son CV et sa lettre. |
+| **Confirmer un stage** | **Compléter son profil** |
+| ![Boîte de dialogue de confirmation d’un stage](docs/rapport/captures/05-etudiant-confirmation.png) | ![Profil étudiant avec photo, CIN, code Apogée et CV](docs/rapport/captures/16-profil.png) |
+| Avant de confirmer, l’écran nomme la proposition qui sera annulée. | Le code Apogée, le CV et l’accès à l’ENT (l’espace numérique de l’école) n’existent que pour l’étudiant. |
+
+### L’entreprise et le tuteur
+
+| Gérer ses offres | Compléter la convention |
+| --- | --- |
+| ![Liste des offres d’une entreprise avec les places réservées](docs/rapport/captures/07-entreprise-offres.png) | ![Convention à compléter, avec la liste des champs manquants](docs/rapport/captures/08-entreprise-convention.png) |
+| Chaque offre montre ses places réservées et les candidatures à traiter. | Le panneau bleu liste ce qui manque. Le bouton d’envoi reste inactif tant que tout n’est pas rempli. |
+
+Le tuteur utilise le même espace, limité aux stagiaires qui lui sont confiés.
+
+### L’enseignant
+
+![Liste des jurys d’un enseignant avec sa note](docs/rapport/captures/09-enseignant-jurys.png)
+
+*Mes jurys. L’enseignant voit son rôle, le créneau et sa note. Il peut la modifier jusqu’à la validation du procès-verbal.*
+
+### Le coordinateur
+
+![Tableau de bord de la coordination](docs/rapport/captures/10-coordination-pilotage.png)
+
+*Pilotage. Les dossiers à traiter viennent en premier, puis le taux de placement, la charge des encadrants et les exports.*
+
+| Valider | Planifier les soutenances |
+| --- | --- |
+| ![Offres et entreprises en attente de validation](docs/rapport/captures/11-coordination-validations.png) | ![Liste des soutenances avec leurs prérequis](docs/rapport/captures/12-coordination-soutenances.png) |
+| Offres, entreprises et conventions en attente sont sur une seule page. | Les compteurs séparent ce qui est prêt de ce qui manque encore d’une pièce. |
+| **Valider un procès-verbal** | **Consulter l’historique** |
+| ![Procès-verbal avec les notes et le calcul](docs/rapport/captures/13-coordination-pv.png) | ![Historique des décisions avec leur auteur](docs/rapport/captures/14-coordination-historique.png) |
+| Le détail du calcul est visible. À droite, une demande de rectification attend une réponse. | Chaque décision garde sa date, son auteur et son motif. |
+
+### Sur téléphone
+
+<p>
+  <img src="docs/rapport/captures/06-mobile-etudiant-dossier.png" alt="Dossier étudiant sur un écran de 375 pixels" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/rapport/captures/15-mobile-coordination.png" alt="Pilotage de la coordination sur un écran de 375 pixels" width="260">
+</p>
+
+*L’action attendue reste en haut de l’écran. Les tableaux deviennent des fiches et le menu se replie.*
+
+---
+
+## 5. Parcours complet d’un PFE
 
 ```mermaid
 flowchart TD
-    A["L’entreprise crée une offre<br/>(brouillon)"] --> B{"Validation<br/>par filière"}
-    B -- refusée avec motif --> A
-    B -- publiée --> C["L’étudiant candidate<br/>CV + lettre de motivation"]
-    C --> D["Examen puis entretien"]
-    D -- refus motivé --> X(["Fin de la candidature"])
-    D -- acceptation --> F["Proposition à confirmer<br/>sous 7 jours"]
-    F -- délai dépassé --> Y(["Proposition expirée"])
-    F -- confirmation --> G["Convention créée automatiquement<br/>les autres acceptations sont annulées"]
-    G --> H["Convention complétée<br/>tuteur, sujet, missions, gratification"]
-    H --> I{"Validation<br/>de la convention"}
-    I -- à corriger --> H
-    I -- validée --> J["PDF généré puis<br/>convention signée déposée"]
-    J --> K["Encadrant affecté<br/>rapports commentés"]
-    K --> L["Rapport final<br/>évaluation du tuteur"]
-    L --> M["Jury de 3 enseignants<br/>créneau sans conflit"]
-    M --> N["Notes du jury<br/>→ note finale et mention"]
-    N --> O(["Procès-verbal validé (PDF)"])
+    A["Entreprise<br/>rédige une offre"] --> B{"Coordination<br/>valide l’offre ?"}
+    B -- "non, motif" --> A
+    B -- oui --> C["Étudiant<br/>candidate"]
+    C --> D["Entreprise<br/>examine et reçoit en entretien"]
+    D -- "refus motivé" --> X(["Candidature close"])
+    D -- accepte --> E["Étudiant<br/>confirme sous 7 jours"]
+    E --> F["Convention créée<br/>l’entreprise la complète"]
+    F --> G{"Coordination<br/>valide la convention ?"}
+    G -- "non, motif" --> F
+    G -- oui --> H["Encadrant affecté<br/>PDF signé déposé"]
+    H --> I["Stage<br/>rapports et commentaires"]
+    I --> J["Fin du stage<br/>rapport final, évaluation du tuteur"]
+    J --> K["Coordination<br/>jury et créneau"]
+    K --> L(["Notes, mention<br/>et procès-verbal"])
 ```
 
-À chaque étape, une **notification interne** et un **courriel** (capturé par Mailpit en développement) préviennent la personne qui doit agir, et l’action est inscrite dans l’**historique d’audit**.
+À retenir : chaque losange est une décision de la coordination. Son refus, toujours motivé, ramène au point à corriger. Un stage d’initiation ou d’été s’arrête à l’évaluation du tuteur, sans soutenance (RG37).
 
-### Zoom : la confirmation d’un choix, sans double réservation
+Le détail de qui agit à chaque étape se lit dans le diagramme d’activité, en deux parties.
 
-Deux clics simultanés ne doivent jamais créer deux conventions ni dépasser le nombre de places. La confirmation se fait dans **une seule transaction MySQL** avec des verrous pris dans un ordre fixe :
+<details>
+<summary><strong>Partie 1 : de l’offre à la convention</strong></summary>
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Et as Étudiant
-    participant UI as Interface React
-    participant API as ApplicationService
-    participant DB as MySQL (transaction)
+![Diagramme d’activité, de la publication de l’offre à la signature de la convention](docs/uml/rendered/D4-activite-PFE-vue1.svg)
 
-    Et->>UI: « Confirmer ce stage »
-    UI->>API: POST /api/v1/applications/{id}/confirm
-    API->>DB: verrouille l’année (non archivée)
-    API->>DB: SELECT … FROM student FOR UPDATE
-    API->>DB: verrouille les offres concernées (ordre croissant des id)
-    API->>DB: vérifie : statut ACCEPTEE, échéance, places restantes
-    API->>DB: candidature → CONFIRMEE, autres acceptations → ANNULEE
-    API->>DB: crée la convention (BROUILLON) + audit + notifications
-    DB-->>API: COMMIT
-    API-->>UI: convention n°…, acceptations annulées
-    UI-->>Et: confirmation affichée
-```
+Chaque couloir correspond à un acteur. La confirmation de l’étudiant déclenche la création de la convention par le système.
 
-Un second appel identique renvoie le même résultat (opération idempotente). Le test `ConcurrencyIT` le vérifie avec deux transactions réelles en parallèle.
+</details>
+
+<details>
+<summary><strong>Partie 2 : du stage à la note</strong></summary>
+
+![Diagramme d’activité, du suivi du stage au procès-verbal](docs/uml/rendered/D4-activite-PFE-vue2.svg)
+
+La soutenance ne se planifie qu’après la fin du stage et le dépôt du rapport final.
+
+</details>
+
+[Diagramme complet](docs/uml/rendered/D4-activite-PFE.svg)
 
 ---
 
-## 5. Cycles de vie (machines à états)
+## 6. Cycles de vie
 
-Toute transition non listée est refusée par le serveur avec un message explicite.
+Une offre, une candidature, une convention et une soutenance passent par des états fixés d’avance. Le serveur refuse toute transition absente des schémas ci-dessous.
 
-**Offre**
+### Offre
 
 ```mermaid
 stateDiagram-v2
     [*] --> BROUILLON
-    BROUILLON --> EN_ATTENTE : soumise à validation
-    EN_ATTENTE --> PUBLIEE : validée pour la filière
-    EN_ATTENTE --> REFUSEE : refusée avec motif
-    REFUSEE --> BROUILLON : corrigée
-    PUBLIEE --> CLOTUREE : date limite passée ou places pourvues
+    BROUILLON --> EN_ATTENTE : soumettre
+    EN_ATTENTE --> PUBLIEE : dernière filière d’accord
+    EN_ATTENTE --> REFUSEE : une filière refuse
+    REFUSEE --> BROUILLON : corriger
+    PUBLIEE --> CLOTUREE : date limite ou places pourvues
 ```
 
-**Candidature** (les états SOUMISE, EN_EXAMEN et ENTRETIEN comptent dans le plafond de 5)
+| Transition | Qui | Condition |
+| --- | --- | --- |
+| Soumettre | Responsable d’entreprise | Entreprise validée, durée et date limite conformes |
+| Publier | Coordinateurs des filières visées | Toutes les filières ont accepté |
+| Refuser | Un coordinateur concerné | Motif obligatoire |
+| Clôturer | Système ou entreprise | Date limite dépassée, places toutes confirmées ou fermeture volontaire |
+
+À retenir : une offre ouverte à deux filières attend deux accords. Sans candidature, elle peut être supprimée, sauf pendant sa validation. [Diagramme D5 de l’offre](docs/uml/rendered/D5-offre.svg)
+
+### Candidature
 
 ```mermaid
 stateDiagram-v2
     [*] --> SOUMISE
-    SOUMISE --> EN_EXAMEN
-    EN_EXAMEN --> ENTRETIEN
-    ENTRETIEN --> ACCEPTEE
-    ENTRETIEN --> REFUSEE : motif obligatoire
-    SOUMISE --> RETIREE : retirée par le candidat
-    EN_EXAMEN --> RETIREE
-    ENTRETIEN --> RETIREE
-    ACCEPTEE --> CONFIRMEE : choix du candidat
-    ACCEPTEE --> ANNULEE : autre proposition confirmée
-    ACCEPTEE --> EXPIREE : délai de confirmation dépassé
+    SOUMISE --> EN_EXAMEN : examiner
+    EN_EXAMEN --> ENTRETIEN : convoquer
+    ENTRETIEN --> ACCEPTEE : accepter
+    ENTRETIEN --> REFUSEE : refuser avec motif
+    SOUMISE --> RETIREE : retirer
+    EN_EXAMEN --> RETIREE : retirer
+    ENTRETIEN --> RETIREE : retirer
+    ACCEPTEE --> CONFIRMEE : confirmer
+    ACCEPTEE --> ANNULEE : autre choix confirmé
+    ACCEPTEE --> EXPIREE : délai dépassé
 ```
 
-**Convention**
+| Transition | Qui | Condition |
+| --- | --- | --- |
+| Examiner, convoquer, accepter, refuser | Entreprise qui publie l’offre | Entretien dans le futur ; une place libre pour accepter ; un motif pour refuser |
+| Retirer | Étudiant | Avant la réponse de l’entreprise |
+| Confirmer | Étudiant | Dans les 7 jours, un seul stage par type et par année |
+| Annuler, expirer | Système | Autre proposition confirmée, ou délai dépassé |
+
+À retenir : une entreprise ne peut ni accepter ni refuser sans être passée par l’étape d’entretien. [Diagramme D5 de la candidature](docs/uml/rendered/D5-candidature.svg)
+
+### Convention
 
 ```mermaid
 stateDiagram-v2
-    [*] --> BROUILLON : créée à la confirmation
-    BROUILLON --> A_VALIDER : complétée et soumise
-    A_VALIDER --> VALIDEE : validée, PDF généré
-    A_VALIDER --> REFUSEE : à corriger, motif obligatoire
-    REFUSEE --> BROUILLON : reprise pour correction
-    VALIDEE --> SIGNEE : PDF signé déposé
-    SIGNEE --> [*]
+    [*] --> BROUILLON : stage confirmé
+    BROUILLON --> A_VALIDER : soumettre
+    A_VALIDER --> VALIDEE : valider
+    A_VALIDER --> REFUSEE : refuser avec motif
+    REFUSEE --> BROUILLON : compléter à nouveau
+    VALIDEE --> SIGNEE : déposer le PDF signé
+    BROUILLON --> ANNULEE : annuler
+    A_VALIDER --> ANNULEE : annuler
+    REFUSEE --> ANNULEE : annuler
+    VALIDEE --> ANNULEE : annuler
 ```
 
-Une convention peut être annulée à tout moment avant sa signature (état `ANNULEE`).
+| Transition | Qui | Condition |
+| --- | --- | --- |
+| Soumettre | Responsable d’entreprise | Tuteur, sujet et missions renseignés |
+| Valider, refuser | Coordinateur de la filière | Avant la date de début ; motif pour un refus |
+| Signer | Étudiant, responsable d’entreprise ou coordinateur | Encadrant affecté et PDF signé déposé |
+| Annuler | Coordinateur | Motif obligatoire, avant la signature |
 
-**Soutenance**
+À retenir : après la signature, la convention ne change plus. Une modification passe par un avenant, que la coordination approuve ou refuse. [Diagramme D5 de la convention](docs/uml/rendered/D5-convention.svg)
+
+### Soutenance
 
 ```mermaid
 stateDiagram-v2
-    [*] --> JURY_CONSTITUE : 3 enseignants, encadrant inclus
-    JURY_CONSTITUE --> PLANIFIEE : salle et créneau libres, rapport final déposé
-    PLANIFIEE --> PV_VALIDE : notes saisies, PV validé
+    [*] --> JURY_CONSTITUE : composer le jury
+    JURY_CONSTITUE --> PLANIFIEE : réserver salle et créneau
+    PLANIFIEE --> PLANIFIEE : déplacer
+    PLANIFIEE --> PV_VALIDE : valider le PV
 ```
 
-Les diagrammes UML complets (cas d’utilisation, classes, séquences, activités, états, composants) sont dans [`docs/uml`](docs/uml/README.md), par exemple :
+| Transition | Qui | Condition |
+| --- | --- | --- |
+| Composer le jury | Coordinateur | PFE signé, trois enseignants distincts, encadrant inclus mais non président |
+| Réserver ou déplacer | Coordinateur | Stage terminé, rapport final déposé, salle et jurés libres |
+| Valider le PV | Coordinateur | Soutenance passée, trois notes et évaluation du tuteur saisies |
 
-| Cas d’utilisation | Activité du PFE |
-| --- | --- |
-| ![D1](docs/uml/rendered/D1-cas-utilisation.svg) | ![D4](docs/uml/rendered/D4-activite-PFE.svg) |
-
----
-
-## 6. Règles métier importantes
-
-Les valeurs sont des **paramètres par année universitaire** (table `rule_parameter`), modifiables par la coordination et historisés.
-
-| Règle | Valeur par défaut |
-| --- | --- |
-| Durée d’une offre | Initiation 1-2 mois · Été 2-3 mois · PFE 4-6 mois |
-| Candidatures actives par étudiant (RG17) | **5** au maximum (SOUMISE, EN_EXAMEN, ENTRETIEN) |
-| Délai pour confirmer une proposition | **7 jours** |
-| Étudiants par encadrant | **8** au maximum |
-| Rapports d’avancement | Tous les **15 jours** (tolérance 15 jours) |
-| Jury | **3** enseignants, créneau de **45 minutes** |
-| Rapport final | PDF, **20 Mo** au maximum |
-| Note finale | **60 %** moyenne du jury + **40 %** note du tuteur, sur 20 |
-| Mentions | Passable ≥ 10 · Assez bien ≥ 12 · Bien ≥ 14 · Très bien ≥ 16 |
-
-Autres garanties :
-
-- **Pas de double réservation** : une salle ou un enseignant ne peut pas être dans deux soutenances qui se chevauchent. Deux créneaux qui se touchent (10 h – 10 h 45 puis 10 h 45 – 11 h 30) sont acceptés.
-- **Calcul exact des notes** en `BigDecimal` : l’arrondi ne sert qu’à l’affichage, la mention est décidée sur la valeur exacte.
-- **Année archivée en lecture seule**, y compris pour les tâches planifiées : toute écriture est refusée avec le code `YEAR_ARCHIVED`.
-- **Fuseau de Casablanca** pour toutes les dates affichées. Le stockage est en UTC.
-
-La correspondance complète entre les 36 fonctionnalités, les 48 règles et le code est dans [`docs/TRACABILITE.md`](docs/TRACABILITE.md).
+À retenir : la validation du procès-verbal verrouille les notes. Une correction demande un motif, une approbation et une nouvelle version du document.
 
 ---
 
-## 7. Architecture technique
+## 7. Règles de gestion
+
+L’énoncé fixe 48 règles (notées RG). Voici celles qui surprennent le plus souvent.
+
+| Règle | Exemple concret |
+| --- | --- |
+| **Cinq candidatures actives au plus** (RG17) | Avec cinq dossiers en cours, la sixième candidature est refusée. En retirer un libère une place. |
+| **Une seule candidature par offre** (RG15) | Après un retrait, on ne peut pas postuler de nouveau à la même offre. |
+| **PFE réservé à la dernière année** (RG16) | Un étudiant de 4e année ne peut pas candidater à un PFE. |
+| **Sept jours pour confirmer** (RG22) | Une proposition reçue le 1er mars à 10 h expire le 8 mars à 10 h. La place revient à l’entreprise. |
+| **Huit étudiants par encadrant** (RG32) | L’affectation d’un neuvième étudiant la même année est refusée. |
+| **Un créneau peut en toucher un autre** (RG40) | 10 h – 10 h 45 puis 10 h 45 – 11 h 30 dans la même salle : accepté. Une minute de chevauchement : refusé. |
+| **La mention suit la valeur exacte** (RG42) | Une note de 13,996 s’affiche 14,00 mais donne « Assez bien », car elle n’atteint pas 14. |
+| **Une année archivée ne change plus** (RG48) | Tout reste consultable, mais aucune écriture n’est possible, même par une tâche automatique. |
+
+Les valeurs chiffrées ne sont pas écrites en dur. La coordination les règle pour chaque année, et chaque changement est historisé (RG46).
+
+| Paramètre | Valeur de départ |
+| --- | --- |
+| Durée d’une offre | Initiation 1 à 2 mois · Été 2 à 3 mois · PFE 4 à 6 mois |
+| Candidatures actives · délai de confirmation | 5 · 7 jours |
+| Alerte de convention non signée | 7 jours avant le début du stage |
+| Étudiants par encadrant | 8 |
+| Rapports d’avancement | Tous les 15 jours, dépôt possible jusqu’à 15 jours après la fin |
+| Jury · durée d’un créneau | 3 enseignants · 45 minutes |
+| Rapport final | PDF de 20 Mo au plus |
+| Note finale d’un PFE | 60 % moyenne du jury + 40 % évaluation du tuteur |
+| Mentions | Passable à 10 · Assez bien à 12 · Bien à 14 · Très bien à 16 |
+
+### Trois opérations délicates, message par message
+
+Un diagramme de séquence se lit de haut en bas : chaque flèche est un message entre l’utilisateur, l’API et la base.
+
+<details>
+<summary><strong>Confirmer un stage sans dépasser le nombre de places</strong></summary>
+
+![Séquence de confirmation d’une candidature](docs/uml/rendered/D3-S1-confirmation.svg)
+
+Tout se passe dans une transaction : la base applique l’ensemble des changements, ou aucun. Les lignes concernées sont verrouillées, donc deux clics simultanés ne créent jamais deux conventions.
+
+</details>
+
+<details>
+<summary><strong>Valider une convention et produire son PDF</strong></summary>
+
+![Séquence de validation d’une convention](docs/uml/rendered/D3-S2-convention.svg)
+
+Le numéro et le PDF sont créés avec la validation. Si le PDF échoue, la convention reste à valider et aucun numéro n’est perdu.
+
+</details>
+
+<details>
+<summary><strong>Planifier une soutenance sans conflit</strong></summary>
+
+![Séquence de planification d’une soutenance](docs/uml/rendered/D3-S3-planification.svg)
+
+La salle et les jurés sont verrouillés avant la recherche de conflit. Si le créneau est pris, la réponse nomme la ressource en cause.
+
+</details>
+
+Les 48 règles, leur code et leur test sont dans la [matrice de traçabilité](docs/TRACABILITE.md).
+
+---
+
+## 8. Documents produits
+
+| Convention de stage | Procès-verbal de soutenance |
+| --- | --- |
+| <img src="docs/rapport/exemples/convention-page1.png" alt="Première page d’une convention de stage fictive" width="420"> | <img src="docs/rapport/exemples/pv-page1.png" alt="Procès-verbal de soutenance fictif" width="420"> |
+| Le numéro unique est en haut à droite. Le contenu vient de la version validée. [Exemple PDF](docs/rapport/exemples/convention-exemple.pdf) | Le calcul de la note est écrit en toutes lettres, avec ses coefficients. [Exemple PDF](docs/rapport/exemples/pv-exemple.pdf) |
+
+| Document | Créé quand | Pour qui |
+| --- | --- | --- |
+| Convention (PDF, `CONV-2026-0001`) | La coordination valide le dossier | Étudiant, entreprise, encadrant, coordination |
+| Procès-verbal (PDF, `PV-CONV-2026-0001-v1`) | La coordination valide les notes ; chaque rectification crée une nouvelle version | Étudiant, jury, coordination |
+| Avenant | L’entreprise ou la coordination demande une modification après signature | Enregistré dans le dossier, sans PDF séparé |
+| Trois exports CSV | À la demande : étudiants sans stage, conventions, soutenances | Coordination, dans la limite de ses filières |
+| Courriels | À chaque événement important : décision, entretien, échéance, retard, convocation, résultat | Personnes concernées ; Mailpit les capture tous en local |
+
+L’étudiant trouve aussi quatre **modèles Word** à côté des zones de dépôt : [CV](frontend/public/modeles/cv.docx), [lettre de motivation](frontend/public/modeles/lettre-motivation.docx), [rapport d’avancement](frontend/public/modeles/rapport-avancement.docx) et [rapport de stage](frontend/public/modeles/rapport-stage.docx).
+
+---
+
+## 9. Architecture
+
+L’interface s’exécute dans le navigateur. Elle parle à une API REST, c’est-à-dire à des adresses web qui échangent des données en JSON. L’API applique les règles et enregistre dans MySQL.
 
 ```mermaid
 flowchart LR
-    subgraph Navigateur
-        R["React 19 + TypeScript<br/>React Router<br/>(frontend/)"]
-    end
-
-    subgraph Serveur["Spring Boot 3.5 · Java 21 (backend/)"]
-        direction TB
-        SEC["Spring Security<br/>session + CSRF"]
-        CTRL["Contrôleurs REST<br/>/api/v1/** (DTO)"]
-        SRV["Services métier<br/>transitions, règles, verrous"]
-        Q["Requêtes de lecture<br/>JdbcTemplate"]
-        JPA["Entités JPA<br/>Spring Data"]
-        PDF["OpenPDF / PDFBox<br/>convention, PV"]
-        JOB["Tâches planifiées<br/>expirations, relances"]
-        OUT["File de courriels<br/>(mail_outbox)"]
-        SEC --> CTRL --> SRV
-        SRV --> JPA
-        CTRL --> Q
-        SRV --> PDF
-        JOB --> SRV
-        SRV --> OUT
-    end
-
-    DB[("MySQL 8.4 LTS<br/>schéma géré par Flyway")]
-    MAIL["Mailpit<br/>SMTP de développement"]
-
-    R -- "JSON /api/v1<br/>(proxy Vite en dev)" --> SEC
-    JPA --> DB
-    Q --> DB
-    OUT -- SMTP --> MAIL
+    UI["Interface<br/>React + TypeScript"] -- "JSON sur /api/v1" --> SEC["Spring Security<br/>session, CSRF, rôle"]
+    SEC --> CT["Contrôleurs<br/>convertissent les données"]
+    CT --> SV["Services<br/>règles, droits, transactions"]
+    JOB["Tâches planifiées"] --> SV
+    SV --> JPA["Entités JPA<br/>et requêtes SQL"]
+    SV --> PDF["PDF<br/>OpenPDF, PDFBox"]
+    JPA --> DB[("MySQL 8.4<br/>schéma Flyway")]
+    SV --> OUT["File des courriels"]
+    OUT --> DB
+    OUT -- SMTP --> MAIL["Mailpit"]
 ```
 
-| Couche | Choix | Pourquoi |
-| --- | --- | --- |
-| Interface | React 19, TypeScript strict, Vite, CSS sans framework | Écrans accessibles (WCAG 2.1 AA vérifié par axe), un module par fonctionnalité |
-| API | Spring Boot 3.5, contrôleurs minces | Les contrôleurs convertissent les DTO et délèguent : toute la logique est dans les services |
-| Métier | Services transactionnels | Transitions d’état, autorisations contextualisées, verrous `SELECT … FOR UPDATE` |
-| Lecture | `JdbcTemplate` | Listes et tableaux de bord filtrés par filière directement en SQL |
-| Données | MySQL 8.4 LTS + Flyway | Contraintes `CHECK`, clés étrangères, index uniques : les invariants tiennent même en cas d’accès concurrent |
-| Documents | OpenPDF (génération), PDFBox (contrôle des PDF déposés) | Convention et PV générés depuis la version enregistrée du dossier |
-| Courriels | File `mail_outbox` + Mailpit | Aucun envoi réel en développement ; un échec SMTP ne bloque pas l’action métier |
-| Temps | `Clock` injectée | Tests et démonstration reproductibles (« aujourd’hui » maîtrisé) |
+À retenir : les contrôleurs ne décident de rien. Toutes les règles vivent dans les services, donc une tâche planifiée et un clic passent par le même contrôle.
 
-Chaque fonctionnalité a son propre package Java : `accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting`, `shared` (sécurité, erreurs, PDF, audit, notifications), `demo` (jeu de données fictif) et `chat` (assistant documentaire optionnel). Des règles ArchUnit vérifient ces frontières à chaque compilation.
+**Le trajet d’une requête**, avec « Confirmer ce stage » comme exemple :
+
+1. Le navigateur envoie `POST /api/v1/applications/{id}/confirm` avec le cookie de session et le jeton CSRF.
+2. Spring Security vérifie la session, le jeton et le rôle.
+3. Le contrôleur transmet l’identifiant à `ApplicationService`.
+4. Le service ouvre une transaction, verrouille les lignes utiles et vérifie l’état, le délai et les places.
+5. Il confirme la candidature, annule les autres, crée la convention, l’historique et les notifications.
+6. L’API répond, puis l’interface recharge le dossier. Le courriel part ensuite, sans faire attendre l’utilisateur.
+
+| Choix | Raison |
+| --- | --- |
+| Session serveur plutôt que JWT | Un compte désactivé perd l’accès à sa requête suivante, sans attendre l’expiration d’un jeton |
+| MySQL et Flyway (migrations numérotées) | Les contraintes et les verrous protègent les données même en cas de clics simultanés |
+| Règles dans les services, pas dans les écrans | Un appel direct à l’API subit les mêmes contrôles qu’un clic |
+| File des courriels en base | Une panne du serveur de courriel n’annule pas l’action ; l’envoi est retenté, 5 essais au plus |
+| Horloge injectée (`Clock`) | Les tests fixent la date et vérifient les échéances à la seconde près |
+| CSS du projet, sans bibliothèque de composants | Une identité propre à l’école et 137 ko de JavaScript compressé |
+
+Le backend a un package par fonctionnalité : `accounts`, `offers`, `applications`, `agreements`, `internships`, `defenses`, `reporting` et `shared`. S’y ajoutent `demo` (données fictives) et `chat` (assistant optionnel). Des tests ArchUnit surveillent ces frontières.
+
+Le diagramme de composants montre les dépendances entre ces blocs :
+
+![Diagramme de composants D7](docs/uml/rendered/D7-composants.svg)
+
+*Les flèches indiquent qui utilise qui. L’assistant, optionnel, reste à part : l’application fonctionne sans lui.*
+
+Deux tâches automatiques tournent dans l’API. Toutes les 15 minutes, la première clôture les offres échues, expire les propositions et envoie les alertes de signature et de rapport. Toutes les 10 secondes, la seconde envoie les courriels en attente. Détails et décisions : [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ---
 
-## 8. Modèle de données
+## 10. Modèle de données
 
-39 tables, gérées par trois migrations Flyway : `V1` (schéma), `V2` (données de référence) et `V3` (invitations et mots de passe). Vue simplifiée des tables principales :
+La base compte **40 tables**, créées par quatre migrations : `V1` (schéma), `V2` (données de référence), `V3` (invitations et mots de passe) et `V4` (profil personnel).
 
 ```mermaid
 erDiagram
-    PROGRAM ||--o{ ENROLLMENT : "inscrit"
-    ACADEMIC_YEAR ||--o{ ENROLLMENT : "pour l’année"
-    ACCOUNT ||--o| STUDENT : "profil étudiant"
-    STUDENT ||--o{ ENROLLMENT : ""
-    COMPANY ||--o{ COMPANY_MEMBER : "responsables, tuteurs"
-    ACCOUNT ||--o| COMPANY_MEMBER : ""
+    ACCOUNT ||--o| STUDENT : "est"
     COMPANY ||--o{ OFFER : "publie"
-    OFFER }o--o{ PROGRAM : "ouverte à (offer_program)"
+    OFFER }o--o{ PROGRAM : "vise"
     OFFER ||--o{ APPLICATION : "reçoit"
     STUDENT ||--o{ APPLICATION : "envoie"
-    APPLICATION ||--o{ INTERVIEW : "planifie"
-    APPLICATION ||--o| AGREEMENT : "confirmée en"
-    AGREEMENT ||--o| SUPERVISION : "encadrant"
-    AGREEMENT ||--o{ PROGRESS_REPORT : "rapports"
-    AGREEMENT ||--o| DEFENSE : "soutenance"
-    DEFENSE ||--o{ JURY_MEMBER : "3 jurés"
-    DEFENSE ||--o| ROOM_BOOKING : "salle"
-    DEFENSE ||--o{ JURY_GRADE : "notes"
-    DEFENSE ||--o| MINUTES : "PV"
+    APPLICATION ||--o| AGREEMENT : "devient"
+    AGREEMENT ||--o{ PROGRESS_REPORT : "suivie par"
+    AGREEMENT ||--o| DEFENSE : "se conclut par"
+    DEFENSE ||--o{ JURY_MEMBER : "évaluée par"
 ```
 
-Tables transverses : `account_token` (liens d’invitation et de réinitialisation), `document` et `document_content` (fichiers déposés et générés), `notification`, `mail_outbox`, `audit_event`, `rule_parameter`, `room`, `teacher_booking` (indisponibilités).
+À retenir : la convention (`agreement`) est le centre du modèle. Elle naît d’une seule candidature et porte tout le suivi, jusqu’à la soutenance.
 
-Modèle relationnel complet : [`DATABASE.md`](DATABASE.md) et [diagramme D6](docs/uml/rendered/D6-modele-relationnel.svg).
+| Domaine | Tables principales |
+| --- | --- |
+| Comptes | `account`, `account_profile`, `account_token`, `student`, `teacher`, `company`, `company_member` |
+| Organisation annuelle | `academic_year`, `program`, `enrollment`, `rule_parameter` |
+| Offres et candidatures | `offer`, `offer_program`, `offer_review`, `application`, `interview` |
+| Convention et suivi | `agreement`, `agreement_amendment`, `supervision`, `progress_report`, `report_comment`, `tutor_evaluation` |
+| Soutenances | `defense`, `jury_member`, `room_booking`, `teacher_booking`, `jury_grade`, `minutes`, `grade_amendment` |
+| Transversal | `document`, `notification`, `mail_outbox`, `audit_event` |
+
+Plusieurs règles sont écrites dans la base elle-même. Une contrainte `UNIQUE` empêche deux candidatures à la même offre ou deux conventions pour une candidature. Une contrainte `CHECK` refuse une note hors de 0 à 20 ou un état inconnu.
+
+Côté Java, les classes suivent la même organisation :
+
+![Vue d’ensemble des classes par domaine, D2](docs/uml/rendered/D2-classes-vue0.svg)
+
+*Chaque cadre est un domaine. Les vues suivantes montrent les colonnes, les types et les clés.*
+
+<details>
+<summary><strong>Voir les tables en détail, domaine par domaine (6 schémas)</strong></summary>
+
+**Comptes**
+
+![Tables des comptes](docs/uml/rendered/D6-modele-relationnel-vue1.svg)
+
+Un compte a un seul rôle. Le profil personnel est à part, car le CIN et la photo ne sont visibles que par leur titulaire.
+
+**Organisation annuelle**
+
+![Tables de l’organisation annuelle](docs/uml/rendered/D6-modele-relationnel-vue2.svg)
+
+L’inscription relie un étudiant à une filière pour une année donnée. Les paramètres changent aussi d’une année à l’autre.
+
+**Offres et candidatures**
+
+![Tables des offres et des candidatures](docs/uml/rendered/D6-modele-relationnel-vue3.svg)
+
+La décision de chaque filière est une ligne de `offer_review`, avec son auteur et son motif.
+
+**Convention et suivi**
+
+![Tables de la convention et du suivi](docs/uml/rendered/D6-modele-relationnel-vue4.svg)
+
+Les commentaires et les avenants s’ajoutent sans jamais remplacer les précédents.
+
+**Soutenances**
+
+![Tables des soutenances](docs/uml/rendered/D6-modele-relationnel-vue5.svg)
+
+Les réservations de salle et d’enseignant ont leurs propres tables. C’est là que se cherchent les conflits.
+
+**Transversal**
+
+![Tables des documents, notifications, courriels et historique](docs/uml/rendered/D6-modele-relationnel-vue6.svg)
+
+Un fichier a une empreinte SHA-256 et son contenu est stocké à part.
+
+</details>
+
+[Schéma complet](docs/uml/rendered/D6-modele-relationnel.svg) · [Classes en détail](docs/uml/README.md) · [Contraintes et index](DATABASE.md)
 
 ---
 
-## 9. Sécurité et isolement des données
+## 11. Sécurité
+
+La connexion ouvre une **session** : le serveur garde l’identité et donne au navigateur un cookie que JavaScript ne peut pas lire. Le jeton **CSRF** est un second secret, à recopier dans chaque demande de modification. Il empêche un autre site d’agir au nom de l’utilisateur.
 
 ```mermaid
-flowchart LR
-    Q["Requête HTTP"] --> A{"Session valide ?"}
-    A -- non --> U["401 · Reconnectez-vous"]
-    A -- oui --> B{"Compte actif ?<br/>jeton CSRF valide ?"}
-    B -- non --> F1["403"]
-    B -- oui --> C{"Rôle autorisé<br/>pour cette route ?"}
-    C -- non --> F2["403 · Action non autorisée"]
-    C -- oui --> D{"Périmètre du service :<br/>filière, entreprise,<br/>affectation, année"}
-    D -- hors périmètre --> F3["404 / 403"]
-    D -- ok --> OK["Traitement + audit"]
+sequenceDiagram
+    actor U as Utilisateur
+    participant N as Navigateur
+    participant S as Spring Security
+    participant M as Service métier
+    U->>N: adresse et mot de passe
+    N->>S: POST /session/login + jeton CSRF
+    S-->>N: cookie de session, nouveau jeton CSRF
+    U->>N: ouvre un dossier
+    N->>S: GET /agreements/12 + cookie
+    S->>S: session valide, compte actif, bon rôle ?
+    S->>M: demande autorisée pour ce rôle
+    M->>M: ce dossier est-il dans son périmètre ?
+    alt dans son périmètre
+        M-->>N: 200, dossier
+    else hors périmètre
+        M-->>N: 404, dossier introuvable
+    end
 ```
 
-- **Authentification par session** (cookie `HttpOnly`) avec **protection CSRF** ; mots de passe hachés avec BCrypt.
-- **Mot de passe choisi par son titulaire** : un enseignant ou un tuteur reçoit un lien d’invitation valable 72 heures ; un oubli envoie un lien valable une heure. Chaque lien sert une seule fois. Seule son empreinte est stockée, et le courriel en attente est chiffré. Un changement ferme les autres sessions du compte.
-- **Contrôle par rôle** sur les routes, puis **contrôle de périmètre dans les services (RG6)** : un coordinateur ne voit que ses filières, une entreprise que ses offres et ses stagiaires, un enseignant que ses encadrés et ses jurys, un étudiant que son dossier. Cela s’applique aussi aux fichiers, exports CSV et tableaux de bord.
-- **Plusieurs onglets** : un navigateur partage une seule session. Si on se connecte avec un autre compte dans un onglet, les autres onglets basculent automatiquement sur ce compte.
-- **Historique d’audit** de toutes les décisions, avec motif.
-- **Secrets uniquement dans l’environnement** : le fichier `.env` est généré localement et n’est jamais versionné. Seul `.env.example` (noms des variables, sans valeur) est publié.
+À retenir : il y a deux contrôles. Le premier regarde le rôle, le second regarde le dossier. Un dossier interdit répond « introuvable » pour ne pas révéler son existence.
+
+| Sujet | Mesure |
+| --- | --- |
+| Mots de passe | Hachés avec BCrypt : la base ne contient jamais le mot de passe lisible |
+| Session | Cookie `HttpOnly` et `SameSite=Lax`, fin après 60 minutes d’inactivité |
+| Compte désactivé | Refusé dès la requête suivante, même s’il était connecté |
+| Invitation, mot de passe oublié | Lien utilisable une seule fois, valable 72 heures ou 1 heure ; courriel chiffré tant qu’il attend |
+| Isolement (RG6) | Un coordinateur ne voit que ses filières, une entreprise ses offres, un enseignant ses encadrés et ses jurys. La règle couvre aussi les fichiers, les exports et les statistiques. |
+| Fichiers déposés | PDF ouvert et vérifié, taille limitée, accès recalculé à chaque téléchargement |
+| CIN et photo | Visibles par leur titulaire uniquement |
+| Historique | Chaque décision garde son auteur, sa date et son motif |
+| Secrets | Dans `.env`, créé sur le poste et ignoré par Git |
 
 ---
 
-## 10. Installation
+## 12. Installation
 
 ### Prérequis
 
-| Outil | Version |
-| --- | --- |
-| JDK | 21.0.13 ou plus récent (sa base de fuseaux horaires gère correctement Casablanca) |
-| Node.js | 22.12 ou plus récent |
-| Docker Desktop | avec Docker Compose, moteur démarré |
-| Edge ou Chrome | Pour l’application et pour Playwright (Edge par défaut, Chrome avec `STAGEENSA_BROWSER=chrome`) |
+| Outil | Version | Vérifier |
+| --- | --- | --- |
+| JDK (Java) | 21.0.13 ou plus récent, pour l’heure exacte de Casablanca | `java -version` |
+| Node.js | 22.12 ou plus récent | `node --version` |
+| Docker Desktop | Avec Docker Compose, moteur démarré | `docker compose version` |
+| Navigateur | Edge ou Chrome | |
 
-Ports utilisés sur la machine : **3307** (MySQL), **1025** et **8025** (Mailpit), **8080** (API), **5173** (interface) et **4173** (interface compilée, pour le partage).
+### Ce qui tourne sur le poste
 
-### Configurer une fois
-
-```powershell
-node scripts/init-env.mjs
+```mermaid
+flowchart LR
+    NAV["Navigateur"] --> V["Interface Vite<br/>port 5173"]
+    V -- "/api" --> A["API Spring Boot<br/>port 8080"]
+    A --> D[("MySQL<br/>port 3307")]
+    A -- "courriels" --> M["Mailpit SMTP<br/>port 1025"]
+    NAV --> W["Boîte Mailpit<br/>port 8025"]
+    M --> W
+    subgraph Docker
+        D
+        M
+        W
+    end
 ```
 
-Cette commande crée `.env` avec des secrets aléatoires, sans les afficher. Elle ne remplace jamais un fichier existant. Le lanceur Windows l’exécute lui-même si `.env` manque. Si votre `.env` date d’avant les invitations, il lui manque `STAGEENSA_MAIL_KEY` : le lanceur fournit une clé de secours en démonstration, et le [guide d’exploitation](docs/RUNBOOK.md#10-clé-des-courriels-et-invitations) explique comment en ajouter une.
+À retenir : une seule adresse suffit à l’utilisateur, celle de l’interface. Tous les services écoutent uniquement sur le poste (127.0.0.1).
 
-### Lancer automatiquement (Windows)
+### Option A : automatique (Windows)
+
+Depuis le dossier du projet :
 
 | Besoin | Commande |
 | --- | --- |
 | Démarrer, ou retrouver l’instance en cours | `.\docs\start-stageensa.ps1` |
 | Revoir les comptes et le mot de passe | `.\docs\start-stageensa.ps1 -Accounts` |
-| Démarrer sans afficher les comptes (projection) | `.\docs\start-stageensa.ps1 -HideAccounts` |
+| Démarrer sans afficher les comptes | `.\docs\start-stageensa.ps1 -HideAccounts` |
 | Voir l’état des services | `.\docs\start-stageensa.ps1 -Status` |
-| Tout arrêter, en gardant les données | `.\docs\start-stageensa.ps1 -Stop` |
+| Arrêter en gardant les données | `.\docs\start-stageensa.ps1 -Stop` |
 | Remettre la démonstration à zéro | `.\docs\start-stageensa.ps1 -Seed` (**efface les essais**) |
 
-Au premier lancement, le script compile le backend, installe le frontend et crée le jeu de démonstration.
+Le premier lancement compile le backend et installe l’interface. Les suivants conservent les données.
 
-### Partager l’application sans la déployer
+### Option B : à la main (Windows, Linux, macOS)
 
-Le [guide d’exploitation, § 3.5](docs/RUNBOOK.md#35-tout-lancer-en-une-seule-commande-et-partager-le-port-avec-vs-code), donne une commande unique qui lance tout et sert l’interface sur le port 4173. L’onglet **Ports** de VS Code fournit ensuite une adresse à envoyer.
-
-### Lancer à la main
-
-```mermaid
-flowchart LR
-    S1["1 · Cloner"] --> S2["2 · Générer .env<br/>node scripts/init-env.mjs"]
-    S2 --> S3["3 · Lancer MySQL + Mailpit<br/>docker compose up -d"]
-    S3 --> S4["4 · Lancer l’API<br/>:8080"]
-    S4 --> S5["5 · Lancer l’interface<br/>:5173"]
-```
+**1. Créer la configuration.** Le script écrit `.env` avec des secrets aléatoires, sans les afficher ni remplacer un fichier existant.
 
 ```bash
-# MySQL 8.4 et Mailpit (bases stageensa, stageensa_test et stageensa_demo)
+node scripts/init-env.mjs
+```
+
+**2. Démarrer MySQL et Mailpit.**
+
+```bash
 docker compose up -d --wait
+```
 
-# API, terminal 1 : http://127.0.0.1:8080, migrations Flyway appliquées
+**3. Construire l’API, puis la démarrer avec les données fictives.** Garder ce terminal ouvert.
+
+Sous PowerShell :
+
+```powershell
 cd backend
-./mvnw -B -ntp spring-boot:run       # sous PowerShell : .\mvnw.cmd -B -ntp spring-boot:run
+.\mvnw.cmd -B -ntp package -DskipTests
+$env:SPRING_PROFILES_ACTIVE='demo'; $env:STAGEENSA_DB_NAME='stageensa_demo'; $env:STAGEENSA_DEMO_SEED='true'
+java -jar target\stageensa-1.0.0.jar
+```
 
-# Interface, terminal 2 : http://127.0.0.1:5173
+Sous Linux ou macOS :
+
+```bash
+cd backend
+bash mvnw -B -ntp package -DskipTests
+SPRING_PROFILES_ACTIVE=demo STAGEENSA_DB_NAME=stageensa_demo STAGEENSA_DEMO_SEED=true java -jar target/stageensa-1.0.0.jar
+```
+
+L’API est prête quand le journal affiche `Démo : base stageensa_demo recréée`. Aux lancements suivants, mettre `STAGEENSA_DEMO_SEED` à `false` pour garder les essais.
+
+**4. Démarrer l’interface**, dans un second terminal ouvert à la racine.
+
+```bash
 cd frontend
 npm ci
 npm run dev
 ```
 
-Ce lancement utilise la base de travail `stageensa`, sans jeu fictif. Un compte coordinateur d’amorçage est créé à partir des variables `STAGEENSA_BOOTSTRAP_COORDINATOR_*` de `.env`. Les courriels envoyés s’affichent dans **Mailpit** : http://127.0.0.1:8025. Les autres cas (profil de démonstration, MySQL déjà installé, dépannage) sont dans le [guide d’exploitation](docs/RUNBOOK.md).
+Ouvrir http://127.0.0.1:5173. Le mot de passe des comptes fictifs est la valeur `STAGEENSA_DEMO_PASSWORD` de `.env`.
+
+### Variables utiles
+
+Toutes les variables sont dans [`.env.example`](.env.example), sans secret. Voici celles qu’on change le plus.
+
+| Variable | Rôle | Valeur de départ |
+| --- | --- | --- |
+| `STAGEENSA_DB_HOST`, `STAGEENSA_DB_PORT` | Adresse de MySQL | `127.0.0.1`, `3307` |
+| `STAGEENSA_DB_NAME` | Base utilisée | `stageensa` |
+| `STAGEENSA_HTTP_PORT` | Port de l’API | `8080` |
+| `STAGEENSA_APP_URL` | Adresse écrite dans les courriels | `http://localhost:5173` |
+| `STAGEENSA_SMTP_HOST`, `STAGEENSA_SMTP_PORT` | Serveur de courriel | `localhost`, `1025` |
+| `STAGEENSA_JOBS_ENABLED` | Tâches automatiques | `true` |
+| `STAGEENSA_MAIL_KEY` | Clé qui protège les liens d’invitation | Générée |
+| `STAGEENSA_DEMO_PASSWORD` | Mot de passe des comptes fictifs | Généré |
+
+### Consulter la base
+
+Avec un client comme DBeaver ou MySQL Workbench : hôte `127.0.0.1`, port `3307`, utilisateur `stageensa`, base `stageensa_demo`. Le mot de passe est la valeur `STAGEENSA_DB_PASSWORD` de `.env`. Sans client :
+
+```powershell
+docker compose exec mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" stageensa_demo'
+```
+
+Pour montrer l’application à distance sans la déployer, suivre le [partage par VS Code](docs/RUNBOOK.md#35-tout-lancer-en-une-seule-commande-et-partager-le-port-avec-vs-code).
 
 ---
 
-## 11. Utiliser la démonstration
+## 13. Dépannage
 
-La base `stageensa_demo` contient un jeu de données **entièrement fictif** : 74 comptes, 28 offres, 71 candidatures, 18 conventions, une année courante et une année archivée.
+| Ce qu’on voit | Pourquoi | Que faire |
+| --- | --- | --- |
+| `Le moteur Docker ne répond pas` | Docker Desktop est arrêté | Le démarrer, attendre qu’il soit prêt, puis relancer |
+| `Le port 5173 appartient à un autre programme` | Un autre projet occupe ce port | `.\docs\start-stageensa.ps1 -Stop`, ou choisir `-WebPort 5174` |
+| `Method 'GET' is not supported`, ou un écran récent qui ne charge pas | L’API tourne encore avec l’ancienne version du code | Relancer avec `-Stop`, puis sans option |
+| `npm ci` échoue avec `EPERM` | L’application utilise encore les fichiers | `.\docs\start-stageensa.ps1 -Stop -KeepDocker`, puis recommencer |
+| `STAGEENSA_MAIL_KEY doit contenir 32 octets en Base64` | Ancien `.env`, sans cette clé | [Ajouter la clé](docs/RUNBOOK.md#10-clé-des-courriels-et-invitations) |
 
-Après `.\docs\start-stageensa.ps1`, le terminal liste les 74 comptes par profil, avec le mot de passe commun de la démonstration. Se connecter sur http://127.0.0.1:5173 avec l’un d’eux :
+Les autres cas sont dans le [guide d’exploitation](docs/RUNBOOK.md#8-dépannage).
+
+---
+
+## 14. Démonstration
+
+Les données sont **entièrement fictives** : 74 comptes, dont 42 étudiants, 12 entreprises, 28 offres, 71 candidatures et 18 conventions. Une année est en cours, une autre est archivée. Le mot de passe commun s’affiche dans le terminal au lancement ; il n’est écrit dans aucun fichier du dépôt.
 
 | Profil | Adresse | À essayer |
 | --- | --- | --- |
-| Étudiant (deux propositions) | `amine.aitali@etu.stageensa.example` | Dossier, catalogue, comparer et confirmer une proposition |
-| Étudiant (candidatures variées) | `youssef.benali@etu.stageensa.example` | Entretien, refus motivé, profil et CV |
+| Étudiant | `amine.aitali@etu.stageensa.example` | Comparer deux propositions et en confirmer une |
+| Étudiant | `youssef.benali@etu.stageensa.example` | Lire un refus motivé, voir un entretien |
 | Entreprise | `rh@atlas.stageensa.example` | Offres, candidatures, convention |
-| Entreprise en attente de validation | `contact@nova.stageensa.example` | Inscription puis validation |
-| Tuteur | `tuteur@oasis.stageensa.example` | Commentaires, évaluation du tuteur |
-| Enseignante (jury) | `fatima.amrani@ens.stageensa.example` | Encadrements, jurys, saisie de note |
-| Coordination | `coord.info@stageensa.example` | Validations, soutenances, pilotage, historique |
+| Entreprise en attente | `contact@nova.stageensa.example` | Constater que la publication est bloquée |
+| Tuteur | `tuteur@oasis.stageensa.example` | Commenter un rapport |
+| Enseignante | `fatima.amrani@ens.stageensa.example` | Encadrements, jury, note |
+| Coordination Informatique | `coord.info@stageensa.example` | Validations, soutenances, pilotage |
+| Coordination Génie | `coord.genie@stageensa.example` | Vérifier que les autres filières sont invisibles |
 
-Le déroulé complet en six moments, de la publication d’une offre au PV, est dans [`docs/DEMONSTRATION.md`](docs/DEMONSTRATION.md).
+**Les six moments de la démonstration :**
 
-- **Deux comptes en même temps** : les ouvrir dans deux navigateurs différents ou une fenêtre privée.
-- **Vos essais sont conservés** d’un lancement à l’autre. Seule l’option `-Seed` les efface.
-- **Assistant Passage (optionnel)** : le bouton de l’assistant demande Python, un index local et deux clés NVIDIA. Voir [sa documentation](backend/rag/README.md). Le reste de l’application n’en dépend pas.
+1. **Publier.** L’entreprise en attente est validée, puis son offre.
+2. **Choisir.** L’étudiant confirme une proposition, l’autre s’annule.
+3. **Signer et suivre.** La convention est complétée, validée et signée ; les rapports sont commentés.
+4. **Planifier.** Un créneau en conflit est refusé, un créneau libre est accepté.
+5. **Évaluer.** Le jury saisit ses notes, le procès-verbal est validé.
+6. **Piloter.** La coordination lit ses chiffres, exporte une liste et ouvre l’année archivée.
 
----
+Pour ouvrir deux comptes en même temps, utiliser une fenêtre privée. Le déroulé détaillé est dans [DEMONSTRATION.md](docs/DEMONSTRATION.md).
 
-## 12. Consulter la base de données
-
-Avec un client graphique (MySQL Workbench, DBeaver, extension VS Code) :
-
-| Paramètre | Valeur |
-| --- | --- |
-| Hôte | `127.0.0.1` |
-| Port | **`3307`** (le port 3306 correspond à un éventuel MySQL installé sur Windows) |
-| Utilisateur | `stageensa` |
-| Mot de passe | valeur de `STAGEENSA_DB_PASSWORD` dans `.env` |
-| Base | `stageensa_demo` (démonstration) ou `stageensa` |
-
-Ou sans rien installer :
-
-```powershell
-docker exec -it stageensa-mysql-1 mysql -ustageensa -p stageensa_demo
-```
-
-```sql
-SHOW TABLES;
-SELECT id, role, full_name, email FROM account ORDER BY role, full_name;
-SELECT id, title, status FROM offer;
-```
+Le bouton rond en bas de l’écran ouvre l’**assistant Passage**, qui répond aux questions sur la plateforme. Il est optionnel et demande [une installation à part](backend/rag/README.md).
 
 ---
 
-## 13. Tests et qualité
+## 15. API
+
+L’API compte 100 opérations sous `/api/v1`. Swagger les liste et permet de les essayer : http://127.0.0.1:8080/api/v1/docs. Le même contrat est dans [openapi.json](docs/api/openapi.json), à importer dans Postman.
+
+Voici un échange complet, à lancer dans un terminal Bash (Git Bash sous Windows) :
+
+```bash
+API=http://127.0.0.1:8080/api/v1
+jeton() { awk '$6 == "XSRF-TOKEN" { print $7 }' cookies.txt; }
+read -rsp "Mot de passe de la démonstration : " MDP; echo
+
+# 1. Recevoir le jeton CSRF, posé dans un cookie
+curl -s -c cookies.txt -o /dev/null "$API/session/csrf"
+
+# 2. Se connecter, en recopiant le jeton dans l'en-tête
+printf '{"email":"amine.aitali@etu.stageensa.example","password":"%s"}' "$MDP" |
+  curl -s -b cookies.txt -c cookies.txt -H "X-XSRF-TOKEN: $(jeton)" \
+    -H "Content-Type: application/json" -d @- "$API/session/login"
+
+# 3. Lire ses candidatures
+curl -s -b cookies.txt "$API/me/applications"
+
+# 4. Se déconnecter
+curl -s -b cookies.txt -c cookies.txt -H "X-XSRF-TOKEN: $(jeton)" -X POST "$API/session/logout"
+rm cookies.txt
+```
+
+Le jeton change à la connexion : il faut le relire avant chaque modification, ce que fait la fonction `jeton`.
+
+Toutes les erreurs ont la même forme. L’interface s’appuie sur `code`, l’utilisateur lit `detail` :
+
+```json
+{
+  "type": "about:blank",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Seule une candidature acceptée peut être confirmée (état actuel : SOUMISE).",
+  "instance": "/api/v1/applications/21/confirm",
+  "code": "INVALID_TRANSITION"
+}
+```
+
+| Statut | Sens | Exemple de `code` |
+| --- | --- | --- |
+| 400 | Champ invalide ; `fieldErrors` précise lequel | `VALIDATION_ERROR` |
+| 401 | Session absente ou expirée | `UNAUTHENTICATED` |
+| 403 | Rôle non autorisé, ou jeton CSRF absent | `FORBIDDEN`, `CSRF_INVALID` |
+| 404 | Dossier inexistant ou hors de son périmètre | `NOT_FOUND` |
+| 409 | Une règle de gestion s’oppose à l’action | `OFFER_FULL`, `DEFENSE_BOOKING_CONFLICT`, `YEAR_ARCHIVED` |
+
+Contrat commenté : [API.md](API.md).
+
+---
+
+## 16. Tests et qualité
 
 ```mermaid
-flowchart LR
-    U["Tests unitaires<br/>JUnit · Vitest"] --> I["Tests d’intégration<br/>sur MySQL réel"]
-    I --> E["Parcours de bout en bout<br/>Playwright + axe"]
+flowchart BT
+    U["Tests ciblés<br/>calculs, formats, composants d’écran"] --> I["Tests d’intégration<br/>services et API sur un vrai MySQL"]
+    I --> E["Parcours dans Chrome<br/>de la connexion au procès-verbal"]
+    E --> R["Recette humaine<br/>six moments de démonstration"]
 ```
 
-| Niveau | Commande | Résultat |
+À retenir : la base du schéma vérifie des règles isolées, le sommet vérifie ce que voit l’utilisateur. Les accès simultanés sont testés sur MySQL, jamais sur une base simulée.
+
+| Suite | Commande | Résultat du 23 décembre 2026 |
 | --- | --- | --- |
-| Backend (unitaires + intégration MySQL) | `cd backend && ./mvnw -B -ntp clean verify` | **103 tests, 0 échec** : droits, validation, règles métier, concurrence, notes, CSV, PDF, archivage, invitations, architecture et parcours PFE. La même commande contrôle la couverture (JaCoCo), le format (Spotless) et les défauts connus (SpotBugs). |
-| Frontend | `npm run lint && npm run typecheck && npm test && npm run build` | 0 avertissement ESLint (dont accessibilité jsx-a11y), TypeScript strict, **26 tests Vitest** |
-| Bout en bout | `npm run test:e2e` | **34 parcours** le 19 décembre 2026 : 21 de lecture, 8 d’écriture, 1 de captures et 4 de comparaison visuelle. Aucun manquement détecté par axe sur les pages testées (WCAG 2.1 A et AA). |
-| Script de lancement | `powershell -File scripts/test-start-stageensa.ps1` | **17 contrôles** : comptes affichés, mot de passe masqué, reconstruction du JAR et des dépendances |
-| Extension Passage | `python -m unittest discover -s backend/rag` | 9 tests Python et 4 parcours navigateur. Voir le [bilan de vérification](docs/validation/VERIFICATION-PASSAGE.md). |
+| Backend | `bash mvnw -B -ntp clean verify` dans `backend/` | **115 tests, 0 échec** ; couverture, format et SpotBugs au vert |
+| Interface | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` dans `frontend/` | **31 tests, 0 échec** ; aucune alerte ESLint ni TypeScript |
+| Navigateur | `npm run test:e2e` dans `frontend/` | **74 parcours, 0 échec**, accessibilité contrôlée par axe |
+| Lanceur Windows | `powershell -ExecutionPolicy Bypass -File scripts\test-start-stageensa.ps1` | **17 contrôles, 0 échec** |
+| Assistant (optionnel) | `python -m unittest discover -s backend/rag` | **12 tests, 0 échec**, sans appel réseau ; demande l’énoncé PDF à la racine |
 
-`clean verify` vide la base `stageensa_test` et reconstruit `backend/target` : arrêter d’abord l’application avec `-Stop`. Les parcours d’écriture demandent `STAGEENSA_E2E_WRITE=1` et une base de démonstration jetable. Les scénarios et les variables sont dans [`TESTING.md`](TESTING.md).
+Le nombre de 74 comprend 63 parcours de lecture, de décision et de comparaison visuelle, 10 parcours d’écriture et 1 série de captures. Les 4 parcours de l’assistant, qui appellent un service externe, n’en font pas partie.
 
-Le dossier [`.github/workflows`](.github/workflows/ci.yml) décrit la vérification automatique (backend, frontend, sécurité, contrat d’API). Aucun secret GitHub n’est à configurer.
+`clean verify` **vide la base de test**. Arrêter l’application avant, et ne jamais diriger les tests vers une base de travail. Les prérequis et les variables sont dans [TESTING.md](TESTING.md).
 
-Principes suivis :
-
-- Les règles de concurrence, de capacité et d’agrégation sont testées sur **MySQL**, jamais sur une base en mémoire.
-- Toutes les données de test sont **synthétiques**.
-- Aucun envoi de courriel réel : tout est capturé par Mailpit.
+À chaque envoi sur GitHub, l’[intégration continue](.github/workflows/ci.yml) rejoue les tests du backend et de l’interface, compare le contrat d’API et cherche des secrets et des failles connues.
 
 ---
 
-## 14. Organisation du dépôt
+## 17. Organisation du dépôt
 
 ```text
 .
-├── backend/                     API Spring Boot (Java 21, Maven Wrapper)
-│   ├── src/main/java/ma/ensa/stageensa/
-│   │   ├── accounts/            comptes, entreprises, filières, inscriptions, session, mots de passe
-│   │   ├── offers/              offres et validation par filière
-│   │   ├── applications/        candidatures, entretiens, confirmation
-│   │   ├── agreements/          conventions, avenants, numérotation
-│   │   ├── internships/         encadrement, rapports, évaluation du tuteur
-│   │   ├── defenses/            jurys, planification, notes, PV
-│   │   ├── reporting/           tableaux de bord et exports CSV
-│   │   ├── shared/              sécurité, erreurs, PDF, audit, notifications, temps
-│   │   ├── chat/                assistant documentaire optionnel
-│   │   └── demo/                jeu de données fictif et annuaire des comptes (profil demo)
-│   ├── src/main/resources/db/migration/   schéma Flyway (V1 à V3)
-│   └── rag/                     processus Python de l’assistant (optionnel)
-├── frontend/                    interface React + TypeScript (Vite)
-│   ├── src/api/                 client HTTP commun et types
-│   ├── src/features/            un dossier par espace : auth, student, company, teacher, coordination…
-│   ├── src/session/             session et synchronisation entre onglets
-│   └── e2e/                     tests Playwright
-├── docker/                      initialisation MySQL (bases de test et de démo)
-├── docs/                        lancement, UML, traçabilité, démonstration, rapport, captures, maquettes
-├── scripts/                     génération du .env local, contrôles du contrat et du lanceur
-├── .github/workflows/           vérification automatique
-├── compose.yaml                 MySQL 8.4 + Mailpit
-└── .env.example                 noms des variables d’environnement (sans valeur)
+├── backend/                  API Spring Boot
+│   ├── src/main/java/…/      un package par fonctionnalité, voir section 9
+│   ├── src/main/resources/   configuration, migrations V1 à V4, polices et logos des PDF
+│   ├── src/test/             tests unitaires, d’intégration et d’architecture
+│   └── rag/                  assistant Passage (Python, optionnel)
+├── frontend/                 interface React
+│   ├── src/api/              appels à l’API et types
+│   ├── src/components/       éléments communs : menu, dialogues, champs
+│   ├── src/features/         un dossier par espace : auth, student, company, coordination…
+│   ├── src/session/          utilisateur connecté, partagé entre onglets
+│   ├── public/modeles/       modèles Word proposés aux étudiants
+│   └── e2e/                  parcours Playwright
+├── docs/                     lanceur, guides, UML, rapport, captures, preuves
+├── docker/                   création des bases de test et de démonstration
+├── scripts/                  création de .env, contrôles du contrat et du lanceur
+├── .github/workflows/        intégration continue
+├── compose.yaml              MySQL et Mailpit
+└── .env.example              noms des variables, sans secret
 ```
 
----
-
-## 15. Documentation détaillée
-
-| Document | Contenu |
+| Document | Pour quoi faire |
 | --- | --- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Choix techniques comparés, concurrence, interprétations des règles |
-| [DATABASE.md](DATABASE.md) | Tables, contraintes, index |
-| [API.md](API.md) | Contrat de l’API REST (`/api/v1`), documentation OpenAPI servie par l’application |
-| [docs/README.md](docs/README.md) | Index de la documentation et correspondance avec les livrables du PDF |
-| [docs/RUNBOOK.md](docs/RUNBOOK.md) | Lancement automatique ou manuel, partage avec VS Code, tests, arrêt, dépannage, variables |
-| [docs/api/](docs/api/README.md) | Contrat OpenAPI exporté (Swagger, import Postman) |
-| [docs/TRACABILITE.md](docs/TRACABILITE.md) | 36 fonctionnalités et 48 règles → code et tests |
-| [docs/uml/](docs/uml/README.md) | Diagrammes D1 à D7 (sources PlantUML et rendus SVG) |
-| [docs/DEMONSTRATION.md](docs/DEMONSTRATION.md) | Comptes et déroulé de la démonstration |
-| [Rapport PDF](docs/rapport-latex/StageENSA-Rapport-JEE.pdf) | Rapport technique remis (livrable 2), et sa [version Markdown](docs/RAPPORT.md) |
-| [TESTING.md](TESTING.md) | Stratégie et scénarios de test |
-| [TASKS.md](TASKS.md) | Plan de réalisation et journal des vérifications |
-| [CHANGELOG.md](CHANGELOG.md) | Évolutions depuis la recette du 12 décembre 2026 |
-| [docs/lot-0/](docs/lot-0/RECETTE.md) | Lot 0 : contrôles de qualité, invitations et mots de passe ([audit](docs/lot-0/AUDIT.md), [plan](docs/lot-0/PLAN.md)) |
-| [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md), [maquettes](docs/ui/maquettes.html) | Intention produit et système visuel |
+| [docs/README.md](docs/README.md) | Trouver n’importe quel document |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | Lancer, partager, sauvegarder, dépanner |
+| [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) · [API.md](API.md) | Comprendre les choix techniques |
+| [docs/uml/](docs/uml/README.md) | Voir les diagrammes D1 à D7 et leurs sources |
+| [DESIGN.md](DESIGN.md) · [PRODUCT.md](PRODUCT.md) | Comprendre l’interface |
+| [TASKS.md](TASKS.md) · [CHANGELOG.md](CHANGELOG.md) | Suivre l’avancement et les changements |
+| [docs/validation/](docs/validation/README.md) · [docs/lot-0/](docs/lot-0/RECETTE.md) | Relire les recettes datées et les contrôles de qualité |
 
-L’énoncé officiel du projet (PDF de l’école) n’est pas publié dans ce dépôt.
+L’énoncé officiel (PDF de l’école) n’est pas publié dans ce dépôt.
 
 ---
 
-## 16. Auteurs
+## 18. Limites et perspectives
 
-Projet réalisé en binôme à l’**ENSA Khouribga** dans le cadre du module JEE :
+**Trois points attendent l’avis de l’encadrant.** Chacun a déjà un comportement testé et peut changer sans toucher à la base.
 
-- **Amine Ait Ali**
+| Point | Aujourd’hui | Question |
+| --- | --- | --- |
+| F1.5 · Profil | Photo, CIN, téléphone et adresse universitaire pour tous ; Apogée, CV et compétences pour l’étudiant | Cette portée convient-elle ? |
+| D09 · Rectification d’un PV | Le nouveau calcul garde les coefficients du premier PV | Faut-il appliquer les coefficients actuels ? |
+| D11 · Convention annulée | L’étudiant ne peut pas confirmer un autre stage du même type la même année | Faut-il l’autoriser ? |
+
+Les cas détaillés sont dans les [questions à l’encadrant](docs/validation/QUESTIONS-ENCADRANT.md).
+
+**Limites connues :**
+
+- L’application tourne en local. Elle n’a pas été déployée sur un serveur public.
+- Les courriels sont capturés par Mailpit, aucun n’est envoyé à une vraie adresse.
+- La signature est un PDF signé puis déposé, pas une signature électronique.
+- Deux failles de Spring MVC sont acceptées jusqu’au 31 mars 2027, car elles visent des fonctions que le projet n’utilise pas ([explication](docs/RUNBOOK.md#11-contrôles-de-qualité-et-intégration-continue)).
+
+**Suites possibles :** connexion avec le compte de l’école, signature électronique, export du planning vers un agenda, passage à Spring Boot 4.
+
+---
+
+## 19. Livrables, auteurs et usage de l’IA
+
+| Livrable demandé (page 10 de l’énoncé) | Où le trouver |
+| --- | --- |
+| Livrable 1 · Code de l’interface React | [`frontend/`](frontend) |
+| Livrable 1 · Code du backend Spring Boot | [`backend/`](backend) |
+| Livrable 1 · Jeu de données de démonstration | [`DemoSeeder.java`](backend/src/main/java/ma/ensa/stageensa/demo/DemoSeeder.java), [contenu](docs/DEMONSTRATION.md#contenu-du-jeu-constaté-le-2026-12-09) |
+| Livrable 1 · README d’installation et d’exécution | Ce document, sections [1](#1-démarrage-rapide) et [12](#12-installation) |
+| Livrable 2 · Rapport technique en 7 parties | [StageENSA-Rapport-JEE.pdf](docs/rapport-latex/StageENSA-Rapport-JEE.pdf) |
+
+| Rôle | Nom |
+| --- | --- |
+| Binôme | **Amine AIT ALI** et **Yahya ABID**, filière Informatique et Ingénierie des Données |
+| Encadrant | **Pr. Noreddine GHERABI** |
+
+**Usage de l’IA.** Le binôme a utilisé Claude Code, Codex et ChatGPT pour écrire du code, des tests et de la documentation. Les consignes de travail sont dans [PROMPTS.md](docs/PROMPTS.md). Les résultats annoncés ici viennent de tests exécutés, pas d’une réponse d’assistant.

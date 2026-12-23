@@ -18,15 +18,35 @@ L’énoncé (page 9) impose D1 à D5, soit **9 diagrammes** : un diagramme de c
 | D6 · Modèle relationnel (complément) | Tables MySQL et relations (complément) | [Source](D6-modele-relationnel.puml) | [Rendu](rendered/D6-modele-relationnel.svg) |
 | D7 · Composants (complément) | Composants applicatifs (complément) | [Source](D7-composants.puml) | [Rendu](rendered/D7-composants.svg) |
 
-Pour régénérer les SVG depuis la racine avec le JAR PlantUML et Graphviz disponibles :
+## Vues par domaine
+
+Trois diagrammes sont trop grands pour une page. `generer.py` en tire des vues plus lisibles, utilisées par le rapport :
+
+| Diagramme | Vues |
+| --- | --- |
+| D2 | [Ensemble](rendered/D2-classes-vue0.svg), [comptes](rendered/D2-classes-vue1.svg), [organisation annuelle](rendered/D2-classes-vue2.svg), [offres et candidatures](rendered/D2-classes-vue3.svg), [convention et suivi](rendered/D2-classes-vue4.svg), [soutenances](rendered/D2-classes-vue5.svg), [transversal](rendered/D2-classes-vue6.svg) |
+| D6 | [Comptes](rendered/D6-modele-relationnel-vue1.svg), [organisation annuelle](rendered/D6-modele-relationnel-vue2.svg), [offres et candidatures](rendered/D6-modele-relationnel-vue3.svg), [convention et suivi](rendered/D6-modele-relationnel-vue4.svg), [soutenances](rendered/D6-modele-relationnel-vue5.svg), [documents et historique](rendered/D6-modele-relationnel-vue6.svg) |
+| D4 | [Partie 1, de l’offre à la convention](rendered/D4-activite-PFE-vue1.svg), [partie 2, du stage à la note](rendered/D4-activite-PFE-vue2.svg) |
+
+## Régénérer
+
+`style.iuml` fixe les couleurs et les polices. Depuis la racine, avec Java, le JAR PlantUML et Graphviz (`dot` dans le `PATH`, ou son chemin dans `GRAPHVIZ_DOT`) :
 
 ```powershell
-java -jar plantuml.jar -charset UTF-8 -tsvg -failfast2 -o rendered 'docs/uml/*.puml'
+python -I docs/uml/generer.py C:\chemin\plantuml.jar
 ```
 
-## État au 12 décembre 2026
+Puis convertir les SVG en PDF pour le rapport, avec Chrome installé :
 
-- Les 11 sources ont chacune leur rendu SVG. Un analyseur XML les lit toutes sans erreur.
-- Les rendus de **D3 S3** (ordre des verrous : convention, soutenance, salles, jurés) et de **D5 candidature** (garde « non échue » sur l’annulation après une autre confirmation) ont été retouchés à la main, à l’identique de leurs sources. Ces retouches suivent les corrections D03 et D06–D08. Une régénération complète avec PlantUML et Graphviz reste à faire.
-- L’extension optionnelle « assistant Passage » (package `chat` et processus Python `backend/rag`) n’est pas représentée sur D7 : elle ne relève d’aucune exigence de l’énoncé. Sa structure est décrite dans [backend/rag/README.md](../../backend/rag/README.md).
-- La migration V3 (table `account_token`, colonnes `credentials_version` et `password_changed_at`, courriels chiffrés) est postérieure à ces rendus : D2 et D6 ne la représentent pas encore. Elle est décrite dans [DATABASE.md](../../DATABASE.md#migration-v3--accès-au-compte).
+```powershell
+node docs/rapport-latex/outils/convertir_svg.mjs
+```
+
+## État au 23 décembre 2026
+
+- Les 11 sources ont été relues avec le code, puis les 26 SVG régénérés en une fois. Aucun rendu n’est retouché à la main.
+- D6 reprend le schéma réel après la migration V4 : 40 tables, 82 clés étrangères.
+- D2 représente les profils, les jetons d’invitation et le code Apogée. Ses énumérations ont les mêmes valeurs que les contraintes `CHECK` de la base.
+- D3 cite des routes qui existent et l’ordre réel des verrous. S1 montre qu’un entretien précède toute acceptation (RG18).
+- D5 candidature a exactement les transitions de `ApplicationStatus.canMoveTo`. Celles de l’offre et de la convention ont été relues dans `Offer` et `Agreement`.
+- D7 montre l’assistant documentaire comme un composant facultatif : aucune exigence n’en dépend.

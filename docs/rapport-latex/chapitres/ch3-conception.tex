@@ -4,7 +4,7 @@
 
 \section{Démarche de modélisation}
 
-Les diagrammes sont écrits en \textbf{PlantUML} (\code{docs/uml/*.puml}) et rendus en SVG. Ce format textuel présente trois avantages : il se versionne avec le code, il se relit en revue comme une modification ordinaire, et il garde les diagrammes synchronisés avec l'implémentation. Le tableau~\ref{tab:diagrammes} récapitule les diagrammes produits.
+Les diagrammes sont écrits en \textbf{PlantUML} (\code{docs/uml/*.puml}) et rendus en SVG. Ce format textuel se versionne avec le code et se relit comme une modification ordinaire. Les diagrammes ont été dessinés avant le développement, puis comparés au code et au schéma livrés le 23 décembre 2026 ; les écarts relevés ont été corrigés. Les plus grands occupent des pages horizontales, avec une vue d'ensemble puis des vues par domaine. Le tableau~\ref{tab:diagrammes} récapitule les diagrammes produits.
 
 \begin{table}[H]
 \centering
@@ -26,15 +26,14 @@ D7 & Composants & Complément : architecture applicative (chapitre~\ref{ch:archi
 
 \section{Diagramme de classes (D2)}
 
-\begin{landscape}
-\begin{figure}[p]
-\centering
-\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{uml/D2-classes.pdf}
-\caption{D2 -- Diagramme de classes du domaine}\label{fig:d2}
-\end{figure}
-\end{landscape}
+\planche{uml/D2-classes-vue0.pdf}{D2 -- Diagramme de classes, vue d'ensemble}{fig:d2}
+\planche{uml/D2-classes-vue1.pdf}{D2 -- Comptes et profils}{fig:d2-comptes}
+\deuxplanches{uml/D2-classes-vue2.pdf}{D2 -- Organisation annuelle}{fig:d2-annee}{uml/D2-classes-vue6.pdf}{D2 -- Classes transversales}{fig:d2-transversal}
+\planche{uml/D2-classes-vue3.pdf}{D2 -- Offres et candidatures}{fig:d2-offres}
+\planche{uml/D2-classes-vue4.pdf}{D2 -- Convention et suivi}{fig:d2-convention}
+\planche{uml/D2-classes-vue5.pdf}{D2 -- Soutenances et résultats}{fig:d2-soutenances}
 
-Le diagramme de classes (figure~\ref{fig:d2}) organise le domaine autour de quatre agrégats : le \emph{compte} et ses profils, l'\emph{offre}, la \emph{candidature} et la \emph{convention}. La convention porte à son tour l'encadrement, les rapports, l'évaluation et la soutenance.
+Le diagramme de classes (figure~\ref{fig:d2}) organise le domaine autour de quatre agrégats : le \emph{compte} et ses profils, l'\emph{offre}, la \emph{candidature} et la \emph{convention}. La convention porte à son tour l'encadrement, les rapports, l'évaluation et la soutenance. Les figures~\ref{fig:d2-comptes} à~\ref{fig:d2-soutenances} reprennent chaque domaine avec ses attributs, ses énumérations et ses méthodes.
 
 \subsection{Justification des choix de conception}
 
@@ -45,10 +44,10 @@ Un \code{Compte} porte l'authentification (e-mail, mot de passe haché, rôle, �
   \item l'authentification ne doit dépendre que du compte, quel que soit le profil ;
   \item un même compte d'entreprise peut jouer plusieurs rôles, responsable ou tuteur, sans changer de classe.
 \end{itemize}
-La composition évite aussi les jointures polymorphes de JPA (\code{InheritanceType.JOINED}) sur la table la plus sollicitée.
+Les informations personnelles ajoutées ensuite (photo, CIN, téléphone, adresse universitaire) suivent le même principe : elles forment une classe \code{ProfilCompte}, commune aux quatre rôles, tandis que le code Apogée reste un attribut de l'étudiant. La composition évite aussi les jointures polymorphes de JPA (\code{InheritanceType.JOINED}) sur la table la plus sollicitée.
 
 \paragraph{Énumérations pour les statuts et les types.}
-Chaque cycle de vie est une énumération : \code{OfferStatus} (BROUILLON, EN\_ATTENTE, PUBLIEE, REFUSEE, CLOTUREE), \code{ApplicationStatus} (neuf états), \code{AgreementStatus} (BROUILLON, A\_VALIDER, VALIDEE, SIGNEE, REFUSEE, ANNULEE), ainsi que \code{OfferType} (STAGE\_INITIATION, STAGE\_ETE, PFE) et \code{Role}. Les transitions autorisées sont codées dans l'énumération elle-même (méthode \code{canMoveTo}), si bien que toute transition non prévue par les règles est refusée par construction. En base, ces valeurs sont stockées en \code{VARCHAR} protégé par une contrainte \code{CHECK} : la base refuse aussi une valeur inconnue.
+Chaque cycle de vie est une énumération : \code{OfferStatus} (BROUILLON, EN\_ATTENTE, PUBLIEE, REFUSEE, CLOTUREE), \code{ApplicationStatus} (neuf états), \code{AgreementStatus} (BROUILLON, A\_VALIDER, VALIDEE, SIGNEE, REFUSEE, ANNULEE), ainsi que \code{OfferType} (STAGE\_INITIATION, STAGE\_ETE, PFE) et \code{Role}. Les transitions d'une candidature sont codées dans l'énumération elle-même (méthode \code{canMoveTo}) ; celles d'une offre ou d'une convention le sont dans les méthodes de l'entité, qui vérifient l'état de départ. Dans les deux cas, une transition non prévue par les règles est refusée. En base, ces valeurs sont stockées en \code{VARCHAR} protégé par une contrainte \code{CHECK} : la base refuse aussi une valeur inconnue.
 
 \paragraph{Tables d'association explicites.}
 Les associations plusieurs-à-plusieurs deviennent des tables dédiées lorsqu'elles portent une information propre :
@@ -70,13 +69,24 @@ Une année archivée reste consultable en lecture seule (RG48).
 
 \section{Modèle relationnel (D6)}
 
-\begin{figure}[H]
+\planche{uml/D6-modele-relationnel-vue1.pdf}{D6 -- Tables des comptes et des profils}{fig:d6}
+\planche{uml/D6-modele-relationnel-vue3.pdf}{D6 -- Tables des offres et des candidatures}{fig:d6-offres}
+\planche{uml/D6-modele-relationnel-vue4.pdf}{D6 -- Tables de la convention et du suivi}{fig:d6-convention}
+\planche{uml/D6-modele-relationnel-vue5.pdf}{D6 -- Tables des soutenances}{fig:d6-soutenances}
+
+Le schéma livré compte \textbf{40 tables} et 82 clés étrangères. Il est présenté par domaine (figures~\ref{fig:d6-annee} à~\ref{fig:d6-soutenances}) et géré par quatre migrations Flyway : \code{V1} crée 38 tables, \code{V2} ajoute les données de référence, \code{V3} ajoute \code{account\_token} pour les invitations et les réinitialisations de mot de passe, \code{V4} ajoute \code{account\_profile} (photo, CIN, téléphone, adresse universitaire) et la colonne \code{student.apogee\_code}. La base contrôle le format du CIN et du code Apogée ; ce dernier est unique.
+
+\begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{uml/D6-modele-relationnel.pdf}
-\caption{D6 -- Modèle relationnel (complément)}\label{fig:d6}
+\includegraphics[width=\linewidth]{uml/D6-modele-relationnel-vue2.pdf}
+\caption{D6 -- Tables de l'organisation annuelle}\label{fig:d6-annee}
+
+\vspace{1cm}
+\includegraphics[width=\linewidth]{uml/D6-modele-relationnel-vue6.pdf}
+\caption{D6 -- Documents, notifications et historique}\label{fig:d6-transversal}
 \end{figure}
 
-Le schéma livré compte \textbf{39 tables}, gérées par trois migrations Flyway : \code{V1} crée les 38 tables du diagramme, \code{V2} ajoute les données de référence et \code{V3}, postérieure au diagramme, ajoute la table \code{account\_token} des invitations et des réinitialisations de mot de passe. Les invariants qui doivent tenir sous concurrence sont portés par la base elle-même :
+Les invariants qui doivent tenir sous concurrence sont portés par la base elle-même :
 \begin{itemize}
   \item des \textbf{unicités} : une candidature par étudiant et par offre, un numéro de convention unique, une réservation de salle par soutenance (\code{uq\_room\_booking\_defense}), un enseignant par créneau (\code{uq\_teacher\_booking}), une notification par événement et par destinataire ;
   \item une \textbf{unicité conditionnelle} grâce à la colonne générée \code{confirmed\_guard}, qui interdit deux candidatures confirmées du même type pour un même étudiant et une même année (RG23) ;
@@ -84,13 +94,14 @@ Le schéma livré compte \textbf{39 tables}, gérées par trois migrations Flywa
   \item des \textbf{clés étrangères} en \code{ON DELETE RESTRICT} vers les dossiers historiques : une invalidation métier s'exprime par un état et une entrée de journal, jamais par une suppression.
 \end{itemize}
 
+\clearpage
 \section{Diagrammes de séquence (D3)}
 
 \subsection{S1 -- Candidature, acceptation et confirmation}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{uml/D3-S1-confirmation.pdf}
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{uml/D3-S1-confirmation.pdf}
 \caption{D3 S1 -- Confirmation d'une candidature et création de la convention}\label{fig:d3s1}
 \end{figure}
 
@@ -108,7 +119,7 @@ L'ordre fixe des verrous empêche les interblocages entre deux confirmations sim
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.55\textheight,keepaspectratio]{uml/D3-S2-convention.pdf}
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{uml/D3-S2-convention.pdf}
 \caption{D3 S2 -- Validation d'une convention et génération du PDF}\label{fig:d3s2}
 \end{figure}
 
@@ -118,43 +129,44 @@ L'ordre fixe des verrous empêche les interblocages entre deux confirmations sim
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{uml/D3-S3-planification.pdf}
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{uml/D3-S3-planification.pdf}
 \caption{D3 S3 -- Planification d'une soutenance avec contrôle des conflits}\label{fig:d3s3}
 \end{figure}
 
-La planification (figure~\ref{fig:d3s3}) prend ses verrous dans un ordre global : convention, soutenance, salles puis jurés, triés par identifiant. Elle recherche ensuite les chevauchements en intervalles demi-ouverts $[d\acute{e}but, fin)$ : deux créneaux adjacents sont permis, tout recouvrement est refusé. En cas de conflit, la transaction est annulée et l'API renvoie la liste des ressources en cause.
+La planification (figure~\ref{fig:d3s3}) prend ses verrous dans un ordre global : année, convention, soutenance, salles puis jurés, triés par identifiant. Elle recherche ensuite les chevauchements en intervalles demi-ouverts $[d\acute{e}but, fin)$ : deux créneaux adjacents sont permis, tout recouvrement est refusé. En cas de conflit, la transaction est annulée et l'API renvoie la liste des ressources en cause.
 
 \section{Diagramme d'activité du PFE (D4)}
 
 \begin{figure}[p]
 \centering
-\includegraphics[height=0.88\textheight,width=\linewidth,keepaspectratio]{uml/D4-activite-PFE.pdf}
-\caption{D4 -- Processus complet d'un PFE, de l'offre à la note finale}\label{fig:d4}
+\includegraphics[height=0.90\textheight,width=\linewidth,keepaspectratio]{uml/D4-activite-PFE-vue1.pdf}
+\caption{D4 -- Processus d'un PFE, partie 1 : de l'offre à la convention}\label{fig:d4}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[height=0.90\textheight,width=\linewidth,keepaspectratio]{uml/D4-activite-PFE-vue2.pdf}
+\caption{D4 -- Processus d'un PFE, partie 2 : du stage à la note finale}\label{fig:d4b}
 \end{figure}
 
-Le diagramme d'activité (figure~\ref{fig:d4}) décrit le parcours complet d'un PFE en couloirs par acteur. Il fait apparaître les décisions imposées par l'énoncé : offre validée ou refusée, candidature acceptée ou refusée, convention signée ou non. Il montre aussi les boucles de correction : une offre ou une convention refusée revient à son auteur avec un motif, puis ouvre un nouveau tour de soumission (RG26).
+Le diagramme d'activité (figures~\ref{fig:d4} et~\ref{fig:d4b}) décrit le parcours complet d'un PFE en couloirs par acteur. Il fait apparaître les décisions imposées par l'énoncé : offre validée ou refusée, candidature acceptée ou refusée, convention signée ou non. Il montre aussi les boucles de correction : une offre ou une convention refusée revient à son auteur avec un motif, puis ouvre un nouveau tour de soumission (RG26).
 
 \section{Diagrammes d'états-transitions (D5)}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{uml/D5-offre.pdf}
+\includegraphics[width=0.92\linewidth]{uml/D5-offre.pdf}
 \caption{D5 -- Cycle de vie d'une offre}\label{fig:d5offre}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{uml/D5-candidature.pdf}
-\caption{D5 -- Cycle de vie d'une candidature}\label{fig:d5cand}
-\end{figure}
+\planche{uml/D5-candidature.pdf}{D5 -- Cycle de vie d'une candidature}{fig:d5cand}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.40\textheight,keepaspectratio]{uml/D5-convention.pdf}
+\includegraphics[width=0.96\linewidth]{uml/D5-convention.pdf}
 \caption{D5 -- Cycle de vie d'une convention}\label{fig:d5conv}
 \end{figure}
 
-Les transitions des diagrammes D5 sont exactement celles du code. Par exemple, la méthode \code{canMoveTo} de \code{ApplicationStatus} n'autorise le refus qu'après un entretien (\code{ENTRETIEN} $\rightarrow$ \code{REFUSEE}). Les états \code{CONFIRMEE}, \code{ANNULEE} et \code{EXPIREE} sont les seules issues d'une candidature \code{ACCEPTEE}. Une acceptation est échue dès que son échéance est atteinte, que la tâche planifiée soit déjà passée ou non (RG22).
+Les transitions des diagrammes D5 (figures~\ref{fig:d5offre} à~\ref{fig:d5cand}) ont été relues dans le code ; pour la candidature, la comparaison est automatique et ne montre aucun écart. Par exemple, la méthode \code{canMoveTo} de \code{ApplicationStatus} n'autorise le refus qu'après un entretien (\code{ENTRETIEN} $\rightarrow$ \code{REFUSEE}). Les états \code{CONFIRMEE}, \code{ANNULEE} et \code{EXPIREE} sont les seules issues d'une candidature \code{ACCEPTEE}. Une acceptation est échue dès que son échéance est atteinte, que la tâche planifiée soit déjà passée ou non (RG22).
 
 \section{Traçabilité des règles de gestion}
 
@@ -208,7 +220,7 @@ F7.3 & Taux de placement = inscrits ayant une convention signée / inscrits de l
 
 Trois points attendent une décision explicite de l'encadrant :
 \begin{itemize}
-  \item \textbf{F1.5} : extension de l'édition du profil aux rôles autres qu'étudiant ;
+  \item \textbf{F1.5} : profil ouvert aux quatre rôles (photo, CIN, téléphone, adresse universitaire), avec un nom verrouillé hors étudiant ;
   \item \textbf{D09} : barème appliqué à une rectification de PV, actuellement celui en vigueur lors de la première validation ;
   \item \textbf{D11} : possibilité de remplacer un stage dont la convention a été annulée, actuellement refusée selon la lecture littérale de RG23.
 \end{itemize}

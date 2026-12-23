@@ -368,6 +368,9 @@ if ($existing -and (Test-StageRunning $existing)) {
   if ($Accounts) { Show-StageAccounts $existing; exit 0 }
   Write-Ok 'StageENSA répond déjà. Instance conservée.'
   if ($Seed -or $Build) { Write-Warn 'Pour appliquer -Seed ou -Build, arrêter au préalable avec -Stop.' }
+  if (-not $Build -and (Test-StageJarBuild)) {
+    Write-Warn 'Le code du serveur a changé depuis son lancement. Arrêter avec -Stop, puis relancer pour appliquer la nouvelle version.'
+  }
   Show-StageReady $existing
   exit 0
 }

@@ -7,26 +7,28 @@
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth]{captures/01-connexion.png}
-\caption{Écran de connexion et accès aux inscriptions}\label{fig:connexion}
+\caption{Écran de connexion et coordonnées de l'école}\label{fig:connexion}
 \end{figure}
 
-L'écran de connexion (figure~\ref{fig:connexion}) ouvre les deux parcours d'inscription : celui de l'étudiant (F1.1), avec son numéro, sa filière et son année, et celui de l'entreprise (F1.2). Une entreprise peut se connecter dès son inscription, mais ne peut publier aucune offre tant que le coordinateur ne l'a pas validée (RG3). Après authentification, chaque profil arrive sur son propre espace ; une route réservée à un autre rôle affiche « Page introuvable » et l'API répond par un refus (403).
+L'écran de connexion (figure~\ref{fig:connexion}) ouvre les deux parcours d'inscription : celui de l'étudiant (F1.1), avec son numéro, sa filière et son année, et celui de l'entreprise (F1.2). Une entreprise peut se connecter dès son inscription, mais ne peut publier aucune offre tant que le coordinateur ne l'a pas validée (RG3). Après authentification, chaque profil arrive sur son propre espace ; une route réservée à un autre rôle affiche « Page introuvable » et l'API répond par un refus (403). Sous le formulaire, l'écran rappelle l'adresse, les téléphones, le fax et le courriel de l'école. Le lien vers l'Espace Numérique de Travail (ENT) se trouve dans l'espace étudiant.
+
+\subsection{Profil}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{captures/16-profil.png}
+\caption{Profil d'un étudiant (F1.5)}\label{fig:profil}
+\end{figure}
+
+Chaque utilisateur complète son propre profil (figure~\ref{fig:profil}) : photo, téléphone, CIN et adresse électronique universitaire. Le code Apogée n'est proposé qu'à l'étudiant, qui gère aussi ses compétences, ses liens et son CV. Ces données ne sont visibles que de leur titulaire. La photo est contrôlée puis réencodée par le serveur, ce qui écarte un fichier déguisé en image et efface ses métadonnées. La base contrôle le format du CIN et du code Apogée, et refuse un code Apogée déjà attribué.
 
 \section{Parcours de l'étudiant}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth]{captures/02-etudiant-dossier.png}
-\caption{Tableau de bord de l'étudiant (F7.2)}\label{fig:dossier}
-\end{figure}
+\planche{captures/02-etudiant-dossier.png}{Tableau de bord de l'étudiant (F7.2)}{fig:dossier}
 
 Le \textbf{tableau de bord} (figure~\ref{fig:dossier}) présente une frise du parcours avec une seule étape courante. Il distingue le quota de candidatures actives (RG17, « 1 candidature active sur 5 ») des propositions à confirmer, listées avec leur échéance réelle et l'action « Comparer mes propositions ». Le délai de confirmation est lu dans les paramètres de l'année.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth]{captures/03-etudiant-catalogue.png}
-\caption{Catalogue des offres et filtres (F2.4)}\label{fig:catalogue}
-\end{figure}
+\planche{captures/03-etudiant-catalogue.png}{Catalogue des offres et filtres (F2.4)}{fig:catalogue}
 
 Le \textbf{catalogue} (figure~\ref{fig:catalogue}) n'affiche que les offres publiées de la filière de l'étudiant dont la date limite n'est pas dépassée (RG13). Les filtres (type, ville, secteur, recherche) sont conservés dans l'adresse : un lien partagé, le retour arrière ou la pagination restituent la même recherche. Le nombre de résultats est annoncé aux lecteurs d'écran.
 
@@ -36,7 +38,7 @@ Le \textbf{catalogue} (figure~\ref{fig:catalogue}) n'affiche que les offres publ
 \caption{Suivi des candidatures et propositions à confirmer (F3.2, F3.5)}\label{fig:candidatures}
 \end{figure}
 
-L'écran \textbf{Mes candidatures} (figure~\ref{fig:candidatures}) regroupe en tête les propositions acceptées, avec leur échéance au format civil (« Échéance le 17 décembre 2026, 13 h »). Il liste ensuite chaque candidature avec son état, la suite attendue et les pièces déposées (CV et lettre au format PDF). Une candidature encore à l'état envoyé peut être retirée.
+L'écran \textbf{Mes candidatures} (figure~\ref{fig:candidatures}) regroupe en tête les propositions acceptées, avec leur échéance au format civil (« Échéance le 28 décembre 2026, 13 h »). Il liste ensuite chaque candidature avec son état, la suite attendue et les pièces déposées (CV et lettre au format PDF). Une candidature encore à l'état envoyé peut être retirée.
 
 \begin{figure}[H]
 \centering
@@ -89,7 +91,7 @@ Deux confirmations simultanées du même étudiant sont sérialisées par le ver
 \end{minipage}\hfill
 \begin{minipage}[b]{0.34\linewidth}
   \small
-  L'interface est \textbf{adaptative}. Sur un écran de 375 pixels, la navigation se replie dans un menu, les filtres se regroupent sous un bouton et les tableaux deviennent des listes. Aucun défilement horizontal de la page n'apparaît sur les 22 écrans contrôlés, de 320 à 1440 pixels de large.
+  L'interface est \textbf{adaptative}. Sur un écran de 375 pixels, la navigation se replie dans un menu, les filtres se regroupent sous un bouton et les tableaux deviennent des listes. Aucun défilement horizontal de la page n'apparaît sur les écrans contrôlés, de 320 à 1440 pixels de large.
   \vspace{1.2cm}
 \end{minipage}
 \end{figure}
@@ -138,19 +140,11 @@ Le \textbf{pilotage} (figure~\ref{fig:pilotage}) place en tête les dossiers à 
 \end{itemize}
 Les exports CSV reprennent exactement ce périmètre. Une année archivée est signalée en lecture seule.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth]{captures/11-coordination-validations.png}
-\caption{File des validations (F1.6, F2.3, F4.3)}\label{fig:validations}
-\end{figure}
+\planche{captures/11-coordination-validations.png}{File des validations (F1.6, F2.3, F4.3)}{fig:validations}
 
 Les \textbf{validations} (figure~\ref{fig:validations}) regroupent les comptes d'entreprise, les offres et les conventions en attente. Chaque décision est motivée, notifiée et journalisée (RG45). La file est paginée côté serveur et son total est identique au compteur du tableau de bord.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth]{captures/12-coordination-soutenances.png}
-\caption{Préparation et planification des soutenances (F6.2, F6.3)}\label{fig:soutenances}
-\end{figure}
+\planche{captures/12-coordination-soutenances.png}{Préparation et planification des soutenances (F6.2, F6.3)}{fig:soutenances}
 
 L'écran des \textbf{soutenances} (figure~\ref{fig:soutenances}) affiche l'état de préparation de chaque PFE, calculé par le serveur avec la même règle que la planification (\code{DefenseReadiness}). Les dossiers sont prêts à planifier, bloqués par un prérequis manquant (encadrant, jury ou rapport final) ou déjà planifiés. Un conflit de créneau est rejeté par le contrôle de l'extrait~\ref{lst:conflit}, et l'écran en explique la cause, par exemple : « Salle A101 de 09 h à 09 h 45 ; Pr. Rachid El Fassi siège dans un autre jury ».
 
@@ -259,26 +253,32 @@ Le même principe s'applique aux fichiers, aux exports, aux tableaux de bord et 
 
 \section{Documents générés}
 
-\begin{figure}[H]
-\centering
-\begin{minipage}[t]{0.48\linewidth}
-  \centering\fbox{\includegraphics[width=0.95\linewidth,page=1]{exemples/convention-exemple.pdf}}
-  \caption{Convention générée (page 1)}\label{fig:pdf-convention}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-  \centering\fbox{\includegraphics[width=0.95\linewidth,page=1]{exemples/pv-exemple.pdf}}
-  \caption{Procès-verbal de soutenance}\label{fig:pdf-pv}
-\end{minipage}
-\end{figure}
+% Trois documents A4 côte à côte sur une page horizontale.
+\newcommand{\feuille}[4]{\begin{minipage}[t]{0.32\linewidth}\centering
+  \fbox{\includegraphics[height=10.8cm,page=#2]{exemples/#1-exemple.pdf}}\captionof{figure}{#3}\label{#4}\end{minipage}}
+\afterpage{\begin{landscape}\vspace*{\fill}\noindent
+\feuille{convention}{1}{Convention, page 1}{fig:pdf-convention}\hfill
+\feuille{convention}{2}{Convention, page 2 et signatures}{fig:pdf-convention2}\hfill
+\feuille{pv}{1}{Procès-verbal de soutenance}{fig:pdf-pv}
+\vspace*{\fill}\end{landscape}}
+\afterpage{\begin{landscape}\vspace*{\fill}\noindent
+\feuille{cv}{1}{Curriculum vitæ}{fig:pdf-cv}\hfill
+\feuille{lettre}{1}{Lettre de motivation}{fig:pdf-lettre}\hfill
+\feuille{avancement}{1}{Rapport d'avancement}{fig:pdf-avancement}
+\vspace*{\fill}\end{landscape}}
 
-À la validation, la convention est composée avec OpenPDF à partir de l'instantané validé (figure~\ref{fig:pdf-convention}). Elle comprend :
+Tous les documents partagent une même charte : logos de l'université et de l'école, bleu et rouge institutionnels, polices TeX Gyre intégrées au fichier, pied de page numéroté.
+
+À la validation, la convention est composée avec OpenPDF à partir de l'instantané validé (figures~\ref{fig:pdf-convention} et~\ref{fig:pdf-convention2}). Elle comprend :
 \begin{itemize}
-  \item un en-tête de l'établissement et un cartouche portant le numéro \code{CONV-AAAA-nnnn} ;
-  \item les parties « entre les soussignés » ;
+  \item un en-tête de l'établissement, le numéro \code{CONV-AAAA-nnnn} et un bandeau avec les dates et la ville ;
+  \item les trois parties : établissement, organisme d'accueil et stagiaire ;
   \item sept articles : objet, période et lieu, missions, encadrement, gratification, statut du stagiaire, avenant ;
   \item la mention « Fait à Khouribga, le \ldots{} » et des cadres de signature nommés.
 \end{itemize}
-Chaque page porte « Page $x$ / $y$ ». Le procès-verbal (figure~\ref{fig:pdf-pv}) partage le même en-tête. Il présente les notes du jury en tableau et le résultat (note finale, mention, décision) dans un encadré. Les deux exemples ont été générés sur des données fictives.
+Chaque page porte « Page $x$ / $y$ ». Le procès-verbal (figure~\ref{fig:pdf-pv}) partage le même en-tête. Il présente les notes du jury en tableau et le résultat (note finale, mention, décision) dans un encadré. Tous les exemples ont été générés sur des données fictives.
+
+Le CV, la lettre et les rapports sont rédigés par l'étudiant, puis déposés en PDF. Pour l'aider, l'application propose quatre modèles Word de la même charte (CV, lettre de motivation, rapport d'avancement, rapport de stage), à télécharger près de chaque dépôt. Les figures~\ref{fig:pdf-cv} à~\ref{fig:pdf-avancement} montrent les pièces fictives de la démonstration, qui portent la mention « Document fictif de démonstration ».
 
 \section{Jeu de données de démonstration}
 

@@ -1,25 +1,38 @@
 @startuml
+!include style.iuml
+skinparam maxMessageSize 270
 title D3 S3 — Planifier une soutenance sans collision
-actor Coordinateur as C
-boundary REST
-control "Service Soutenances" as S
-database MySQL as DB
-C -> REST : POST soutenances/{id}/schedule (date, salle, jury)
-REST -> S : planifier(compte, commande)
+actor "Coordinateur" as C
+boundary "API REST" as API
+control "DefenseService" as S
+database "MySQL" as DB
+note over C, DB
+  Préalable : POST /defenses a constitué le jury (convention PFE signée,
+  trois enseignants actifs distincts, dont l’encadrant ; président autre que lui).
+end note
+C -> API : PUT /defenses/{id}/schedule (salle, date et heure)
+API -> S : schedule(acteur, soutenance, salle, début)
 group Transaction
-  S -> DB : années ouvertes, filière et convention PFE signée
-  S -> DB : vérifier la fin du stage et le rapport final
-  S -> DB : vérifier les trois jurés distincts incluant l’encadrant
-  S -> DB : verrouiller convention, soutenance, salles et jurés concernés
-  S -> DB : rechercher les chevauchements après acquisition des verrous
-  alt Prérequis absent ou conflit détecté
-    S --> REST : code métier, ressource et créneau concernés
-  else Contrôles satisfaits
-    S -> DB : remplacer les réservations et enregistrer [début, fin)
-    S -> DB : événement et notifications étudiant + trois jurés
-    DB --> S : commit
-    S --> REST : soutenance planifiée
+  S -> DB : vérifier la filière du coordinateur (RG6)
+  S -> DB : verrouiller l’année (partagé), la convention, puis la soutenance
+  alt Même salle et même horaire déjà enregistrés
+    S --> API : rien à changer
+  else PV validé, note saisie ou créneau passé
+    S --> API : code métier, aucune écriture
+  else Fin du stage non atteinte, encadrant ou rapport final absent
+    S --> API : prérequis manquant (RG38)
+  else Prérequis satisfaits
+    S -> DB : verrouiller les salles (ancienne et nouvelle), puis les jurés,\npar identifiant croissant
+    S -> DB : chercher les chevauchements sur [début, fin),\nindisponibilités déclarées comprises
+    alt Chevauchement
+      S --> API : 409 DEFENSE_BOOKING_CONFLICT, ressources en cause
+    else Créneau libre
+      S -> DB : remplacer les réservations de salle et de jurés
+      S -> DB : soutenance PLANIFIEE et historique
+      S -> DB : convocation de l’étudiant et des trois jurés, file des courriels
+      S --> API : soutenance planifiée
+    end
   end
 end
-REST --> C : résultat ou formulaire à corriger
+API --> C : créneau enregistré, ou motif à corriger
 @enduml

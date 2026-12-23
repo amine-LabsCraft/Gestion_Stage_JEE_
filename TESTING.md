@@ -11,7 +11,7 @@ Ce document donne les commandes de test, leurs prérequis et les scénarios de r
 | Bout en bout | `npm run test:e2e` dans `frontend/` | API en profil `demo` sur une base jetable, `STAGEENSA_DEMO_PASSWORD` |
 | Script de lancement | `powershell -ExecutionPolicy Bypass -File scripts\test-start-stageensa.ps1` | Aucun |
 | Générateur de `.env` | `node --test scripts/init-env.test.mjs` | Aucun |
-| Assistant (optionnel) | `python -m unittest discover -s backend/rag` | Environnement Python de l’assistant |
+| Assistant (optionnel) | `python -m unittest discover -s backend/rag` | Environnement Python de l’assistant et énoncé `Projet_JEE_StageENSA.pdf` à la racine (non versionné) |
 
 La suite backend **vide sa base** : `stageensa_test` par défaut, ou celle que désignent les variables `STAGEENSA_TEST_DB_*`. Ne jamais y mettre une base de travail.
 
@@ -27,11 +27,12 @@ Variables des suites :
 
 | Suite | Résultat | Date |
 | --- | --- | --- |
-| Backend | **103 tests, 0 échec, 0 ignoré** | 19 décembre 2026 |
-| Frontend | **26 tests Vitest**, ESLint et TypeScript sans erreur, build réussi | 19 décembre 2026 |
-| Script de lancement | **17 contrôles** sous Windows PowerShell 5.1 | 18 décembre 2026 |
-| Bout en bout | **34 parcours** sur Chrome, base fictive jetable | 19 décembre 2026 |
-| Assistant | 9 tests Python et 4 parcours navigateur | [12 décembre 2026](docs/validation/VERIFICATION-PASSAGE.md) |
+| Backend | **115 tests, 0 échec, 0 ignoré**, couverture, format et SpotBugs au vert | 23 décembre 2026 |
+| Frontend | **31 tests Vitest**, ESLint, TypeScript et format sans erreur, build réussi | 23 décembre 2026 |
+| Script de lancement | **17 contrôles** sous Windows PowerShell 5.1 | 23 décembre 2026 |
+| Bout en bout | **74 parcours** sur Chrome, base fictive jetable, sans les parcours de l’assistant | 23 décembre 2026 |
+| Assistant, sans réseau | **12 tests Python** | 23 décembre 2026 |
+| Assistant, appels réels | 4 parcours navigateur, non relancés depuis | [12 décembre 2026](docs/validation/VERIFICATION-PASSAGE.md) |
 
 ## Scénarios prioritaires
 

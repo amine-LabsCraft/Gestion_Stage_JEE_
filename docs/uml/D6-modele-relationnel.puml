@@ -1,92 +1,432 @@
 @startuml
-title D6 — Relations MySQL principales (complément)
+!include style.iuml
+title D6 — Modèle relationnel MySQL (complément, migrations V1 à V4)
 hide circle
 skinparam linetype ortho
-entity account {
-  * id : bigint <<PK>>
-  --
-  * email_normalized : varchar <<UQ>>
-  * role : varchar
+skinparam nodesep 40
+skinparam ranksep 50
+package "Comptes et profils" {
+  entity account {
+    * id : bigint <<PK>>
+    --
+    * email : varchar(190)
+    * email_normalized : varchar(190) <<UQ>>
+    * role : varchar(16)
+    * full_name : varchar(160)
+    * active : tinyint(1)
+    * credentials_version : int
+  }
+  entity account_profile {
+    * account_id : bigint <<PK, FK>>
+    --
+    phone : varchar(30)
+    university_email : varchar(190)
+    cin : varchar(9)
+    photo : mediumblob
+  }
+  entity account_token {
+    * id : bigint <<PK>>
+    --
+    * account_id : bigint <<FK>>
+    * purpose : varchar(10)
+    * token_hash : char(64) <<UQ>>
+    * expires_at : datetime(6)
+    created_by : bigint <<FK>>
+  }
+  entity student {
+    * account_id : bigint <<PK, FK>>
+    --
+    * student_number : varchar(20) <<UQ>>
+    phone : varchar(30)
+    cv_document_id : bigint <<FK>>
+    apogee_code : varchar(10) <<UQ>>
+  }
+  entity teacher {
+    * account_id : bigint <<PK, FK>>
+    --
+  }
+  entity company {
+    * id : bigint <<PK>>
+    --
+    * validation_status : varchar(16)
+    decided_by : bigint <<FK>>
+  }
+  entity company_member {
+    * account_id : bigint <<PK, FK>>
+    --
+    * company_id : bigint <<FK>>
+    * is_manager : tinyint(1)
+  }
 }
-entity enrollment {
-  * student_id : bigint <<FK>>
-  * year_id : bigint <<FK>>
-  --
-  * program_id : bigint <<FK>>
+package "Organisation annuelle" {
+  entity academic_year {
+    * id : bigint <<PK>>
+    --
+    * label : varchar(9) <<UQ>>
+    * status : varchar(16)
+    * is_current : tinyint(1)
+    current_guard : tinyint <<UQ, générée>>
+  }
+  entity program {
+    * id : bigint <<PK>>
+    --
+    * code : varchar(16) <<UQ>>
+    * years_count : int
+  }
+  entity enrollment {
+    * id : bigint <<PK>>
+    --
+    * student_id : bigint <<FK, UQ>>
+    * year_id : bigint <<FK, UQ>>
+    * program_id : bigint <<FK>>
+    * level : int
+    * final_year : tinyint(1)
+  }
+  entity coordinator_program {
+    * account_id : bigint <<PK, FK>>
+    * program_id : bigint <<PK, FK>>
+    --
+  }
+  entity rule_parameter {
+    * id : bigint <<PK>>
+    --
+    * year_id : bigint <<FK, UQ>>
+    * param_key : varchar(64) <<UQ>>
+    * param_value : varchar(64)
+    * version_no : int <<UQ>>
+    changed_by : bigint <<FK>>
+  }
+  entity room {
+    * id : bigint <<PK>>
+    --
+    * code : varchar(16) <<UQ>>
+    * capacity : int
+    * active : tinyint(1)
+  }
 }
-entity offer {
-  * id : bigint <<PK>>
-  --
-  * company_id : bigint <<FK>>
-  * year_id : bigint <<FK>>
-  * status : varchar
+package "Offres et candidatures" {
+  entity offer {
+    * id : bigint <<PK, UQ>>
+    --
+    * company_id : bigint <<FK>>
+    * year_id : bigint <<FK, UQ>>
+    * type : varchar(20) <<UQ>>
+    * start_date : date
+    * end_date : date
+    * deadline : date
+    * places : int
+    * status : varchar(16)
+    * created_by : bigint <<FK>>
+  }
+  entity offer_program {
+    * offer_id : bigint <<PK, FK>>
+    * program_id : bigint <<PK, FK>>
+    --
+  }
+  entity offer_skill {
+    * offer_id : bigint <<PK, FK>>
+    * skill : varchar(60) <<PK>>
+    --
+  }
+  entity offer_review {
+    * id : bigint <<PK>>
+    --
+    * offer_id : bigint <<FK, UQ>>
+    * program_id : bigint <<FK, UQ>>
+    * review_round : int <<UQ>>
+    * decision : varchar(16)
+    * coordinator_id : bigint <<FK>>
+  }
+  entity application {
+    * id : bigint <<PK>>
+    --
+    * student_id : bigint <<FK, UQ>>
+    * enrollment_id : bigint <<FK>>
+    * offer_id : bigint <<FK, UQ>>
+    * year_id : bigint <<FK, UQ>>
+    * offer_type : varchar(20) <<FK, UQ>>
+    * status : varchar(16)
+    * cv_document_id : bigint <<FK>>
+    * letter_document_id : bigint <<FK>>
+    expires_at : datetime(6)
+    confirmed_guard : tinyint <<UQ, générée>>
+  }
+  entity interview {
+    * id : bigint <<PK>>
+    --
+    * application_id : bigint <<FK, UQ>>
+  }
 }
-entity offer_program {
-  * offer_id : bigint <<FK>>
-  * program_id : bigint <<FK>>
+package "Convention et suivi" {
+  entity agreement {
+    * id : bigint <<PK>>
+    --
+    * application_id : bigint <<FK, UQ>>
+    * student_id : bigint <<FK>>
+    * company_id : bigint <<FK>>
+    * year_id : bigint <<FK>>
+    * program_id : bigint <<FK>>
+    * offer_type : varchar(20)
+    * status : varchar(16)
+    reference : varchar(20) <<UQ>>
+    tutor_account_id : bigint <<FK>>
+    subject : varchar(300)
+    * start_date : date
+    * end_date : date
+    generated_document_id : bigint <<FK>>
+    signed_document_id : bigint <<FK>>
+    validated_by : bigint <<FK>>
+  }
+  entity agreement_number {
+    * year_value : int <<PK>>
+    --
+    * sequence_value : int
+  }
+  entity agreement_amendment {
+    * id : bigint <<PK>>
+    --
+    * agreement_id : bigint <<FK, UQ>>
+    * version_no : int <<UQ>>
+    new_tutor_id : bigint <<FK>>
+    * status : varchar(16)
+    * requested_by : bigint <<FK>>
+    decided_by : bigint <<FK>>
+  }
+  entity supervision {
+    * id : bigint <<PK>>
+    --
+    * agreement_id : bigint <<FK, UQ>>
+    * teacher_id : bigint <<FK>>
+    * year_id : bigint <<FK>>
+    * assigned_by : bigint <<FK>>
+    ended_at : datetime(6)
+    current_guard : tinyint <<UQ, générée>>
+  }
+  entity progress_report {
+    * id : bigint <<PK>>
+    --
+    * agreement_id : bigint <<FK, UQ>>
+    * kind : varchar(16)
+    * document_id : bigint <<FK>>
+    final_guard : tinyint <<UQ, générée>>
+  }
+  entity report_comment {
+    * id : bigint <<PK>>
+    --
+    * report_id : bigint <<FK>>
+    * author_account_id : bigint <<FK>>
+  }
+  entity tutor_evaluation {
+    * id : bigint <<PK>>
+    --
+    * agreement_id : bigint <<FK, UQ>>
+    * tutor_account_id : bigint <<FK>>
+    * average : decimal(5,2)
+  }
+  entity criterion {
+    * id : bigint <<PK>>
+    --
+    * code : varchar(32) <<UQ>>
+    * grid_version : int <<UQ>>
+    * active : tinyint(1)
+  }
+  entity criterion_score {
+    * evaluation_id : bigint <<PK, FK>>
+    * criterion_id : bigint <<PK, FK>>
+    --
+    * score : decimal(5,2)
+  }
 }
-entity application {
-  * id : bigint <<PK>>
-  --
-  * student_id : bigint <<FK>>
-  * offer_id : bigint <<FK>>
-  * year_id : bigint
-  * offer_type : varchar
-  * status : varchar
-  confirmed_guard : tinyint <<generated>>
-  expires_at : datetime(6)
+package "Soutenances" {
+  entity defense {
+    * id : bigint <<PK>>
+    --
+    * agreement_id : bigint <<FK, UQ>>
+    * year_id : bigint <<FK>>
+    * program_id : bigint <<FK>>
+    * status : varchar(16)
+    room_id : bigint <<FK>>
+    starts_at : datetime(6)
+    ends_at : datetime(6)
+  }
+  entity jury_member {
+    * defense_id : bigint <<PK, FK>>
+    * teacher_id : bigint <<PK, FK>>
+    --
+    * jury_role : varchar(16)
+  }
+  entity jury_grade {
+    * defense_id : bigint <<PK, FK>>
+    * teacher_id : bigint <<PK, FK>>
+    --
+    * grade : decimal(5,2)
+  }
+  entity room_booking {
+    * id : bigint <<PK>>
+    --
+    * defense_id : bigint <<FK, UQ>>
+    * room_id : bigint <<FK>>
+    * starts_at : datetime(6)
+    * ends_at : datetime(6)
+  }
+  entity teacher_booking {
+    * id : bigint <<PK>>
+    --
+    defense_id : bigint <<FK, UQ>>
+    * teacher_id : bigint <<FK, UQ>>
+    * starts_at : datetime(6)
+    * ends_at : datetime(6)
+  }
+  entity minutes {
+    * id : bigint <<PK>>
+    --
+    * defense_id : bigint <<FK, UQ>>
+    * version_no : int <<UQ>>
+    * final_grade : decimal(5,2)
+    * mention : varchar(16)
+    * validated_by : bigint <<FK>>
+    * document_id : bigint <<FK>>
+    amendment_id : bigint <<FK>>
+  }
+  entity grade_amendment {
+    * id : bigint <<PK>>
+    --
+    * defense_id : bigint <<FK>>
+    * teacher_id : bigint <<FK>>
+    * status : varchar(16)
+    * requested_by : bigint <<FK>>
+    decided_by : bigint <<FK>>
+  }
 }
-entity agreement {
-  * id : bigint <<PK>>
-  --
-  * application_id : bigint <<FK/UQ>>
-  reference : varchar <<UQ>>
+package "Documents, notifications et historique" {
+  entity document {
+    * id : bigint <<PK>>
+    --
+    * kind : varchar(24)
+    * sha256 : char(64)
+    owner_account_id : bigint <<FK>>
+  }
+  entity document_content {
+    * document_id : bigint <<PK, FK>>
+    --
+    * content : longblob
+  }
+  entity notification {
+    * id : bigint <<PK>>
+    --
+    * recipient_id : bigint <<FK, UQ>>
+    * event_key : varchar(120) <<UQ>>
+    read_at : datetime(6)
+  }
+  entity mail_outbox {
+    * id : bigint <<PK>>
+    --
+    notification_id : bigint <<FK, UQ>>
+    * subject : varchar(200)
+    * status : varchar(16)
+    * sensitive : tinyint(1)
+    account_token_id : bigint <<FK, UQ>>
+  }
+  entity audit_event {
+    * id : bigint <<PK>>
+    --
+    * occurred_at : datetime(6)
+    actor_id : bigint <<FK>>
+    * action : varchar(64)
+    year_id : bigint <<FK>>
+    program_id : bigint <<FK>>
+  }
 }
-entity supervision {
-  * id : bigint <<PK>>
-  --
-  * agreement_id : bigint <<FK>>
-  * teacher_id : bigint <<FK>>
-}
-entity defense {
-  * id : bigint <<PK>>
-  --
-  * agreement_id : bigint <<FK/UQ>>
-}
-entity room_booking {
-  * defense_id : bigint <<FK>>
-  * room_id : bigint <<FK>>
-  * starts_at : datetime(6)
-  * ends_at : datetime(6)
-}
-entity teacher_booking {
-  * defense_id : bigint <<FK>>
-  * teacher_id : bigint <<FK>>
-  * starts_at : datetime(6)
-  * ends_at : datetime(6)
-}
-entity jury_member {
-  * defense_id : bigint <<FK>>
-  * teacher_id : bigint <<FK>>
-}
-account ||--o{ enrollment : profil étudiant
-enrollment ||--o{ application
-offer ||--o{ application
-offer ||--o{ offer_program
+account ||--o| account_profile
+account |o--o{ account_token : created_by
+account ||--o{ account_token : account_id
 application ||--o| agreement
-agreement ||--o{ supervision
+company ||--o{ agreement
+document |o--o{ agreement : generated_document_id
+program ||--o{ agreement
+document |o--o{ agreement : signed_document_id
+student ||--o{ agreement
+company_member |o--o{ agreement
+account |o--o{ agreement
+academic_year ||--o{ agreement
+agreement ||--o{ agreement_amendment
+account |o--o{ agreement_amendment : decided_by
+account ||--o{ agreement_amendment : requested_by
+company_member |o--o{ agreement_amendment
+document ||--o{ application : cv_document_id
+enrollment ||--o{ application
+document ||--o{ application : letter_document_id
+offer ||--o{ application
+student ||--o{ application
+account |o--o{ audit_event
+program |o--o{ audit_event
+academic_year |o--o{ audit_event
+account |o--o{ company
+account ||--o| company_member
+company ||--o{ company_member
+account ||--o{ coordinator_program
+program ||--o{ coordinator_program
+criterion ||--o{ criterion_score
+tutor_evaluation ||--o{ criterion_score
 agreement ||--o| defense
-defense ||--o| room_booking
-defense ||--o{ teacher_booking
+program ||--o{ defense
+room |o--o{ defense
+academic_year ||--o{ defense
+account |o--o{ document
+document ||--o| document_content
+program ||--o{ enrollment
+student ||--o{ enrollment
+academic_year ||--o{ enrollment
+account |o--o{ grade_amendment : decided_by
+jury_member ||--o{ grade_amendment
+account ||--o{ grade_amendment : requested_by
+application ||--o| interview
+jury_member ||--o| jury_grade
 defense ||--o{ jury_member
+teacher ||--o{ jury_member
+notification |o--o| mail_outbox
+account_token |o--o| mail_outbox
+grade_amendment |o--o{ minutes
+defense ||--o{ minutes
+document ||--o{ minutes
+account ||--o{ minutes
+account ||--o{ notification
+company ||--o{ offer
+account ||--o{ offer
+academic_year ||--o{ offer
+offer ||--o{ offer_program
+program ||--o{ offer_program
+account ||--o{ offer_review
+offer ||--o{ offer_review
+program ||--o{ offer_review
+offer ||--o{ offer_skill
+agreement ||--o{ progress_report
+document ||--o{ progress_report
+account ||--o{ report_comment
+progress_report ||--o{ report_comment
+defense ||--o| room_booking
+room ||--o{ room_booking
+account |o--o{ rule_parameter
+academic_year ||--o{ rule_parameter
+account ||--o| student
+document |o--o{ student
+agreement ||--o{ supervision
+account ||--o{ supervision
+teacher ||--o{ supervision
+academic_year ||--o{ supervision
+account ||--o| teacher
+defense |o--o{ teacher_booking
+teacher ||--o{ teacher_booking
+agreement ||--o| tutor_evaluation
+account ||--o{ tutor_evaluation
 note right of application
-  UNIQUE (student_id, offer_id)
-  UNIQUE (student_id, year_id, offer_type, confirmed_guard)
-  confirmed_guard vaut 1 si CONFIRMEE et NULL sinon.
+  Une candidature par étudiant et par offre.
+  confirmed_guard vaut 1 si CONFIRMEE, NULL sinon :
+  un seul stage confirmé par type et par année (RG23).
 end note
 note right of room_booking
-  CHECK (ends_at > starts_at)
-  Verrou de la salle puis contrôle de chevauchement.
-  Même protocole pour les enseignants.
+  CHECK (ends_at > starts_at).
+  Verrou de la salle et des jurés,
+  puis contrôle des chevauchements (RG40).
 end note
 @enduml
