@@ -571,7 +571,8 @@ public class DefenseService {
         String reference = "PV-" + info.get("reference") + "-v" + version;
         String year = jdbc.queryForObject("SELECT label FROM academic_year WHERE id = ?", String.class, d.yearId());
         java.time.LocalDate issued = time.local(time.now()).toLocalDate();
-        byte[] bytes = pdf.report(new PdfService.Report("Procès-verbal de soutenance", "Projet de fin d'études",
+        byte[] bytes = pdf.report(new PdfService.Report("Procès-verbal de soutenance",
+                "Projet de fin d'études, filière " + info.get("program"),
                 "Procès-verbal n°", reference,
                 List.of("Année universitaire " + year, "Version " + version + " du " + PdfService.longDate(issued)),
                 blocks, "Fait à Khouribga, le " + PdfService.longDate(issued) + ".",

@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import ma.ensa.stageensa.accounts.AccountDtos;
 import ma.ensa.stageensa.accounts.AccountService;
+import ma.ensa.stageensa.accounts.ProfileService;
 import ma.ensa.stageensa.agreements.AgreementService;
 import ma.ensa.stageensa.applications.ApplicationService;
 import ma.ensa.stageensa.defenses.DefenseService;
@@ -25,9 +26,9 @@ import ma.ensa.stageensa.offers.OfferType;
 import ma.ensa.stageensa.reporting.YearAdminService;
 import ma.ensa.stageensa.shared.Sql;
 import ma.ensa.stageensa.shared.config.AppProperties;
-import ma.ensa.stageensa.shared.pdf.PdfService;
 import ma.ensa.stageensa.shared.security.Actor;
 import ma.ensa.stageensa.shared.security.Role;
+import ma.ensa.stageensa.shared.time.SeedLock;
 import org.flywaydb.core.Flyway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,9 +61,10 @@ public class DemoSeeder implements ApplicationRunner {
     private final DemoClock clock;
     private final ZoneId zone;
     private final PasswordEncoder encoder;
-    private final PdfService pdf;
+    private final DemoDocuments docs;
     private final AppProperties properties;
     private final AccountService accounts;
+    private final ProfileService profiles;
     private final OfferService offers;
     private final ApplicationService applications;
     private final AgreementService agreements;
@@ -85,7 +87,8 @@ public class DemoSeeder implements ApplicationRunner {
     }
 
     public DemoSeeder(JdbcTemplate jdbc, Flyway flyway, DemoClock clock, ZoneId schoolZone, PasswordEncoder encoder,
-                      PdfService pdf, AppProperties properties, AccountService accounts, OfferService offers,
+                      DemoDocuments docs, AppProperties properties, AccountService accounts,
+                      ProfileService profiles, OfferService offers,
                       ApplicationService applications, AgreementService agreements, SupervisionService supervisions,
                       InternshipService internships, DefenseService defenses, YearAdminService yearAdmin) {
         this.jdbc = jdbc;
@@ -93,9 +96,10 @@ public class DemoSeeder implements ApplicationRunner {
         this.clock = clock;
         this.zone = schoolZone;
         this.encoder = encoder;
-        this.pdf = pdf;
+        this.docs = docs;
         this.properties = properties;
         this.accounts = accounts;
+        this.profiles = profiles;
         this.offers = offers;
         this.applications = applications;
         this.agreements = agreements;
@@ -117,7 +121,7 @@ public class DemoSeeder implements ApplicationRunner {
             throw new IllegalStateException("Renseigner STAGEENSA_DEMO_PASSWORD (8 caractères au moins) dans l'environnement.");
         }
         long started = System.currentTimeMillis();
-        DemoSeedLock.set(true);
+        SeedLock.set(true);
         try {
             anchor = LocalDate.now(zone);
             Flyway.configure().configuration(flyway.getConfiguration()).cleanDisabled(false).load().clean();
@@ -125,7 +129,7 @@ public class DemoSeeder implements ApplicationRunner {
             seed();
         } finally {
             clock.reset();
-            DemoSeedLock.set(false);
+            SeedLock.set(false);
         }
         log.info("Démo : base {} recréée en {} ms ({} comptes, {} offres, {} candidatures, {} conventions).", database,
                 System.currentTimeMillis() - started, count("SELECT COUNT(*) FROM account"),
@@ -250,16 +254,16 @@ public class DemoSeeder implements ApplicationRunner {
             completeAndValidate(c, g, "Projet de fin d'études " + (i + 1) + " : " + subjectOf(g), true, new BigDecimal("3000.00"));
             assign(g, teachers.get(sups[i]));
             abs(LocalDate.of(2025, 12, 12), 15, i);
-            agreements.sign(c.manager(), g, file("file", "Convention signée " + s.name()));
+            agreements.sign(c.manager(), g, docs.signed(s, g));
 
             abs(LocalDate.of(2026, 3, 2), 10, i);
-            long r = internships.uploadReport(s, g, "Rapport d'avancement – mars", file("file", "Rapport mars " + s.name()));
+            long r = internships.uploadReport(s, g, "Rapport d'avancement – mars", docs.progress(s, g, 1));
             abs(LocalDate.of(2026, 3, 5), 16, i);
             internships.comment(teachers.get(sups[i]), g, r, "Bon avancement ; détailler la méthode d'évaluation.");
             internships.comment(c.tutor(), g, r, "Conforme aux attentes de l'équipe.");
 
             abs(LocalDate.of(2026, 6, 3), 10, i);
-            internships.uploadFinalReport(s, g, "Rapport final", file("file", "Rapport final " + s.name()));
+            internships.uploadFinalReport(s, g, "Rapport final", docs.finalReport(s, g));
             abs(LocalDate.of(2026, 6, 4), 11, i);
             evaluate(c.tutor(), g, tutor[i], "Évaluation de fin de stage (données fictives).");
 
@@ -299,10 +303,14 @@ public class DemoSeeder implements ApplicationRunner {
             students.put(s[0], student(s[0], s[1], Integer.parseInt(s[2])));
         }
         Actor amine = st("Amine Ait Ali");
-        accounts.updateStudentProfile(amine, new AccountDtos.StudentProfileUpdate(null, "0600000001",
-                "Python, SQL, statistique, visualisation", "https://portfolio.stageensa.example/amine"));
-        accounts.uploadCv(amine, file("file", "CV Amine Ait Ali"));
-        accounts.updateStudentProfile(st("Youssef Benali"), new AccountDtos.StudentProfileUpdate(null, null,
+        // Coordonnées fictives : numéros en 0600000, préfixe de CIN « ZZ » et codes Apogée en 99.
+        profiles.update(amine, new AccountDtos.ProfileUpdate(null, "+212 600 00 00 01", "amine@universite.stageensa.example",
+                "ZZ000001", "99000001", "Python, SQL, statistique, visualisation",
+                "https://portfolio.stageensa.example/amine"));
+        profiles.update(coordInfo, new AccountDtos.ProfileUpdate(null, "+212 600 00 00 02",
+                "nadia.berrada@universite.stageensa.example", null, null, null, null));
+        accounts.uploadCv(amine, docs.cv("file", amine));
+        profiles.update(st("Youssef Benali"), new AccountDtos.ProfileUpdate(null, null, null, null, "99000002",
                 "Java, Spring Boot, MySQL", null));
     }
 
@@ -374,10 +382,10 @@ public class DemoSeeder implements ApplicationRunner {
             completeAndValidate(c, g, subjectOf(g), true, new BigDecimal("3500.00"));
             assign(g, teachers.get((String) p[2]));
             atDate(start.minusDays(18), 14 + k);
-            agreements.sign(c.manager(), g, file("file", "Convention signée " + ((Actor) p[1]).name()));
+            agreements.sign(c.manager(), g, docs.signed((Actor) p[1], g));
             progressReports((Actor) p[1], g, c, teachers.get((String) p[2]), start, end, k);
             atDate(end.plusDays(1), 10 + k);
-            internships.uploadFinalReport((Actor) p[1], g, "Rapport final", file("file", "Rapport final " + ((Actor) p[1]).name()));
+            internships.uploadFinalReport((Actor) p[1], g, "Rapport final", docs.finalReport((Actor) p[1], g));
             k++;
         }
         atDate(end.plusDays(2), 11);
@@ -444,18 +452,18 @@ public class DemoSeeder implements ApplicationRunner {
         assign(gNour, teachers.get("bennani"));
         assign(gAnas, teachers.get("idrissi"));
         atDate(start.minusDays(10), 15);
-        agreements.sign(c.manager(), gNour, file("file", "Convention signée Nour Zahraoui"));
-        agreements.sign(anas, gAnas, file("file", "Convention signée Anas Kettani"));
+        agreements.sign(c.manager(), gNour, docs.signed(nour, gNour));
+        agreements.sign(anas, gAnas, docs.signed(anas, gAnas));
 
         atDate(start.plusDays(15), 10);
-        long r1 = internships.uploadReport(nour, gNour, "Rapport d'avancement n° 1", file("file", "Rapport 1 Nour"));
-        long r2 = internships.uploadReport(anas, gAnas, "Rapport d'avancement n° 1", file("file", "Rapport 1 Anas"));
+        long r1 = internships.uploadReport(nour, gNour, "Rapport d'avancement n° 1", docs.progress(nour, gNour, 1));
+        long r2 = internships.uploadReport(anas, gAnas, "Rapport d'avancement n° 1", docs.progress(anas, gAnas, 1));
         atDate(start.plusDays(18), 16);
         internships.comment(teachers.get("bennani"), gNour, r1, "Architecture claire. Ajouter le plan de tests des capteurs.");
         internships.comment(c.tutor(), gNour, r1, "Les mesures du site pilote sont disponibles.");
         internships.comment(teachers.get("idrissi"), gAnas, r2, "Préciser les indicateurs retenus pour le tableau de bord.");
         atDate(start.plusDays(32), 10);
-        internships.uploadReport(nour, gNour, "Rapport d'avancement n° 2", file("file", "Rapport 2 Nour"));
+        internships.uploadReport(nour, gNour, "Rapport d'avancement n° 2", docs.progress(nour, gNour, 2));
     }
 
     /** Cohorte PFE de février : catalogue ouvert, candidatures à tous les états et conventions en cours. */
@@ -554,7 +562,7 @@ public class DemoSeeder implements ApplicationRunner {
         completeAndValidate(co("medina"), gAyoub, "Application mobile de suivi des expéditions", false, null);
         assign(gAyoub, teachers.get("bennani"));
         at(-12, 15, 0);
-        agreements.sign(st("Ayoub Chakir"), gAyoub, file("file", "Convention signée Ayoub Chakir"));
+        agreements.sign(st("Ayoub Chakir"), gAyoub, docs.signed(st("Ayoub Chakir"), gAyoub));
         // Sara : validée, encadrant affecté, signature attendue.
         at(-11, 10, 0);
         completeAndValidate(co("cedre"), gSara, "Suivi des consommations énergétiques d'un parc tertiaire", true,
@@ -753,12 +761,12 @@ public class DemoSeeder implements ApplicationRunner {
 
     private long apply(Actor student, long offerId) {
         return applications.apply(student, offerId, "Votre offre correspond à mon projet professionnel.",
-                file("cv", "CV " + student.name()), false, file("letter", "Lettre de motivation " + student.name()));
+                docs.cv("cv", student), false, docs.letter(student, offerId));
     }
 
     private long applyProfileCv(Actor student, long offerId) {
         return applications.apply(student, offerId, "Je souhaite rejoindre l'équipe sur ce sujet.", null, true,
-                file("letter", "Lettre de motivation " + student.name()));
+                docs.letter(student, offerId));
     }
 
     /**
@@ -831,7 +839,7 @@ public class DemoSeeder implements ApplicationRunner {
         int n = 1;
         while (d.isBefore(end.minusDays(5)) && n <= 4) {
             atDate(d, 10 + k);
-            long r = internships.uploadReport(s, g, "Rapport d'avancement n° " + n, file("file", "Rapport " + n + " " + s.name()));
+            long r = internships.uploadReport(s, g, "Rapport d'avancement n° " + n, docs.progress(s, g, n));
             atDate(d.plusDays(3), 16 + k);
             internships.comment(sup, g, r, n == 1 ? "Cadrage clair. Préciser les jalons et les risques."
                     : "Avancement conforme ; consolider la partie validation.");
@@ -902,11 +910,6 @@ public class DemoSeeder implements ApplicationRunner {
     private long count(String sql) {
         Long n = jdbc.queryForObject(sql, Long.class);
         return n == null ? 0 : n;
-    }
-
-    private DemoFile file(String field, String title) {
-        return new DemoFile(field, title.replaceAll("[^A-Za-z0-9 _-]", "") + ".pdf",
-                pdf.simple(title, "Document fictif généré pour la démonstration de StageENSA."));
     }
 
     private Instant atDate(LocalDate date, int hour, int minute) {

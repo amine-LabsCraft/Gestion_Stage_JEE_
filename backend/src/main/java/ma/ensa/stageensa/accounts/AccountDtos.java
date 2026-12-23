@@ -45,8 +45,18 @@ public final class AccountDtos {
             @Size(max = 120) String jobTitle) {
     }
 
-    public record StudentProfileUpdate(@Size(max = 160) String fullName, @Size(max = 30) String phone,
-                                       @Size(max = 1000) String skills, @Size(max = 1000) String links) {
+    /** Profil personnel complet : un champ vide ou absent efface la valeur enregistrée, sauf le nom. */
+    public record ProfileUpdate(
+            @Size(max = 160) String fullName,
+            @Pattern(regexp = "^\\s*$|^\\s*\\+?[0-9(][0-9 .()-]{7,27}\\s*$",
+                    message = "Numéro de téléphone invalide. Exemple : +212 6 00 00 00 00.") String phone,
+            @Email(message = "Adresse e-mail universitaire invalide.") @Size(max = 190) String universityEmail,
+            @Pattern(regexp = "^\\s*$|^\\s*[A-Za-z]{1,2} ?[0-9]{4,7}\\s*$",
+                    message = "CIN : une ou deux lettres suivies de 4 à 7 chiffres.") String cin,
+            @Pattern(regexp = "^\\s*$|^\\s*[0-9]{6,10}\\s*$",
+                    message = "Code Apogée : 6 à 10 chiffres.") String apogeeCode,
+            @Size(max = 1000) String skills,
+            @Size(max = 1000) String links) {
     }
 
     public record LoginRequest(@NotBlank String email, @NotBlank String password) {

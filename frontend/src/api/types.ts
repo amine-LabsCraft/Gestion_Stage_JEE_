@@ -28,7 +28,6 @@ export interface StudentInfo {
   level: number;
   finalYear: boolean;
   cvDocumentId: number | null;
-  phone: string | null;
   skills: string | null;
   links: string | null;
 }
@@ -43,6 +42,15 @@ export interface Me {
   company: CompanyInfo | null;
   student: StudentInfo | null;
   programs: ProgramView[];
+  photoVersion: number | null;
+}
+/** Données personnelles : lues et modifiées uniquement par leur propriétaire. */
+export interface Profile {
+  phone: string | null;
+  universityEmail: string | null;
+  cin: string | null;
+  apogeeCode: string | null;
+  photoVersion: number | null;
 }
 export interface IdResponse {
   id: number;

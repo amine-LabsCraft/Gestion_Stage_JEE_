@@ -1,15 +1,20 @@
 import { useLayoutEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { api, ApiError } from '../../api/client';
 import { ErrorSummary, Field, Loading, PageIntro } from '../../components/ui';
 import { useLoad, useSubmit } from '../../lib/hooks';
-import { useMe } from '../../session/session';
 import { ProfilePage } from '../student/Profile';
 import { Access, PasswordInput } from './Access';
 import { takePasswordLink } from './passwordLink';
 
 const FORGOT = '/mot-de-passe-oublie';
-const RETURN = <Link to="/connexion">Retour à la connexion</Link>;
+const RETURN = (
+  <Link className="action secondary" to="/connexion">
+    <ArrowLeft size={18} aria-hidden />
+    Retour à la connexion
+  </Link>
+);
 type LinkInfo = { purpose: 'RESET' | 'INVITATION'; maskedEmail: string };
 
 export function ForgotPage() {
@@ -27,7 +32,7 @@ export function ForgotPage() {
     );
   }
   return (
-    <Access scene="campus">
+    <Access>
       <PageIntro
         title={sent ? 'Consultez votre messagerie' : 'Mot de passe oublié ?'}
         text={sent ? undefined : 'Indiquez l’adresse e-mail utilisée pour votre compte StageENSA.'}
@@ -107,7 +112,11 @@ function PasswordForm({ token, onSaved }: { token?: string; onSaved?: () => void
   return (
     <form className={token ? 'login-form' : 'stack'} onSubmit={save}>
       <ErrorSummary form="security" error={submit.error} />
-      {submit.error?.code === 'TOKEN_INVALID' && <Link to={FORGOT}>Demander un nouveau lien</Link>}
+      {submit.error?.code === 'TOKEN_INVALID' && (
+        <Link className="action secondary" to={FORGOT}>
+          Demander un nouveau lien
+        </Link>
+      )}
       {!token && (
         <Field name="currentPassword" label="Mot de passe actuel" form="security" error={submit.error}>
           {(props) => (
@@ -195,7 +204,7 @@ export function PasswordPage() {
   }, []);
   return (
     <main id="contenu">
-      <Access scene="campus">
+      <Access>
         {done ? (
           <>
             <PageIntro title="Mot de passe enregistré" />
@@ -219,12 +228,13 @@ export function PasswordPage() {
 }
 
 export function AccountProfile() {
-  const me = useMe();
   return (
     <>
-      {me.role === 'ETUDIANT' ? <ProfilePage /> : <PageIntro title="Mon profil" text={me.fullName ?? ''} />}
+      <ProfilePage />
       <section className="panel" aria-labelledby="security-heading">
-        <h2 id="security-heading">Sécurité</h2>
+        <h2 id="security-heading" tabIndex={-1}>
+          Sécurité
+        </h2>
         <p className="muted">Après le changement, vous resterez connecté ici. Vos autres sessions seront fermées.</p>
         <PasswordForm />
       </section>

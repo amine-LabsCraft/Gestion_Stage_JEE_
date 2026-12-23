@@ -6,7 +6,8 @@ import { ACCOUNTS, login } from './demo';
  * Captures réelles pour le rapport (docs/rapport/captures), sur la base de démonstration fraîchement recréée.
  * Lancement : STAGEENSA_CAPTURES=1 npx playwright test captures
  */
-const DIR = process.env.STAGEENSA_CAPTURES_DIR || fileURLToPath(new URL('../../docs/rapport/captures', import.meta.url));
+const DIR =
+  process.env.STAGEENSA_CAPTURES_DIR || fileURLToPath(new URL('../../docs/rapport/captures', import.meta.url));
 test.skip(!process.env.STAGEENSA_CAPTURES, 'Captures du rapport : définir STAGEENSA_CAPTURES=1.');
 
 async function shot(page: Page, name: string, path: string, full = false) {
@@ -29,7 +30,7 @@ test.use({ viewport: { width: 1440, height: 900 } });
 
 test('captures', async ({ page }) => {
   test.setTimeout(120_000);
-  await shot(page, '01-connexion', '/connexion');
+  await shot(page, '01-connexion', '/connexion', true);
 
   await login(page, ACCOUNTS.amine);
   await shot(page, '02-etudiant-dossier', '/etudiant');
@@ -38,6 +39,7 @@ test('captures', async ({ page }) => {
   await page.getByRole('button', { name: 'Confirmer ce stage' }).last().click();
   await page.screenshot({ path: `${DIR}/05-etudiant-confirmation.png` });
   await page.keyboard.press('Escape');
+  await shot(page, '16-profil', '/profil', true);
   await page.setViewportSize({ width: 375, height: 812 });
   await shot(page, '06-mobile-etudiant-dossier', '/etudiant');
   await page.setViewportSize({ width: 1440, height: 900 });

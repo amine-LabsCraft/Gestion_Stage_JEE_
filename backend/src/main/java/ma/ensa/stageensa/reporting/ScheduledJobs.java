@@ -41,7 +41,7 @@ public class ScheduledJobs {
 
     @Scheduled(cron = "${stageensa.jobs.business-cron}", zone = "${stageensa.zone-id}")
     public void business() {
-        if (ma.ensa.stageensa.demo.DemoSeedLock.active()) {
+        if (ma.ensa.stageensa.shared.time.SeedLock.active()) {
             return;
         }
         run("clôture des offres", offers::closeExpired);
@@ -52,7 +52,7 @@ public class ScheduledJobs {
 
     @Scheduled(fixedDelayString = "${stageensa.jobs.mail-delay-ms}", initialDelay = 5000)
     public void mails() {
-        if (ma.ensa.stageensa.demo.DemoSeedLock.active()) {
+        if (ma.ensa.stageensa.shared.time.SeedLock.active()) {
             return;
         }
         try {

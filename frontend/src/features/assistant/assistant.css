@@ -9,7 +9,7 @@
   height: 3.6rem;
   background: var(--papier);
   border: 1px solid var(--ligne);
-  box-shadow: 0 4px 16px #172e3226;
+  box-shadow: 0 4px 16px #102e4b26;
   border-radius: 50%;
 }
 .passage-launch:hover {
@@ -29,11 +29,11 @@ dialog.passage-chat {
   max-width: calc(100vw - 2.5rem);
   height: min(41rem, calc(100dvh - 2.5rem));
   max-height: none;
-  box-shadow: 0 16px 60px #172e3233;
+  box-shadow: 0 16px 60px #102e4b33;
   overflow: hidden;
 }
 .passage-chat::backdrop {
-  background: #172e322b;
+  background: #102e4b2b;
 }
 .passage-content {
   display: grid;
@@ -63,7 +63,7 @@ dialog.passage-chat {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--vert);
+  color: var(--bleu);
   background: transparent;
   border: 0;
   min-width: 2.5rem;
@@ -113,7 +113,7 @@ dialog.passage-chat {
   justify-self: end;
   max-width: 90%;
   color: white;
-  background: var(--vert);
+  background: var(--bleu);
   border-radius: 1rem 1rem 0.2rem 1rem;
 }
 .passage-excerpt {
@@ -128,7 +128,7 @@ dialog.passage-chat {
   margin-top: 0.6rem;
 }
 .passage-error {
-  color: var(--prune);
+  color: var(--erreur);
 }
 .passage-next {
   display: grid;
@@ -161,12 +161,12 @@ dialog.passage-chat {
 .passage-chat input {
   flex: 1;
   min-width: 0;
-  border: 1px solid #77958e;
+  border: 1px solid #6e8199;
   border-radius: 0.6rem;
   padding: 0.65rem;
 }
 .passage-chat form button {
-  background: var(--vert);
+  background: var(--bleu);
   color: white;
   width: 2.8rem;
   height: 2.8rem;
@@ -175,17 +175,22 @@ dialog.passage-chat {
   opacity: 0.55;
   cursor: default;
 }
-@media (max-width: 32rem) {
+/* Sur petit écran, le bouton occupe sa place dans l’en-tête et laisse les formulaires dégagés. */
+@media (max-width: 63.99rem) {
   .passage-launch {
-    right: 0.7rem;
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
-    width: 3.15rem;
-    height: 3.15rem;
+    position: static;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
   }
   .passage-launch img {
-    width: 2.2rem;
-    height: 2.2rem;
+    width: 1.8rem;
+    height: 1.8rem;
   }
+}
+@media (max-width: 32rem) {
   dialog.passage-chat {
     inset: 0;
     width: 100%;

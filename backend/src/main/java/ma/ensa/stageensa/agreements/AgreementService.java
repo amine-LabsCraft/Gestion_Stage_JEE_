@@ -380,7 +380,8 @@ public class AgreementService {
         Map<String, String> school = new LinkedHashMap<>();
         school.put("Établissement", "École Nationale des Sciences Appliquées de Khouribga");
         school.put("Filière", filiere);
-        school.put("Convention validée par", s.get("validePar") + ", coordination de la filière " + code);
+        school.put("Convention validée par", s.get("validePar") + ", coordination de la filière " + code + ", le "
+                + longDate(validated));
         Map<String, String> company = new LinkedHashMap<>();
         company.put("Raison sociale", str(s.get("entreprise")));
         company.put("Secteur d'activité", str(s.get("secteur")));
@@ -417,8 +418,13 @@ public class AgreementService {
                 new PdfService.Article("Modification de la convention",
                         "Toute modification de la présente convention après signature fait l'objet d'un avenant."));
 
+        Map<String, String> keyFacts = new LinkedHashMap<>();
+        keyFacts.put("Début du stage", longDate(start));
+        keyFacts.put("Fin du stage", longDate(end));
+        keyFacts.put("Ville", str(s.get("ville")));
+
         return pdf.convention(new PdfService.Convention(str(s.get("reference")), type,
-                List.of("Année universitaire " + s.get("anneeUniversitaire"), "Validée le " + longDate(validated)),
+                "Année universitaire " + s.get("anneeUniversitaire"), str(s.get("sujet")), keyFacts,
                 List.of(new PdfService.Party("L'établissement d'enseignement", school),
                         new PdfService.Party("L'organisme d'accueil", company),
                         new PdfService.Party("Le stagiaire", student)),

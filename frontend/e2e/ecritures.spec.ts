@@ -136,6 +136,32 @@ test('comptes : création d’un enseignant, désactivation puis réactivation d
   await expect(account.getByRole('button', { name: 'Désactiver' })).toBeVisible();
 });
 
+for (const email of [ACCOUNTS.etudiant, ACCOUNTS.tuteur]) {
+  test(`profil : coordonnées contrôlées, photo ajoutée puis supprimée · ${email.split('@')[0]}`, async ({ page }) => {
+    await login(page, email);
+    await page.goto('/profil');
+    await page.getByLabel('CIN').fill('123');
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.getByRole('alert')).toContainText('une ou deux lettres suivies de 4 à 7 chiffres');
+    await page.getByLabel('CIN').fill('zz 98765');
+    await page.getByLabel('Téléphone').fill('+212 600 00 00 08');
+    await page.getByLabel('Adresse universitaire').fill('recette@universite.stageensa.example');
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.getByText(/Profil enregistré/).first()).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('CIN')).toHaveValue('ZZ98765');
+    await expect(page.getByLabel('Téléphone')).toHaveValue('+212 600 00 00 08');
+
+    const picture = page.locator('.portrait img');
+    await page.locator('#photo-file').setInputFiles('public/assistant/passage-256.png');
+    await expect(picture).toBeVisible();
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
+    await expect(page.locator('.identity img')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Supprimer' }).click();
+    await expect(picture).toHaveCount(0);
+  });
+}
+
 test('étudiant : CV et compétences, puis candidature avec pièces', async ({ page }) => {
   await login(page, ACCOUNTS.etudiant);
   await page.goto('/profil');

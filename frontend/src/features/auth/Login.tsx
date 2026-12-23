@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ErrorSummary, Field, PageIntro } from '../../components/ui';
 import { useSubmit } from '../../lib/hooks';
 import { homeOf, useSession } from '../../session/session';
-import { Building2, GraduationCap } from 'lucide-react';
+import { ArrowRight, Building2, GraduationCap, LockKeyhole, Mail } from 'lucide-react';
 import { Access, PasswordInput } from './Access';
+import { SchoolContact } from './SchoolContact';
 
 export function LoginPage() {
   const { login, expired } = useSession();
@@ -24,8 +25,8 @@ export function LoginPage() {
   };
 
   return (
-    <Access scene="campus">
-      <PageIntro title="Connexion" text="Portail des stages et projets de fin d’études de l’ENSA Khouribga." />
+    <Access after={<SchoolContact />}>
+      <PageIntro title="Connexion" text="Portail des stages et des projets de fin d’études" />
       {expired && (
         <p className="warning" role="status">
           Votre session a expiré ou votre compte a été désactivé. Reconnectez-vous.
@@ -39,30 +40,37 @@ export function LoginPage() {
         />
         <Field form="login" name="email" label="Adresse e-mail" error={submit.error}>
           {(p) => (
-            <input
-              {...p}
-              type="email"
-              autoComplete="username"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <div className="login-control">
+              <Mail size={19} aria-hidden />
+              <input
+                {...p}
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
           )}
         </Field>
         <Field form="login" name="password" label="Mot de passe" error={submit.error}>
           {(p) => (
-            <PasswordInput
-              {...p}
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="login-control">
+              <LockKeyhole size={19} aria-hidden />
+              <PasswordInput
+                {...p}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
           )}
         </Field>
         <Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
         <button className="action" type="submit" disabled={submit.pending}>
           {submit.pending ? 'Connexion…' : 'Se connecter'}
+          {!submit.pending && <ArrowRight size={19} aria-hidden />}
         </button>
       </form>
       <nav className="login-register" aria-label="Inscription">

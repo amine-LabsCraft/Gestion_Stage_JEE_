@@ -249,19 +249,6 @@ public class AccountService {
                 rs -> rs.next() ? rs.getLong(1) : null, account.getId());
     }
 
-    /** F1.5 : profil étudiant (compétences, liens). */
-    @Transactional
-    public void updateStudentProfile(Actor actor, AccountDtos.StudentProfileUpdate r) {
-        actor.require(Role.ETUDIANT);
-        Student student = students.findById(actor.id()).orElseThrow(() -> BusinessException.notFound("Profil"));
-        Account account = accounts.lockById(actor.id()).filter(Account::isActive)
-                .orElseThrow(() -> BusinessException.notFound("Profil"));
-        if (r.fullName() != null && !r.fullName().isBlank()) {
-            account.rename(r.fullName());
-        }
-        student.updateProfile(blankToNull(r.phone()), blankToNull(r.skills()), blankToNull(r.links()));
-    }
-
     /** F1.5 : dépôt du CV au format PDF. */
     @Transactional
     public long uploadCv(Actor actor, MultipartFile file) {
@@ -299,10 +286,6 @@ public class AccountService {
 
     public Set<Long> programsOf(long coordinatorId) {
         return scopes.coordinatorPrograms(coordinatorId);
-    }
-
-    private static String blankToNull(String s) {
-        return s == null || s.isBlank() ? null : s.trim();
     }
 
     Instant now() {

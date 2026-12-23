@@ -17,9 +17,12 @@ public class Student {
     @Column(name = "student_number", nullable = false)
     private String studentNumber;
 
-    private String phone;
     private String skills;
     private String links;
+
+    /** Code attribué par l'université, unique lorsqu'il est renseigné. */
+    @Column(name = "apogee_code")
+    private String apogeeCode;
 
     @Column(name = "cv_document_id")
     private Long cvDocumentId;
@@ -32,10 +35,10 @@ public class Student {
         this.studentNumber = studentNumber;
     }
 
-    public void updateProfile(String phone, String skills, String links) {
-        this.phone = phone;
+    public void updateProfile(String skills, String links, String apogeeCode) {
         this.skills = skills;
         this.links = links;
+        this.apogeeCode = apogeeCode;
     }
 
     public void attachCv(Long documentId) {
@@ -44,8 +47,8 @@ public class Student {
 
     public Long getAccountId() { return accountId; }
     public String getStudentNumber() { return studentNumber; }
-    public String getPhone() { return phone; }
     public String getSkills() { return skills; }
     public String getLinks() { return links; }
+    public String getApogeeCode() { return apogeeCode; }
     public Long getCvDocumentId() { return cvDocumentId; }
 }

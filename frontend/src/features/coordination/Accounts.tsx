@@ -1,20 +1,34 @@
 import { ResendInvitation } from '../auth/ResendInvitation';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, query } from '../../api/client';
 import type { AccountRow, Paged } from '../../api/types';
-import { ConfirmDialog, DataState, Empty, ErrorSummary, Field, PageIntro, Tag } from '../../components/ui';
+import {
+  ConfirmDialog,
+  DataState,
+  Empty,
+  ErrorSummary,
+  Field,
+  JumpLink,
+  PageIntro,
+  Pager,
+  Tag,
+} from '../../components/ui';
 import { dateOf, plural } from '../../lib/format';
 import { ROLES } from '../../lib/labels';
 import { useLoad, useSubmit } from '../../lib/hooks';
 import { useAnnounce } from '../../session/announce';
 
-const SIZE = 20;
+const SIZES = [10, 20, 50];
 
 /** Comptes de la coordination : filtrage, désactivation, suppression sans historique (RG5), création d’enseignant (F1.3). */
 export function AccountsPage() {
   const [params, setParams] = useSearchParams();
-  const page = Number(params.get('page') ?? 0) || 0;
+  const results = useRef<HTMLElement>(null);
+  const requestedPage = Number(params.get('page'));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 0;
+  // Les anciens liens de pagination utilisaient implicitement 20 lignes.
+  const size = SIZES.find((s) => s === Number(params.get('size'))) ?? (params.has('page') ? 20 : 10);
   const key = params.toString();
   const state = useLoad(
     () =>
@@ -24,7 +38,7 @@ export function AccountsPage() {
           q: params.get('q'),
           active: params.get('active'),
           page,
-          size: SIZE,
+          size,
         })}`,
       ),
     [key],
@@ -38,8 +52,18 @@ export function AccountsPage() {
     if (v) next.set(k, v);
     else next.delete(k);
     next.delete('page');
+    if (k !== 'size') next.set('size', String(size));
     setParams(next);
   };
+  const changePage = (index: number) => {
+    const next = new URLSearchParams(params);
+    next.set('page', String(index));
+    next.set('size', String(size));
+    setParams(next);
+    results.current?.focus();
+    results.current?.scrollIntoView({ block: 'start' });
+  };
+  const criteria = ['q', 'role', 'active'].some((k) => params.get(k));
   const close = () => {
     setTarget(null);
     setReason('');
@@ -49,6 +73,9 @@ export function AccountsPage() {
   return (
     <>
       <PageIntro title="Comptes" text="Étudiants de vos filières, entreprises et enseignants." />
+      <JumpLink className="action mobile-shortcut" to="inviter-enseignant">
+        Inviter un enseignant
+      </JumpLink>
       <div className="split">
         <div className="stack">
           <form
@@ -89,21 +116,50 @@ export function AccountsPage() {
                   <option value="false">Désactivés</option>
                 </select>
               </label>
+              <label className="field">
+                Comptes par page
+                <select value={size} onChange={(e) => set('size', e.target.value)}>
+                  {SIZES.map((count) => (
+                    <option key={count} value={count}>
+                      {count}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
             <button className="action secondary" type="submit">
               Rechercher
             </button>
           </form>
-          <article className="panel">
+          <article className="panel" ref={results} aria-label="Résultats des comptes" tabIndex={-1}>
+            {submit.error && !target && (
+              <p className="error" role="alert">
+                {submit.error.message}
+              </p>
+            )}
             <DataState state={state}>
               {(d) => (
                 <>
                   <h2 role="status">{plural(d.total, 'compte', 'comptes')}</h2>
                   {d.items.length === 0 ? (
-                    <Empty>Aucun compte ne correspond.</Empty>
+                    <Empty
+                      action={
+                        criteria ? (
+                          <button
+                            type="button"
+                            className="action secondary"
+                            onClick={() => setParams({ size: String(size) })}
+                          >
+                            Effacer les critères
+                          </button>
+                        ) : undefined
+                      }
+                    >
+                      {criteria ? 'Aucun compte ne correspond à ces critères.' : 'Aucun compte.'}
+                    </Empty>
                   ) : (
                     <div className="table-wrap">
-                      <table className="table responsive">
+                      <table className="table responsive paired">
                         <thead>
                           <tr>
                             <th scope="col">Compte</th>
@@ -118,7 +174,7 @@ export function AccountsPage() {
                           {d.items.map((a) => (
                             <tr key={a.id}>
                               <td>
-                                <strong>{a.fullName}</strong>
+                                <strong id={`compte-${a.id}`}>{a.fullName}</strong>
                                 <small>{a.email}</small>
                                 <small>{a.detail ?? ''}</small>
                               </td>
@@ -144,6 +200,7 @@ export function AccountsPage() {
                                     <button
                                       type="button"
                                       className="action secondary small"
+                                      aria-describedby={`compte-${a.id}`}
                                       onClick={() => setTarget({ row: a, action: 'deactivate' })}
                                     >
                                       Désactiver
@@ -152,6 +209,7 @@ export function AccountsPage() {
                                     <button
                                       type="button"
                                       className="action secondary small"
+                                      aria-describedby={`compte-${a.id}`}
                                       disabled={submit.pending}
                                       onClick={() =>
                                         void submit.run(
@@ -169,6 +227,7 @@ export function AccountsPage() {
                                   <button
                                     type="button"
                                     className="action danger-ghost small"
+                                    aria-describedby={`compte-${a.id}`}
                                     onClick={() => setTarget({ row: a, action: 'delete' })}
                                   >
                                     Supprimer
@@ -181,39 +240,7 @@ export function AccountsPage() {
                       </table>
                     </div>
                   )}
-                  {d.total > SIZE && (
-                    <nav className="pagination" aria-label="Pages des comptes">
-                      <span>
-                        Page {page + 1} sur {Math.ceil(d.total / SIZE)}
-                      </span>
-                      <div className="pagination-actions">
-                        <button
-                          className="action secondary"
-                          type="button"
-                          disabled={page === 0}
-                          onClick={() => {
-                            const n = new URLSearchParams(params);
-                            n.set('page', String(page - 1));
-                            setParams(n);
-                          }}
-                        >
-                          Précédente
-                        </button>
-                        <button
-                          className="action secondary"
-                          type="button"
-                          disabled={(page + 1) * SIZE >= d.total}
-                          onClick={() => {
-                            const n = new URLSearchParams(params);
-                            n.set('page', String(page + 1));
-                            setParams(n);
-                          }}
-                        >
-                          Suivante
-                        </button>
-                      </div>
-                    </nav>
-                  )}
+                  <Pager label="Pages des comptes" page={page} size={size} total={d.total} onChange={changePage} />
                 </>
               )}
             </DataState>
@@ -311,7 +338,9 @@ function TeacherForm({ onDone }: { onDone: () => void }) {
   };
   return (
     <form className="panel" onSubmit={onSubmit} noValidate>
-      <h2>Créer un compte enseignant</h2>
+      <h2 id="inviter-enseignant" tabIndex={-1}>
+        Créer un compte enseignant
+      </h2>
       <ErrorSummary error={submit.error} form="teacher" />
       <Field form="teacher" name="fullName" label="Nom complet" error={submit.error}>
         {(p) => <input {...p} value={v.fullName} onChange={set('fullName')} />}

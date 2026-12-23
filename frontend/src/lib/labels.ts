@@ -83,3 +83,70 @@ export const AUTHOR_ROLES: Record<string, string> = {
   ETUDIANT: 'Étudiant',
   COORDINATEUR: 'Coordination',
 };
+
+/** Libellés des codes d’historique émis par l’application. Un code absent de cette liste s’affiche tel quel. */
+export const AUDIT_ACTIONS: Record<string, string> = {
+  ANNEE_ARCHIVEE: 'Année archivée',
+  ANNEE_OUVERTE: 'Année ouverte',
+  AVENANT_APPROUVE: 'Avenant approuvé',
+  AVENANT_DEMANDE: 'Avenant demandé',
+  AVENANT_REFUSE: 'Avenant refusé',
+  CANDIDATURE_ACCEPTEE: 'Candidature acceptée',
+  CANDIDATURE_ANNULEE: 'Candidature annulée',
+  CANDIDATURE_CONFIRMEE: 'Stage confirmé par l’étudiant',
+  CANDIDATURE_DEPOSEE: 'Candidature déposée',
+  CANDIDATURE_EXPIREE: 'Candidature expirée',
+  CANDIDATURE_REFUSEE: 'Candidature refusée',
+  COMPTE_ACTIVE: 'Compte réactivé',
+  COMPTE_DESACTIVE: 'Compte désactivé',
+  COMPTE_SUPPRIME: 'Compte supprimé',
+  CONVENTION_ANNULEE: 'Convention annulée',
+  CONVENTION_CREEE: 'Convention créée',
+  CONVENTION_REFUSEE: 'Convention refusée',
+  CONVENTION_REPRISE: 'Convention reprise',
+  CONVENTION_SIGNEE: 'Convention signée',
+  CONVENTION_SOUMISE: 'Convention soumise',
+  CONVENTION_VALIDEE: 'Convention validée',
+  CREATION_ENSEIGNANT: 'Compte enseignant créé',
+  CREATION_TUTEUR: 'Compte tuteur créé',
+  ENCADRANT_AFFECTE: 'Encadrant affecté',
+  ENCADRANT_REAFFECTE: 'Encadrant remplacé',
+  ENTREPRISE_REFUSEE: 'Entreprise refusée',
+  ENTREPRISE_VALIDEE: 'Entreprise validée',
+  EVALUATION_TUTEUR: 'Évaluation du tuteur saisie',
+  JURY_CONSTITUE: 'Jury constitué',
+  JURY_MODIFIE: 'Jury modifié',
+  OFFRE_CLOTUREE: 'Offre clôturée',
+  OFFRE_CORRIGEE: 'Offre corrigée',
+  OFFRE_CREEE: 'Offre créée',
+  OFFRE_FILIERE_APPROUVEE: 'Offre approuvée par une filière',
+  OFFRE_PUBLIEE: 'Offre publiée',
+  OFFRE_PUBLIEE_MODIFIEE: 'Offre publiée modifiée',
+  OFFRE_REFUSEE: 'Offre refusée',
+  OFFRE_SOUMISE: 'Offre soumise',
+  OFFRE_SUPPRIMEE: 'Offre supprimée',
+  PARAMETRE_MODIFIE: 'Paramètre modifié',
+  PASSWORD_INVITATION_SENT: 'Invitation envoyée',
+  PASSWORD_RESET_REQUESTED: 'Réinitialisation du mot de passe demandée',
+  PV_VALIDE: 'Procès-verbal validé',
+  RAPPORT_FINAL_DEPOSE: 'Rapport final déposé',
+  RAPPORT_FINAL_REMPLACE: 'Rapport final remplacé',
+  RECTIFICATION_APPROUVEE: 'Rectification de note approuvée',
+  RECTIFICATION_DEMANDEE: 'Rectification de note demandée',
+  RECTIFICATION_REFUSEE: 'Rectification de note refusée',
+  SOUTENANCE_PLANIFIEE: 'Soutenance planifiée',
+  SOUTENANCE_REPLANIFIEE: 'Soutenance replanifiée',
+};
+
+const PARAMETER_UNITS: Record<string, string> = {
+  'application.maxActive': 'candidatures',
+  'supervision.maxStudents': 'étudiants',
+  'defense.jurySize': 'enseignants',
+};
+
+/** Unité d’un paramètre : entre parenthèses dans le libellé du serveur, sinon selon sa clé. */
+export function parameterUnit(key: string, label: string): string | undefined {
+  const written = /\(([^()]+)\)\s*$/.exec(label)?.[1];
+  if (written) return written;
+  return PARAMETER_UNITS[key] ?? (key.startsWith('grade.') ? 'sur 20' : undefined);
+}

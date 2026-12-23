@@ -1,54 +1,156 @@
 .login {
-  --login-paper: #f8f7f1;
-  --login-frame: #123b3a;
-  --login-rule: #c9d2c9;
-  --login-control: #74877f;
-  min-block-size: 100svh;
+  min-height: 100svh;
   display: grid;
-  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
-  background: var(--login-paper);
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--fond);
+  border-block-start: 6px solid var(--marine);
+}
+
+.school-heading {
+  background: white;
+  border-bottom: 1px solid var(--ligne);
+}
+
+.school-identity {
+  margin-inline: auto;
+  width: min(100% - 2rem, 46rem);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 1rem;
+  padding-block: clamp(1rem, 2.7vh, 1.8rem);
+  text-align: center;
+  color: var(--marine);
+}
+
+.school-identity img {
+  width: 100%;
+  max-height: clamp(4rem, 9vh, 5.5rem);
+  object-fit: contain;
+}
+
+.school-identity strong {
+  display: block;
+  font:
+    bold clamp(1.5rem, 2.4vw, 2rem)/1.2 Georgia,
+    serif;
+  margin-top: 0.2rem;
 }
 
 .login-content {
   display: grid;
-  grid-template-rows: auto 1fr;
-  row-gap: clamp(2.5rem, 7vh, 5rem);
-  inline-size: min(100%, 36rem);
-  justify-self: center;
-  padding: clamp(1.75rem, 4vw, 3.5rem) clamp(1.5rem, 5vw, 5rem);
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.5rem, 4vh, 3rem) 1rem;
+}
+
+.login-content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('./entrelacs.svg') center / 8rem;
+  mask-image: linear-gradient(90deg, black, transparent 32% 68%, black), linear-gradient(black 65%, transparent);
+  mask-composite: intersect;
+  opacity: 0.085;
 }
 
 .login-access {
-  align-self: center;
-  padding-block-end: clamp(1rem, 4vh, 3rem);
-}
-
-.login .intro { margin-block-end: 2rem; }
-.login h1 {
-  font-size: clamp(3rem, 5.2vw, 5rem);
-  font-weight: 670;
-  line-height: 1;
-  letter-spacing: -.065em;
-}
-.login .intro p:not(.scope) { max-inline-size: 33ch; margin-block-start: .85rem; }
-.login-form { display: grid; gap: 1.05rem; }
-.login .warning { margin-block-end: 1rem; }
-.login-form .field input {
-  min-inline-size: 0;
-  inline-size: 100%;
-  min-block-size: 3.25rem;
-  border-radius: .35rem;
+  width: min(100%, 31.5rem);
+  padding: clamp(1.5rem, 4vh, 2.5rem) clamp(1.25rem, 5vw, 2.75rem) 1.5rem;
+  border: 1px solid var(--ligne);
   background: var(--papier);
-  font-size: 1rem;
-  font-weight: 400;
+  border-radius: 1rem;
+  box-shadow:
+    0 12px 36px #102e4b0d,
+    0 2px 6px #102e4b06;
 }
-.login-form .field input:not([aria-invalid="true"]) { border-color: var(--login-control); }
 
-.login-password { position: relative; }
-.login .login-password input { padding-inline-end: 3.25rem; }
+.login .intro {
+  display: block;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.login h1 {
+  font:
+    bold clamp(1.875rem, 4vw, 2.375rem)/1.15 Georgia,
+    serif;
+  color: var(--marine);
+  letter-spacing: -0.025em;
+}
+
+.login .intro::after {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin: 1rem auto 0;
+  background: var(--accent);
+}
+
+.login .intro p:not(.scope) {
+  margin: 0.5rem auto 0;
+  text-wrap: balance;
+  font-size: 0.96rem;
+}
+
+.login-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.login-form > a {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -0.75rem -0.5rem;
+  padding-inline: 0.6rem;
+  margin-inline-end: -0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.login-access > .actions {
+  justify-content: center;
+}
+
+.login-form .field input {
+  min-height: 3rem;
+}
+
+.login-control,
+.login-password {
+  position: relative;
+}
+
+.login-control > .lucide {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0.95rem;
+  inset-block: 0;
+  margin: auto;
+  color: var(--texte);
+  pointer-events: none;
+}
+
+.field .login-control input {
+  padding-inline-start: 2.8rem;
+}
+
+.field .login-password input {
+  padding-inline-end: 3.25rem;
+}
+
 .login-password button {
   position: absolute;
-  inset-inline-end: .15rem;
+  inset-inline-end: 0.15rem;
   inset-block: 0;
   display: grid;
   place-items: center;
@@ -56,79 +158,214 @@
   height: 44px;
   margin: auto;
   border: 0;
-  border-radius: .35rem;
-  color: var(--vert);
+  border-radius: 0.35rem;
+  color: var(--bleu);
   background: transparent;
 }
-.login-password button:hover { background: var(--doux); }
-.login-form .action {
-  min-block-size: 3.25rem;
-  border-radius: .35rem;
-  margin-block-start: .3rem;
+.login-password button:hover {
+  background: var(--doux);
+}
+
+.login-form .action,
+.registration-form .action[type='submit'] {
+  width: 100%;
+  min-height: 3rem;
+  gap: 0.75rem;
 }
 
 .login-register {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  column-gap: 1.25rem;
-  margin-block-start: 1.6rem;
-  padding-block-start: 1.05rem;
-  border-block-start: 1px solid var(--login-rule);
-  font-size: .92rem;
+  justify-content: space-evenly;
+  gap: 0.25rem 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ligne);
+  font-size: 0.9rem;
 }
-.login-register p { flex-basis: 100%; color: var(--texte); }
+
+.login-register p {
+  flex-basis: 100%;
+  color: var(--texte);
+  text-align: center;
+}
+
 .login-register a {
   display: inline-flex;
   align-items: center;
-  min-block-size: 44px;
+  min-height: 44px;
   font-weight: 650;
-  gap: .45rem;
-  text-decoration: none;
-}
-.login-register a:hover { text-decoration: underline; }
-.registration { grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); }
-.registration .login-content {
-  inline-size: min(100%, 42rem);
-  row-gap: 1.25rem;
-  padding-block: clamp(1.5rem, 3.5vh, 2.5rem);
-}
-.registration .login-access { padding-block-end: 0; }
-.registration .brand-link { justify-self: start; }
-.registration h1 { font-size: clamp(2rem, 3.2vw, 3.25rem); letter-spacing: -.045em; }
-.registration .intro { margin-bottom: 1.3rem; }
-.registration .intro p:not(.scope) { max-inline-size: 54ch; }
-.registration-form .action[type=submit] { width: 100%; min-height: 3rem; }
-.registration-form .field input, .registration-form .field select { min-height: 46px; font-size: 1rem; }
-.registration .login-photo img { object-position: 60% center; }
-@media (min-width: 46.01rem) {
-  .registration .login-photo { position: sticky; top: 0; height: 100svh; }
+  gap: 0.45rem;
+  padding-inline: 0.6rem;
+  border-radius: 0.5rem;
 }
 
-.login-photo {
-  position: relative;
-  overflow: hidden;
-  min-inline-size: 0;
-  background: var(--login-frame);
-  --frame: clamp(.75rem, 1.65vw, 1.65rem);
-}
-.login-photo img {
-  position: absolute;
-  inset: var(--frame);
-  display: block;
-  inline-size: calc(100% - 2 * var(--frame));
-  block-size: calc(100% - 2 * var(--frame));
-  object-fit: cover;
-  object-position: 76% 69%;
+:is(.login-form > a:not(.action), .login-register a):hover {
+  background: var(--doux);
 }
 
-@media (max-width: 46rem) {
-  .login { grid-template-columns: minmax(0, 1fr); }
-  .login-content { row-gap: 2.5rem; }
-  .login .intro { margin-block-end: 1.55rem; }
-  .login-photo { block-size: clamp(13rem, 48vw, 20rem); }
-  .login-photo img { object-position: 50% 58%; }
-  .registration .login-photo img { object-position: 55% 36%; }
-  .login-register { gap: .15rem .9rem; }
-  .login-register a { font-size: .875rem; }
+.login-form > a.action {
+  justify-self: start;
+  margin-block: 0;
+}
+
+/* Services de l'école, sous la carte de connexion */
+.school-contact {
+  width: min(100%, 52rem);
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  padding: 1.5rem 1rem 0.5rem;
+  border-top: 1px solid var(--ligne);
+  font-size: 0.925rem;
+  line-height: 1.5;
+  color: var(--texte);
+}
+
+.school-contact h2 {
+  margin-bottom: 1rem;
+  text-align: center;
+  font:
+    bold 1.15rem/1.3 Georgia,
+    serif;
+  color: var(--marine);
+}
+
+.school-contact address {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  font-style: normal;
+}
+
+.school-contact address p {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.school-contact address .lucide {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--bleu);
+}
+
+.school-contact address span {
+  display: grid;
+}
+
+.school-contact address a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.school-contact address a:hover {
+  color: var(--marine);
+}
+
+.login-footer {
+  display: flex;
+  justify-content: center;
+  padding-block: 0.25rem 1.5rem;
+}
+.login-footer img {
+  height: 1.75rem;
+  width: auto;
+}
+
+.registration .login-access {
+  width: min(100%, 42rem);
+}
+
+.registration .intro .back {
+  display: flex;
+  width: fit-content;
+  margin-top: -0.75rem;
+}
+.registration-form .field input,
+.registration-form .field select {
+  min-height: 46px;
+  font-size: 1rem;
+}
+
+@media (max-width: 40rem) {
+  .school-identity {
+    grid-template-columns: 19% 1fr 19%;
+    width: calc(100% - 1.5rem);
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .school-identity strong {
+    font-size: clamp(1rem, 5vw, 1.4rem);
+  }
+  .school-identity img {
+    height: clamp(3rem, 14vw, 4rem);
+  }
+  .login-content::before {
+    content: none;
+  }
+  .login-content {
+    padding: 1.25rem 0.75rem;
+  }
+  .login-access {
+    padding: 1.5rem 1.125rem 1rem;
+  }
+  .login .intro {
+    margin-bottom: 1.25rem;
+  }
+  .login-register {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+  }
+  .login-footer {
+    padding-block: 0 1rem;
+  }
+  .school-contact address {
+    flex-direction: column;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .school-contact address a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .school-contact address p:not(:first-child) .lucide {
+    margin-top: 0.8rem;
+  }
+}
+
+@media (max-width: 26rem) {
+  .login-register {
+    display: grid;
+    justify-items: start;
+    justify-content: center;
+    gap: 0;
+  }
+  .login-register a {
+    margin-inline-start: -0.6rem;
+  }
+}
+
+@media (max-height: 49rem) {
+  .school-identity {
+    padding-block: 0.75rem;
+  }
+  .login-content {
+    padding-block: 1rem;
+  }
+  .login-access {
+    padding-block: 1.25rem 0.875rem;
+  }
+  .login .intro {
+    margin-bottom: 1rem;
+  }
+  .login-register {
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+  }
+  .login-footer {
+    padding-block: 0 0.75rem;
+  }
 }

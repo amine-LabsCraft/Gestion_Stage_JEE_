@@ -48,6 +48,7 @@ class PasswordLifecycleIT extends IntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired PasswordService passwords;
+    @Autowired ma.ensa.stageensa.accounts.ProfileService profiles;
     @Autowired MailDispatcher mail;
     @Autowired org.springframework.transaction.support.TransactionTemplate transaction;
 
@@ -60,8 +61,8 @@ class PasswordLifecycleIT extends IntegrationTest {
         String next = fixtureSecret();
         try (var pool = Executors.newFixedThreadPool(2)) {
             var edit = pool.submit(() -> transaction.executeWithoutResult(tx -> {
-                accounts.updateStudentProfile(actor, new AccountDtos.StudentProfileUpdate(
-                        "Profil mis à jour", null, null, null));
+                profiles.update(actor, new AccountDtos.ProfileUpdate(
+                        "Profil mis à jour", null, null, null, null, null, null));
                 renamed.countDown();
                 try {
                     if (!release.await(10, TimeUnit.SECONDS)) throw new AssertionError("Renommage bloqué");
@@ -93,7 +94,7 @@ class PasswordLifecycleIT extends IntegrationTest {
         var actor = student("GI", 3);
         var principal = new AccountPrincipal(actor.id(), actor.email(), actor.role(), actor.name(), true, null);
         String newName = "Profil " + seq() + " de démonstration";
-        accounts.updateStudentProfile(actor, new AccountDtos.StudentProfileUpdate(newName, null, null, null));
+        profiles.update(actor, new AccountDtos.ProfileUpdate(newName, null, null, null, null, null, null));
         assertThatThrownBy(() -> passwords.change(principal, PASSWORD, newName))
                 .isInstanceOfSatisfying(BusinessException.class, ex -> assertThat(ex.code()).isEqualTo("PASSWORD_PERSONAL"));
         String raw = tokens.issue(actor.id(), RESET);

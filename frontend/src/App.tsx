@@ -163,7 +163,7 @@ export function App() {
           path="etudiant/suivi"
           element={
             <Only roles={S}>
-              <StudentShortcut target="agreement" />
+              <StudentShortcut target="tracking" />
             </Only>
           }
         />

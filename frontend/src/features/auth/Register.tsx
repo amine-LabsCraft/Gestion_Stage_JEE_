@@ -8,9 +8,9 @@ import { useLoad, useSubmit } from '../../lib/hooks';
 
 import { Strength } from './Passwords';
 
-function Done({ text, scene }: { text: string; scene: 'atelier' | 'encadrement' }) {
+function Done({ text }: { text: string }) {
   return (
-    <Access scene={scene}>
+    <Access>
       <PageIntro title="Compte créé" />
       <div className="notice" role="status">
         <p>{text}</p>
@@ -38,19 +38,14 @@ export function RegisterStudentPage() {
     );
   };
   if (done)
-    return (
-      <Done
-        scene="atelier"
-        text="Votre compte étudiant est actif. Connectez-vous pour consulter les offres de votre filière."
-      />
-    );
+    return <Done text="Votre compte étudiant est actif. Connectez-vous pour consulter les offres de votre filière." />;
 
   return (
-    <Access scene="atelier">
+    <Access wide>
       <PageIntro
         title="Inscription étudiant"
         back={{ to: '/connexion', label: 'Connexion' }}
-        text="Les offres affichées dépendent de votre filière et de votre niveau."
+        text="Votre compte est actif dès l’inscription."
       />
       <form className="registration-form" onSubmit={onSubmit} noValidate>
         <ErrorSummary error={submit.error} form="reg" />
@@ -83,7 +78,14 @@ export function RegisterStudentPage() {
               </select>
             )}
           </Field>
-          <Field form="reg" name="programCode" label="Filière" error={submit.error} className="wide">
+          <Field
+            form="reg"
+            name="programCode"
+            label="Filière"
+            hint="La filière et le niveau déterminent les offres que vous verrez."
+            error={submit.error}
+            className="wide"
+          >
             {(p) => (
               <select
                 {...p}
@@ -144,14 +146,11 @@ export function RegisterCompanyPage() {
   };
   if (done)
     return (
-      <Done
-        scene="encadrement"
-        text="Votre compte est créé. La coordination valide l’entreprise avant toute publication d’offre ; vous pouvez déjà préparer vos brouillons."
-      />
+      <Done text="Votre compte est créé. La coordination valide l’entreprise avant toute publication d’offre ; vous pouvez déjà préparer vos brouillons." />
     );
 
   return (
-    <Access scene="encadrement">
+    <Access wide>
       <PageIntro
         title="Inscription entreprise"
         back={{ to: '/connexion', label: 'Connexion' }}
@@ -159,34 +158,42 @@ export function RegisterCompanyPage() {
       />
       <form className="registration-form" onSubmit={onSubmit} noValidate>
         <ErrorSummary error={submit.error} form="regc" />
-        <div className="fields">
-          <Field form="regc" name="companyName" label="Raison sociale" error={submit.error} className="wide">
-            {(p) => <input {...p} autoComplete="organization" value={v.companyName} onChange={set('companyName')} />}
-          </Field>
-          <Field form="regc" name="sector" label="Secteur" error={submit.error}>
-            {(p) => <input {...p} value={v.sector} onChange={set('sector')} />}
-          </Field>
-          <Field form="regc" name="city" label="Ville" error={submit.error}>
-            {(p) => <input {...p} autoComplete="address-level2" value={v.city} onChange={set('city')} />}
-          </Field>
-          <Field form="regc" name="managerName" label="Nom du responsable" error={submit.error}>
-            {(p) => <input {...p} autoComplete="name" value={v.managerName} onChange={set('managerName')} />}
-          </Field>
-          <Field form="regc" name="jobTitle" label="Fonction" error={submit.error}>
-            {(p) => <input {...p} autoComplete="organization-title" value={v.jobTitle} onChange={set('jobTitle')} />}
-          </Field>
-          <Field form="regc" name="email" label="Adresse e-mail" error={submit.error} className="wide">
-            {(p) => <input {...p} type="email" autoComplete="email" value={v.email} onChange={set('email')} />}
-          </Field>
-          <Field form="regc" name="password" label="Mot de passe" error={submit.error} className="wide">
-            {(p) => (
-              <>
-                <PasswordInput {...p} autoComplete="new-password" value={v.password} onChange={set('password')} />
-                <Strength value={v.password} />
-              </>
-            )}
-          </Field>
-        </div>
+        <fieldset>
+          <legend>Entreprise</legend>
+          <div className="fields">
+            <Field form="regc" name="companyName" label="Raison sociale" error={submit.error} className="wide">
+              {(p) => <input {...p} autoComplete="organization" value={v.companyName} onChange={set('companyName')} />}
+            </Field>
+            <Field form="regc" name="sector" label="Secteur" error={submit.error}>
+              {(p) => <input {...p} value={v.sector} onChange={set('sector')} />}
+            </Field>
+            <Field form="regc" name="city" label="Ville" error={submit.error}>
+              {(p) => <input {...p} autoComplete="address-level2" value={v.city} onChange={set('city')} />}
+            </Field>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Responsable du compte</legend>
+          <div className="fields">
+            <Field form="regc" name="managerName" label="Nom du responsable" error={submit.error}>
+              {(p) => <input {...p} autoComplete="name" value={v.managerName} onChange={set('managerName')} />}
+            </Field>
+            <Field form="regc" name="jobTitle" label="Fonction" error={submit.error}>
+              {(p) => <input {...p} autoComplete="organization-title" value={v.jobTitle} onChange={set('jobTitle')} />}
+            </Field>
+            <Field form="regc" name="email" label="Adresse e-mail" error={submit.error} className="wide">
+              {(p) => <input {...p} type="email" autoComplete="email" value={v.email} onChange={set('email')} />}
+            </Field>
+            <Field form="regc" name="password" label="Mot de passe" error={submit.error} className="wide">
+              {(p) => (
+                <>
+                  <PasswordInput {...p} autoComplete="new-password" value={v.password} onChange={set('password')} />
+                  <Strength value={v.password} />
+                </>
+              )}
+            </Field>
+          </div>
+        </fieldset>
         <button className="action" type="submit" disabled={submit.pending}>
           {submit.pending ? 'Création…' : 'Créer le compte entreprise'}
         </button>

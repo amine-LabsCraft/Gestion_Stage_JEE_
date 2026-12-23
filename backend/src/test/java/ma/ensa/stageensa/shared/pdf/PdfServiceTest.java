@@ -21,7 +21,7 @@ class PdfServiceTest {
         Files.createDirectories(Path.of("target"));
         Files.write(Path.of("target", "piece-exemple.pdf"), bytes);
         String text = new PDFTextStripper().getText(Loader.loadPDF(bytes));
-        assertThat(text).contains("École Nationale des Sciences Appliquées").contains("RAPPORT D'AVANCEMENT FICTIF")
+        assertThat(text).contains("École Nationale des Sciences Appliquées").contains("Rapport d'avancement fictif")
                 .contains("Document fictif généré").contains("Page 1 / 1");
     }
 

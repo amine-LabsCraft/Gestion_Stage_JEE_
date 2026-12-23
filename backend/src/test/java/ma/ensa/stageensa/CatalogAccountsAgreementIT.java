@@ -127,10 +127,10 @@ class CatalogAccountsAgreementIT extends IntegrationTest {
         assertThat(ref).matches("CONV-2026-\\d{4}");
         assertThat(text).contains(ref).contains("Plateforme fictive").contains(student.name()).contains(tutor.name());
         // Présentation : parties, articles numérotés, missions renumérotées une seule fois, montant et date en français.
-        assertThat(text).contains("CONVENTION DE STAGE").contains("Entre les soussignés")
-                .contains("Article 1 — Objet").contains("Article 7 — Modification de la convention")
-                .contains("1.   Analyse de l'existant fictif.").contains("2.   Développer un module fictif.")
-                .contains("3.   Restitution.").doesNotContain("1. 1.").doesNotContain("2) ")
+        assertThat(text).contains("Convention de stage").contains("Parties à la convention")
+                .contains("Article 1. Objet").contains("Article 7. Modification de la convention")
+                .contains("1. Analyse de l'existant fictif.").contains("2. Développer un module fictif.")
+                .contains("3. Restitution.").doesNotContain("1. 1.").doesNotContain("2) ")
                 .contains("2 500,00 MAD").contains("Fait à Khouribga, le 1er octobre 2026").contains("Page 1 / ");
         supervisions.assign(coordinator, g, teacher.id());
         agreements.sign(manager, g, pdfFile("file", "Signée"));

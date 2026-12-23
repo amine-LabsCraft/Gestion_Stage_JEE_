@@ -14,7 +14,6 @@ vi.mock('../../session/session', () => ({
       finalYear: true,
       studentNumber: 'X',
       cvDocumentId: null,
-      phone: null,
       skills: null,
       links: null,
     },

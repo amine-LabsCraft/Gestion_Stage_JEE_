@@ -6,7 +6,10 @@ import ma.ensa.stageensa.shared.params.ParameterService;
 import ma.ensa.stageensa.shared.params.RuleKey;
 import ma.ensa.stageensa.shared.security.AccountPrincipal;
 import ma.ensa.stageensa.shared.year.YearService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -60,18 +63,45 @@ public final class AccountControllers {
     @RequestMapping("/api/v1/me")
     public static class ProfileController {
         private final AccountService service;
-        private final AccountQueries queries;
+        private final ProfileService profiles;
 
-        public ProfileController(AccountService service, AccountQueries queries) {
+        public ProfileController(AccountService service, ProfileService profiles) {
             this.service = service;
-            this.queries = queries;
+            this.profiles = profiles;
+        }
+
+        @GetMapping("/profile")
+        public ProfileService.Profile profile(@AuthenticationPrincipal AccountPrincipal p) {
+            return profiles.get(p.toActor());
         }
 
         @PutMapping("/profile")
-        public AccountQueries.Me update(@AuthenticationPrincipal AccountPrincipal p,
-                                        @Valid @RequestBody AccountDtos.StudentProfileUpdate body) {
-            service.updateStudentProfile(p.toActor(), body);
-            return queries.me(p.toActor());
+        public ProfileService.Profile update(@AuthenticationPrincipal AccountPrincipal p,
+                                             @Valid @RequestBody AccountDtos.ProfileUpdate body) {
+            profiles.update(p.toActor(), body);
+            return profiles.get(p.toActor());
+        }
+
+        /** Photo du compte connecté : aucune route ne donne celle d'une autre personne. */
+        @GetMapping(value = "/photo", produces = MediaType.IMAGE_JPEG_VALUE)
+        public ResponseEntity<byte[]> photo(@AuthenticationPrincipal AccountPrincipal p) {
+            return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG)
+                    .header("X-Content-Type-Options", "nosniff")
+                    .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+                    .body(profiles.photo(p.toActor()));
+        }
+
+        @PostMapping("/photo")
+        public ProfileService.Profile storePhoto(@AuthenticationPrincipal AccountPrincipal p,
+                                                 @RequestPart("file") MultipartFile file) {
+            profiles.storePhoto(p.toActor(), file);
+            return profiles.get(p.toActor());
+        }
+
+        @DeleteMapping("/photo")
+        @ResponseStatus(HttpStatus.NO_CONTENT)
+        public void deletePhoto(@AuthenticationPrincipal AccountPrincipal p) {
+            profiles.deletePhoto(p.toActor());
         }
 
         @PostMapping("/cv")

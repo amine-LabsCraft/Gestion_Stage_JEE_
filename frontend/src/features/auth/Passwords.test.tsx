@@ -182,6 +182,9 @@ test('enregistrer le profil étudiant ne transmet aucun champ de sécurité', as
         student: { level: 3, programLabel: 'Informatique' },
       }),
     ),
+    http.get('*/api/v1/me/profile', () =>
+      HttpResponse.json({ phone: null, universityEmail: null, cin: null, apogeeCode: null, photoVersion: null }),
+    ),
     http.put('*/api/v1/me/profile', async ({ request }) => {
       profileFields = Object.keys((await request.json()) as Record<string, unknown>).sort();
       return new HttpResponse(null, { status: 204 });
@@ -199,8 +202,8 @@ test('enregistrer le profil étudiant ne transmet aucun champ de sécurité', as
   const user = userEvent.setup();
   expect(await screen.findByRole('heading', { name: 'Sécurité' })).toBeVisible();
   await user.type(screen.getByLabelText('Nouveau mot de passe'), crypto.getRandomValues(new Uint32Array(4)).join('-'));
-  await user.type(screen.getByLabelText('Compétences'), 'Java');
+  await user.type(await screen.findByLabelText('Compétences'), 'Java');
   await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
   expect(await screen.findByText('Profil enregistré.')).toBeVisible();
-  expect(profileFields).toEqual(['fullName', 'links', 'phone', 'skills']);
+  expect(profileFields).toEqual(['apogeeCode', 'cin', 'fullName', 'links', 'phone', 'skills', 'universityEmail']);
 });

@@ -30,7 +30,11 @@ export function MembersPage() {
       <PageIntro
         title="Tuteurs et équipe"
         scope={`Espace entreprise · ${me.company?.name ?? ''}`}
-        text="Le tuteur désigné dans la convention commente les rapports et évalue le stagiaire."
+        text={
+          me.company?.manager
+            ? 'Le tuteur désigné dans la convention commente les rapports et évalue le stagiaire.'
+            : 'Le responsable de votre entreprise ajoute les membres de l’équipe.'
+        }
       />
       <div className="split">
         <article className="panel">
@@ -46,13 +50,18 @@ export function MembersPage() {
                       <h3>{m.fullName}</h3>
                       <span>
                         {m.manager ? <Tag>Responsable</Tag> : <Tag tone="inactive">Tuteur</Tag>}{' '}
-                        {!m.active && <Tag tone="danger">Désactivé</Tag>}
+                        {!m.active ? (
+                          <Tag tone="danger">Désactivé</Tag>
+                        ) : m.invitationPending ? (
+                          <Tag tone="wait">Invitation en attente</Tag>
+                        ) : (
+                          <Tag>Compte actif</Tag>
+                        )}
                       </span>
                     </div>
                     <p>
                       {m.jobTitle ?? '—'} · {m.email}
                     </p>
-                    {m.invitationPending && <Tag tone="wait">Invitation en attente</Tag>}
                     {m.invitationPending && me.company?.manager && (
                       <ResendInvitation path={`/company/members/${m.id}`} name={m.fullName} />
                     )}

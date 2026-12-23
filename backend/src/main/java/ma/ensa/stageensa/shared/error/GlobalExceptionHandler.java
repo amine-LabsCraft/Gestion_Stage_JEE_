@@ -10,17 +10,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.web.HttpRequestMethodNotSupportedException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
-import org.springframework.web.multipart.support.MissingServletRequestPartException;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Convertit les erreurs en application/problem+json avec un code stable. */
 @RestControllerAdvice
@@ -38,16 +30,6 @@ public class GlobalExceptionHandler {
         return pd;
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail validation(MethodArgumentNotValidException ex) {
-        List<BusinessException.FieldError> errors = ex.getBindingResult().getFieldErrors().stream()
-                .map(f -> new BusinessException.FieldError(f.getField(), f.getDefaultMessage()))
-                .toList();
-        ProblemDetail pd = problem(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Certains champs sont invalides.");
-        pd.setProperty("fieldErrors", errors);
-        return pd;
-    }
-
     @ExceptionHandler(ConstraintViolationException.class)
     public ProblemDetail constraint(ConstraintViolationException ex) {
         List<BusinessException.FieldError> errors = ex.getConstraintViolations().stream()
@@ -56,17 +38,6 @@ public class GlobalExceptionHandler {
         ProblemDetail pd = problem(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Certains champs sont invalides.");
         pd.setProperty("fieldErrors", errors);
         return pd;
-    }
-
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
-            MissingServletRequestParameterException.class, MissingServletRequestPartException.class})
-    public ProblemDetail unreadable(Exception ex) {
-        return problem(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Requête invalide ou incomplète.");
-    }
-
-    @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ProblemDetail tooLarge(MaxUploadSizeExceededException ex) {
-        return problem(HttpStatus.PAYLOAD_TOO_LARGE, "DOCUMENT_TOO_LARGE", "Le fichier dépasse la taille autorisée.");
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -85,16 +56,6 @@ public class GlobalExceptionHandler {
     public ProblemDetail lock(PessimisticLockingFailureException ex) {
         return problem(HttpStatus.CONFLICT, "CONCURRENT_UPDATE",
                 "Une autre opération modifie ce dossier. Rechargez puis réessayez.");
-    }
-
-    @ExceptionHandler({NoResourceFoundException.class})
-    public ProblemDetail noResource(Exception ex) {
-        return problem(HttpStatus.NOT_FOUND, "NOT_FOUND", "Ressource introuvable.");
-    }
-
-    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ProblemDetail method(HttpRequestMethodNotSupportedException ex) {
-        return problem(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "Méthode non prise en charge.");
     }
 
     @ExceptionHandler(Exception.class)

@@ -7,6 +7,7 @@ import {
   CalendarOff,
   CircleUserRound,
   ClipboardCheck,
+  ExternalLink,
   FileSignature,
   FolderOpen,
   GraduationCap,
@@ -14,15 +15,19 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MonitorSmartphone,
   Send,
   Settings2,
   Users,
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { Assistant } from '../features/assistant/Assistant';
 import { api } from '../api/client';
 import { ROLES } from '../lib/labels';
+import { SCHOOL } from '../lib/school';
 import { useSession } from '../session/session';
+import { Avatar } from './Avatar';
 
 const NAV: Record<string, [string, string, LucideIcon][]> = {
   ETUDIANT: [
@@ -114,12 +119,6 @@ export function Layout() {
         ? me.programs.map((p) => p.code).join(', ')
         : '';
 
-  const initials = me.fullName
-    ?.trim()
-    .split(/\s+/)
-    .map((part) => part[0])
-    .filter((_, i, parts) => i === 0 || i === parts.length - 1)
-    .join('');
   const selected = (to: string) => {
     const path = location.pathname;
     if (path.startsWith('/dossiers/'))
@@ -141,6 +140,7 @@ export function Layout() {
         <Link to="/" className="brand-link" aria-label="StageENSA, accueil" onClick={() => setOpen(false)}>
           <img className="brand" src="/stageensa-horizontal.svg" alt="StageENSA" width="182" height="44" />
         </Link>
+        <Assistant />
         <NavLink className="header-link notifications-link" to="/notifications" onClick={() => setOpen(false)}>
           <Bell size={20} aria-hidden />
           <span>Notifications</span>
@@ -173,12 +173,18 @@ export function Layout() {
                 {label}
               </Link>
             ))}
+            {me.role === 'ETUDIANT' && (
+              <a href={SCHOOL.ent} target="_blank" rel="noopener noreferrer">
+                <MonitorSmartphone size={19} aria-hidden />
+                Espace numérique (ENT)
+                <ExternalLink className="external" size={15} aria-hidden />
+                <span className="visually-hidden"> (nouvel onglet)</span>
+              </a>
+            )}
           </nav>
           <div className="account">
             <div className="identity">
-              <span className="initials" aria-hidden>
-                {initials}
-              </span>
+              <Avatar name={me.fullName} version={me.photoVersion} />
               <strong>{me.fullName}</strong>
             </div>
             <button

@@ -18,6 +18,24 @@
   ],
   "paths": {
     "/api/v1/me/profile": {
+      "get": {
+        "tags": [
+          "profile-controller"
+        ],
+        "operationId": "profile",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "profile-controller"
@@ -27,7 +45,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StudentProfileUpdate"
+                "$ref": "#/components/schemas/ProfileUpdate"
               }
             }
           },
@@ -39,7 +57,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/Me"
+                  "$ref": "#/components/schemas/Profile"
                 }
               }
             }
@@ -889,6 +907,74 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/me/photo": {
+      "get": {
+        "tags": [
+          "profile-controller"
+        ],
+        "operationId": "photo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "profile-controller"
+        ],
+        "operationId": "storePhoto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profile-controller"
+        ],
+        "operationId": "deletePhoto",
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -3419,7 +3505,7 @@
   },
   "components": {
     "schemas": {
-      "StudentProfileUpdate": {
+      "ProfileUpdate": {
         "type": "object",
         "properties": {
           "fullName": {
@@ -3429,8 +3515,21 @@
           },
           "phone": {
             "type": "string",
-            "maxLength": 30,
+            "pattern": "^\\s*$|^\\s*\\+?[0-9(][0-9 .()-]{7,27}\\s*$"
+          },
+          "universityEmail": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 190,
             "minLength": 0
+          },
+          "cin": {
+            "type": "string",
+            "pattern": "^\\s*$|^\\s*[A-Za-z]{1,2} ?[0-9]{4,7}\\s*$"
+          },
+          "apogeeCode": {
+            "type": "string",
+            "pattern": "^\\s*$|^\\s*[0-9]{6,10}\\s*$"
           },
           "skills": {
             "type": "string",
@@ -3444,137 +3543,24 @@
           }
         }
       },
-      "CompanyInfo": {
+      "Profile": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "manager": {
-            "type": "boolean"
-          },
-          "decisionReason": {
-            "type": "string"
-          }
-        }
-      },
-      "Me": {
-        "type": "object",
-        "properties": {
-          "authenticated": {
-            "type": "boolean"
-          },
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "role": {
-            "type": "string"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "currentYear": {
-            "$ref": "#/components/schemas/YearView"
-          },
-          "years": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/YearView"
-            }
-          },
-          "company": {
-            "$ref": "#/components/schemas/CompanyInfo"
-          },
-          "student": {
-            "$ref": "#/components/schemas/StudentInfo"
-          },
-          "programs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProgramView"
-            }
-          }
-        }
-      },
-      "ProgramView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "code": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "yearsCount": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "StudentInfo": {
-        "type": "object",
-        "properties": {
-          "studentNumber": {
-            "type": "string"
-          },
-          "programCode": {
-            "type": "string"
-          },
-          "programLabel": {
-            "type": "string"
-          },
-          "level": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "finalYear": {
-            "type": "boolean"
-          },
-          "cvDocumentId": {
-            "type": "integer",
-            "format": "int64"
-          },
           "phone": {
             "type": "string"
           },
-          "skills": {
+          "universityEmail": {
             "type": "string"
           },
-          "links": {
+          "cin": {
             "type": "string"
-          }
-        }
-      },
-      "YearView": {
-        "type": "object",
-        "properties": {
-          "id": {
+          },
+          "apogeeCode": {
+            "type": "string"
+          },
+          "photoVersion": {
             "type": "integer",
-            "format": "int64"
-          },
-          "label": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "current": {
-            "type": "boolean"
+            "format": "int32"
           }
         }
       },
@@ -4580,6 +4566,141 @@
           "password"
         ]
       },
+      "CompanyInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "manager": {
+            "type": "boolean"
+          },
+          "decisionReason": {
+            "type": "string"
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "authenticated": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "role": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "currentYear": {
+            "$ref": "#/components/schemas/YearView"
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearView"
+            }
+          },
+          "company": {
+            "$ref": "#/components/schemas/CompanyInfo"
+          },
+          "student": {
+            "$ref": "#/components/schemas/StudentInfo"
+          },
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramView"
+            }
+          },
+          "photoVersion": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProgramView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "yearsCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StudentInfo": {
+        "type": "object",
+        "properties": {
+          "studentNumber": {
+            "type": "string"
+          },
+          "programCode": {
+            "type": "string"
+          },
+          "programLabel": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "finalYear": {
+            "type": "boolean"
+          },
+          "cvDocumentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "skills": {
+            "type": "string"
+          },
+          "links": {
+            "type": "string"
+          }
+        }
+      },
+      "YearView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        }
+      },
       "StudentRegistration": {
         "type": "object",
         "properties": {
@@ -5052,10 +5173,10 @@
           "parameterName": {
             "type": "string"
           },
-          "token": {
+          "headerName": {
             "type": "string"
           },
-          "headerName": {
+          "token": {
             "type": "string"
           }
         }

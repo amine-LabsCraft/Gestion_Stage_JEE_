@@ -35,13 +35,14 @@ public class AccountQueries {
     }
 
     public record StudentInfo(String studentNumber, String programCode, String programLabel, int level,
-                              boolean finalYear, Long cvDocumentId, String phone, String skills, String links) {
+                              boolean finalYear, Long cvDocumentId, String skills, String links) {
     }
 
     public record Me(boolean authenticated, Long id, String role, String fullName, String email, YearView currentYear,
-                     List<YearView> years, CompanyInfo company, StudentInfo student, List<ProgramView> programs) {
+                     List<YearView> years, CompanyInfo company, StudentInfo student, List<ProgramView> programs,
+                     Integer photoVersion) {
         static Me anonymous() {
-            return new Me(false, null, null, null, null, null, List.of(), null, null, List.of());
+            return new Me(false, null, null, null, null, null, List.of(), null, null, List.of(), null);
         }
     }
 
@@ -70,21 +71,23 @@ public class AccountQueries {
                             rs.getBoolean(4), rs.getString(5)) : null, actor.id());
         } else if (actor.role() == Role.ETUDIANT) {
             student = jdbc.query("""
-                    SELECT s.student_number, p.code, p.label, e.level, e.final_year, s.cv_document_id, s.phone,
+                    SELECT s.student_number, p.code, p.label, e.level, e.final_year, s.cv_document_id,
                            s.skills, s.links
                     FROM student s JOIN enrollment e ON e.student_id = s.account_id
                     JOIN program p ON p.id = e.program_id
                     WHERE s.account_id = ? ORDER BY (e.year_id = ?) DESC, e.year_id DESC LIMIT 1""",
                     rs -> rs.next() ? new StudentInfo(rs.getString(1), rs.getString(2), rs.getString(3), rs.getInt(4),
-                            rs.getBoolean(5), Sql.longOrNull(rs, "cv_document_id"), rs.getString(7), rs.getString(8),
-                            rs.getString(9)) : null, actor.id(), current.id());
+                            rs.getBoolean(5), Sql.longOrNull(rs, "cv_document_id"), rs.getString(7),
+                            rs.getString(8)) : null, actor.id(), current.id());
         } else if (actor.role() == Role.COORDINATEUR) {
             Set<Long> ids = scopes.coordinatorPrograms(actor.id());
             programs = programs().stream().filter(p -> ids.contains(p.id())).toList();
         }
+        Integer photo = jdbc.query("SELECT photo_version FROM account_profile WHERE account_id = ? AND photo IS NOT NULL",
+                rs -> rs.next() ? rs.getInt(1) : null, actor.id());
         return new Me(true, actor.id(), actor.role().name(), actor.name(), actor.email(),
                 new YearView(current.id(), current.label(), current.status(), true), yearViews(), company, student,
-                programs);
+                programs, photo);
     }
 
     public record AccountRow(long id, String email, String fullName, String role, boolean active, Instant createdAt,

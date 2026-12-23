@@ -1,0 +1,5 @@
+Ressources des documents PDF générés par PdfService.
+
+- texgyrepagella-bold.otf, texgyreheros-*.otf : polices TeX Gyre du groupe GUST, sous GUST Font License
+  (https://www.gust.org.pl/projects/e-foundry/licenses). Elles peuvent être redistribuées et incorporées.
+- universite.png, ensa.png : logos de frontend/public, sur fond blanc.

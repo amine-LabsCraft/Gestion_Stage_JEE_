@@ -128,7 +128,7 @@ class ParcoursPfeIT extends IntegrationTest {
         java.nio.file.Files.write(java.nio.file.Path.of("target", "pv-exemple.pdf"), pv);
         String text = new PDFTextStripper().getText(Loader.loadPDF(pv));
         assertThat(text).contains("15,60 / 20").contains("Bien").contains("Admis").contains("CONV-2026-0001")
-                .contains("PROCÈS-VERBAL DE SOUTENANCE").contains("Notes du jury").contains("14,00 / 20")
+                .contains("Procès-verbal de soutenance").contains("Notes du jury").contains("14,00 / 20")
                 .contains("Fait à Khouribga").contains("Page 1 / ");
 
         // RG43 : notes verrouillées ; rectification motivée puis nouvelle version.
