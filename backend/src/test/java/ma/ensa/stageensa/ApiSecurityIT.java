@@ -23,6 +23,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -72,7 +73,9 @@ class ApiSecurityIT extends IntegrationTest {
         mvc.perform(get("/api/v1/coordination/dashboard")).andExpect(status().isUnauthorized());
     }
 
+    /** csrf() de Spring remplace le dépôt de jetons du contexte partagé : ce test, qui lit le vrai cookie, part d'un contexte neuf. */
     @Test
+    @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
     void connexionAvecCsrfPuisRevocationImmediate() throws Exception {
         Actor student = student("GI", 3);
         MvcResult csrfRes = mvc.perform(get("/api/v1/session/csrf")).andExpect(status().isOk()).andReturn();

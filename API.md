@@ -51,6 +51,8 @@ Les téléversements utilisent `multipart/form-data`, limites par type, validati
 
 Spectral contrôle le contrat et oasdiff le compare à celui de `origin/main`. Toute rupture doit être déclarée ici par son nom et reconnue par `scripts/contrat.mjs`.
 
+**Rupture déclarée** : **ProfileUpdate.phone** (`PUT /me/profile`) impose un format de téléphone, par exemple `+212 6 00 00 00 00`. Une valeur vide efface le numéro. Un texte libre, accepté auparavant, renvoie `400 VALIDATION_ERROR`.
+
 ## Invitations et mots de passe (C1)
 
 **Ruptures déclarées** : **TeacherCreation.password** et **TutorCreation.password** sont retirés. Pour créer un enseignant ou un tuteur, envoyer seulement `fullName`, `email` et `department` ou `jobTitle`. Les codes de création ne changent pas.
